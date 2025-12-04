@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  app:
+    container_name: ithub-web
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/ithub?schema=public
+      - NEXTAUTH_URL=http://localhost:3000
+      - NEXTAUTH_SECRET=changeme_in_production
+    depends_on:
+      - db
+    networks:
+      - ithub-network
+
+  db:
+    container_name: ithub-db
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ithub
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ithub-network
+
+volumes:
+  postgres_data:
+
+
+networks:
+  ithub-network:
+    driver: bridge

@@ -1,0 +1,145 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MANAGER
+  TECHNICIAN
+  EMPLOYEE
+}
+
+enum AssetStatus {
+  AVAILABLE
+  IN_USE
+  BROKEN
+  MAINTENANCE
+  RETIRED
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_PART
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TaskType {
+  MAINTENANCE
+  PROJECT
+  TODO
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String    // Hashed password
+  role          Role      @default(EMPLOYEE)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  ticketsReported Ticket[]  @relation("Reporter")
+  ticketsAssigned Ticket[]  @relation("Assignee")
+  tasksAssigned   Task[]
+}
+
+model Asset {
+  id              String      @id @default(cuid())
+  name            String
+  brand           String?
+  type            String      // Laptop, Server, AC, etc.
+  serialNumber    String      @unique
+  
+  // Location & Status
+  location        String      // "Room 101", "Warehouse A"
+  warehousePosition String?   // "Shelf B-2" (if in warehouse)
+  status          AssetStatus @default(AVAILABLE)
+
+  // Financial Info
+  purchaseDate    DateTime?
+  price           Decimal?
+  vendor          String?
+  warrantyExpiry  DateTime?
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // Relations
+  tickets         Ticket[]
+}
+
+model Ticket {
+  id              String          @id @default(cuid())
+  title           String
+  description     String
+  status          TicketStatus    @default(OPEN)
+  priority        TicketPriority  @default(MEDIUM)
+  
+  // Relations
+  reporterId      String
+  reporter        User            @relation("Reporter", fields: [reporterId], references: [id])
+  
+  assigneeId      String?
+  assignee        User?           @relation("Assignee", fields: [assigneeId], references: [id])
+  
+  assetId         String?
+  asset           Asset?          @relation(fields: [assetId], references: [id])
+
+  // Spare Part Approval
+  sparePartRequest String?        // Description of part needed
+  sparePartApproved Boolean       @default(false)
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model Task {
+  id              String      @id @default(cuid())
+  title           String
+  description     String?
+  type            TaskType    @default(TODO)
+  status          TaskStatus  @default(TODO)
+  dueDate         DateTime?
+  
+  // Relations
+  assigneeId      String?
+  assignee        User?       @relation(fields: [assigneeId], references: [id])
+  
+  checklists      Checklist[]
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Checklist {
+  id          String    @id @default(cuid())
+  content     String
+  isCompleted Boolean   @default(false)
+  
+  taskId      String
+  task        Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
