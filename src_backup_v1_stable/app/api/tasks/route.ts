@@ -1,0 +1,90 @@
+import { prisma } from '@/lib/prisma'
+import { NextResponse } from 'next/server'
+
+export async function GET() {
+    try {
+        const tasks = await prisma.task.findMany({
+            include: {
+                assignee: { select: { name: true } },
+                checklists: true
+            },
+            orderBy: { createdAt: 'desc' }
+        })
+        return NextResponse.json(tasks)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 })
+    }
+}
+
+export async function POST(request: Request) {
+    try {
+        const json = await request.json()
+        const { checklists, ...taskData } = json
+
+        const task = await prisma.task.create({
+            data: {
+                ...taskData,
+                checklists: {
+                    create: checklists?.map((content: string) => ({ content })) || []
+                }
+            },
+            include: { checklists: true }
+        })
+        return NextResponse.json(task)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to create task' }, { status: 500 })
+    }
+}
+
+export async function PUT(request: Request) {
+    try {
+        const json = await request.json()
+        const { id, checklists, ...data } = json
+
+        if (!id && !json.checklistId) return NextResponse.json({ error: 'ID required' }, { status: 400 })
+
+        // Handle Checklist Item Toggle/Update
+        if (json.checklistId) {
+            const item = await prisma.checklist.update({
+                where: { id: json.checklistId },
+                data: { isCompleted: json.isCompleted }
+            })
+            return NextResponse.json(item)
+        }
+
+        // Handle Task Update
+        const task = await prisma.task.update({
+            where: { id },
+            data: {
+                ...data,
+                // If checklists provided, we might want to handle them. 
+                // For MVP, let's assume we only add new ones or update via separate calls.
+                // But if we want to add new items during edit:
+                checklists: checklists ? {
+                    create: checklists.filter((c: any) => !c.id).map((c: any) => ({ content: c.content, isCompleted: c.isCompleted }))
+                } : undefined
+            },
+            include: { checklists: true }
+        })
+        return NextResponse.json(task)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to update task' }, { status: 500 })
+    }
+}
+
+export async function DELETE(request: Request) {
+    try {
+        const { searchParams } = new URL(request.url)
+        const id = searchParams.get('id')
+
+        if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })
+
+        await prisma.task.delete({
+            where: { id }
+        })
+
+        return NextResponse.json({ success: true })
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to delete task' }, { status: 500 })
+    }
+}

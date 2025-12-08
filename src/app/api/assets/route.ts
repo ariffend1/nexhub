@@ -1,8 +1,22 @@
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { logActivity } from '@/lib/audit'
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
+        const { searchParams } = new URL(request.url)
+        const id = searchParams.get('id')
+
+        if (id) {
+            const asset = await prisma.asset.findUnique({
+                where: { id }
+            })
+            if (!asset) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
+            return NextResponse.json(asset)
+        }
+
         const assets = await prisma.asset.findMany({
             orderBy: { createdAt: 'desc' }
         })
@@ -18,8 +32,62 @@ export async function POST(request: Request) {
         const asset = await prisma.asset.create({
             data: json
         })
+
+        // Log activity
+        const session = await getServerSession(authOptions)
+        if (session?.user) {
+            await logActivity((session.user as any).id, 'CREATE_ASSET', `Created asset ${asset.name}`)
+        }
+
         return NextResponse.json(asset)
     } catch (error) {
         return NextResponse.json({ error: 'Failed to create asset' }, { status: 500 })
+    }
+}
+
+export async function PUT(request: Request) {
+    try {
+        const json = await request.json()
+        const { id, ...data } = json
+
+        if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })
+
+        const asset = await prisma.asset.update({
+            where: { id },
+            data
+        })
+
+        // Log activity
+        const session = await getServerSession(authOptions)
+        if (session?.user) {
+            await logActivity((session.user as any).id, 'UPDATE_ASSET', `Updated asset ${asset.name}`)
+        }
+
+        return NextResponse.json(asset)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to update asset' }, { status: 500 })
+    }
+}
+
+export async function DELETE(request: Request) {
+    try {
+        const { searchParams } = new URL(request.url)
+        const id = searchParams.get('id')
+
+        if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })
+
+        const asset = await prisma.asset.delete({
+            where: { id }
+        })
+
+        // Log activity
+        const session = await getServerSession(authOptions)
+        if (session?.user) {
+            await logActivity((session.user as any).id, 'DELETE_ASSET', `Deleted asset ${asset.name}`)
+        }
+
+        return NextResponse.json({ success: true })
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to delete asset' }, { status: 500 })
     }
 }

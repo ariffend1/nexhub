@@ -1,7 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Filter } from 'lucide-react'
+import { Plus, Search, Filter, QrCode, X, Download } from 'lucide-react'
+import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
+import { QRCodeCanvas } from 'qrcode.react'
 
 interface Asset {
     id: string
@@ -14,13 +17,25 @@ interface Asset {
 }
 
 export default function AssetsPage() {
+    const { data: session, status } = useSession()
+    const router = useRouter()
     const [assets, setAssets] = useState<Asset[]>([])
     const [loading, setLoading] = useState(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [editingAsset, setEditingAsset] = useState<Asset | null>(null)
+    const [qrAsset, setQrAsset] = useState<Asset | null>(null)
 
     useEffect(() => {
-        fetchAssets()
-    }, [])
+        if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
+            router.push('/dashboard')
+        }
+    }, [session, status, router])
+
+    useEffect(() => {
+        if (status === 'authenticated' && session?.user?.role !== 'EMPLOYEE') {
+            fetchAssets()
+        }
+    }, [status, session])
 
     async function fetchAssets() {
         try {
@@ -34,12 +49,41 @@ export default function AssetsPage() {
         }
     }
 
+    async function handleDelete(id: string) {
+        if (!confirm('Are you sure you want to delete this asset?')) return
+        await fetch(`/api/assets?id=${id}`, { method: 'DELETE' })
+        fetchAssets()
+    }
+
+    function handleEdit(asset: Asset) {
+        setEditingAsset(asset)
+        setIsModalOpen(true)
+    }
+
+    function openAddModal() {
+        setEditingAsset(null)
+        setIsModalOpen(true)
+    }
+
+    const downloadQR = () => {
+        const canvas = document.getElementById('qr-code-canvas') as HTMLCanvasElement
+        if (canvas) {
+            const pngUrl = canvas.toDataURL('image/png')
+            const downloadLink = document.createElement('a')
+            downloadLink.href = pngUrl
+            downloadLink.download = `QR-${qrAsset?.serialNumber}.png`
+            document.body.appendChild(downloadLink)
+            downloadLink.click()
+            document.body.removeChild(downloadLink)
+        }
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <h1 className="text-3xl font-bold text-slate-900">Assets Management</h1>
                 <button
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={openAddModal}
                     className="flex items-center rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition-colors"
                 >
                     <Plus className="mr-2 h-4 w-4" />
@@ -70,7 +114,7 @@ export default function AssetsPage() {
                         <tr>
                             <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Asset Name</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">S/N</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Serial Number</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Location</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
                             <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
@@ -85,29 +129,35 @@ export default function AssetsPage() {
                             assets.map((asset) => (
                                 <tr key={asset.id} className="hover:bg-slate-50">
                                     <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="flex items-center">
-                                            <div className="h-10 w-10 flex-shrink-0 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
-                                                {asset.name.charAt(0)}
-                                            </div>
-                                            <div className="ml-4">
-                                                <div className="text-sm font-medium text-slate-900">{asset.name}</div>
-                                                <div className="text-sm text-slate-500">{asset.brand}</div>
-                                            </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-sm font-medium text-slate-900">{asset.name}</span>
+                                            <span className="text-xs text-slate-500">{asset.brand}</span>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{asset.type}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{asset.serialNumber}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-500">{asset.serialNumber}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{asset.location}</td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                      ${asset.status === 'AVAILABLE' ? 'bg-green-100 text-green-800' :
-                                                asset.status === 'BROKEN' ? 'bg-red-100 text-red-800' :
-                                                    'bg-yellow-100 text-yellow-800'}`}>
+                                            ${asset.status === 'AVAILABLE' ? 'bg-green-100 text-green-800' :
+                                                asset.status === 'IN_USE' ? 'bg-blue-100 text-blue-800' :
+                                                    asset.status === 'BROKEN' ? 'bg-red-100 text-red-800' :
+                                                        'bg-slate-100 text-slate-800'}`}>
                                             {asset.status}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <button className="text-blue-600 hover:text-blue-900">Edit</button>
+                                        <div className="flex justify-end gap-2">
+                                            <button
+                                                onClick={() => setQrAsset(asset)}
+                                                className="text-slate-400 hover:text-slate-600"
+                                                title="View QR Code"
+                                            >
+                                                <QrCode className="h-4 w-4" />
+                                            </button>
+                                            <button onClick={() => handleEdit(asset)} className="text-blue-600 hover:text-blue-900">Edit</button>
+                                            <button onClick={() => handleDelete(asset.id)} className="text-red-600 hover:text-red-900">Delete</button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
@@ -116,38 +166,160 @@ export default function AssetsPage() {
                 </table>
             </div>
 
-            {/* Add Asset Modal (Simplified) */}
+            {/* QR Code Modal */}
+            {qrAsset && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden animate-in fade-in zoom-in duration-200">
+                        <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <h3 className="font-bold text-lg text-slate-800">Asset QR Code</h3>
+                            <button onClick={() => setQrAsset(null)} className="text-slate-400 hover:text-slate-600">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-8 flex flex-col items-center justify-center space-y-6 bg-white">
+                            <div className="bg-white p-4 rounded-xl shadow-lg border border-slate-100">
+                                <QRCodeCanvas
+                                    id="qr-code-canvas"
+                                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/scan/${qrAsset.id}`}
+                                    size={200}
+                                    level={"H"}
+                                    includeMargin={true}
+                                />
+                            </div>
+                            <div className="text-center space-y-1">
+                                <p className="font-bold text-xl text-slate-900">{qrAsset.name}</p>
+                                <p className="text-sm text-slate-500 font-mono">{qrAsset.serialNumber}</p>
+                            </div>
+                            <button
+                                onClick={downloadQR}
+                                className="flex items-center justify-center w-full py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-all font-medium shadow-lg shadow-slate-200"
+                            >
+                                <Download className="w-4 h-4 mr-2" />
+                                Download PNG
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Add/Edit Asset Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Add New Asset</h2>
+                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all">
+                        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                            <h2 className="text-xl font-bold text-slate-900">{editingAsset ? 'Edit Asset' : 'Add New Asset'}</h2>
+                            <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                                <Plus className="w-6 h-6 rotate-45" />
+                            </button>
+                        </div>
+
                         <form onSubmit={async (e) => {
                             e.preventDefault()
                             const formData = new FormData(e.currentTarget)
                             const data = Object.fromEntries(formData)
-                            await fetch('/api/assets', {
-                                method: 'POST',
-                                body: JSON.stringify(data),
-                            })
+
+                            if (editingAsset) {
+                                await fetch('/api/assets', {
+                                    method: 'PUT',
+                                    body: JSON.stringify({ ...data, id: editingAsset.id }),
+                                })
+                            } else {
+                                await fetch('/api/assets', {
+                                    method: 'POST',
+                                    body: JSON.stringify(data),
+                                })
+                            }
+
                             setIsModalOpen(false)
                             fetchAssets()
-                        }}>
-                            <div className="space-y-4">
-                                <input name="name" placeholder="Asset Name" required className="w-full border p-2 rounded text-slate-900" />
-                                <input name="brand" placeholder="Brand" className="w-full border p-2 rounded text-slate-900" />
-                                <input name="type" placeholder="Type (Laptop, Server...)" required className="w-full border p-2 rounded text-slate-900" />
-                                <input name="serialNumber" placeholder="Serial Number" required className="w-full border p-2 rounded text-slate-900" />
-                                <input name="location" placeholder="Location" required className="w-full border p-2 rounded text-slate-900" />
-                                <select name="status" className="w-full border p-2 rounded text-slate-900">
-                                    <option value="AVAILABLE">Available</option>
-                                    <option value="IN_USE">In Use</option>
-                                    <option value="BROKEN">Broken</option>
-                                    <option value="MAINTENANCE">Maintenance</option>
-                                </select>
+                        }} className="p-6 space-y-5">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="col-span-2">
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Asset Name</label>
+                                    <input
+                                        name="name"
+                                        defaultValue={editingAsset?.name}
+                                        placeholder="E.g., MacBook Pro M1"
+                                        required
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Brand</label>
+                                    <input
+                                        name="brand"
+                                        defaultValue={editingAsset?.brand}
+                                        placeholder="Apple, Dell..."
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Type</label>
+                                    <input
+                                        name="type"
+                                        defaultValue={editingAsset?.type}
+                                        placeholder="Laptop, Server..."
+                                        required
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                    />
+                                </div>
+
+                                <div className="col-span-2">
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Serial Number</label>
+                                    <input
+                                        name="serialNumber"
+                                        defaultValue={editingAsset?.serialNumber}
+                                        placeholder="S/N: XXXXX-XXXXX"
+                                        required
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none font-mono text-sm"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Location</label>
+                                    <input
+                                        name="location"
+                                        defaultValue={editingAsset?.location}
+                                        placeholder="Office 101"
+                                        required
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+                                    <div className="relative">
+                                        <select
+                                            name="status"
+                                            defaultValue={editingAsset?.status}
+                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                        >
+                                            <option value="AVAILABLE">Available</option>
+                                            <option value="IN_USE">In Use</option>
+                                            <option value="BROKEN">Broken</option>
+                                            <option value="MAINTENANCE">Maintenance</option>
+                                        </select>
+                                        <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                    </div>
+                                </div>
                             </div>
-                            <div className="mt-6 flex justify-end gap-2">
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-slate-600">Cancel</button>
-                                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">Save</button>
+
+                            <div className="pt-4 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsModalOpen(false)}
+                                    className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-lg shadow-blue-500/30"
+                                >
+                                    {editingAsset ? 'Save Changes' : 'Add Asset'}
+                                </button>
                             </div>
                         </form>
                     </div>

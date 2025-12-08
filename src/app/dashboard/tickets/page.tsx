@@ -1,7 +1,19 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Ticket as TicketIcon, User, Clock, AlertCircle } from 'lucide-react'
+import { useSession } from 'next-auth/react'
+import {
+    Plus,
+    Search,
+    Clock,
+    AlertCircle,
+    FileText,
+    User,
+    Ticket as TicketIcon,
+    X,
+    Loader2
+} from 'lucide-react'
+import { generatePDFReport } from '@/utils/pdfGenerator'
 
 interface Ticket {
     id: string
@@ -9,19 +21,47 @@ interface Ticket {
     description: string
     status: string
     priority: string
-    reporter: { name: string }
-    assignee?: { name: string }
-    asset?: { name: string }
     createdAt: string
+    resolvedAt?: string
+    assignee?: { id: string, name: string }
+    reporter?: { id: string, name: string }
+}
+
+interface User {
+    id: string
+    name: string
+    role: string
+}
+
+interface Comment {
+    id: string
+    content: string
+    createdAt: string
+    user: { name: string, role: string }
 }
 
 export default function TicketsPage() {
+    const { data: session } = useSession()
     const [tickets, setTickets] = useState<Ticket[]>([])
+    const [users, setUsers] = useState<User[]>([])
     const [loading, setLoading] = useState(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [editingTicket, setEditingTicket] = useState<Ticket | null>(null)
+
+    // Comments State
+    const [comments, setComments] = useState<Comment[]>([])
+    const [newComment, setNewComment] = useState('')
+    const [loadingComments, setLoadingComments] = useState(false)
+
+    // Filter State
+    const [filterStatus] = useState('ALL')
+    const [filterPriority, setFilterPriority] = useState('ALL')
+    const [filterAssignee] = useState('ALL')
+    const [searchQuery, setSearchQuery] = useState('')
 
     useEffect(() => {
         fetchTickets()
+        fetchUsers()
     }, [])
 
     async function fetchTickets() {
@@ -36,13 +76,67 @@ export default function TicketsPage() {
         }
     }
 
+    async function fetchUsers() {
+        try {
+            const res = await fetch('/api/users')
+            const data = await res.json()
+            setUsers(data)
+        } catch (error) {
+            console.error('Failed to fetch users', error)
+        }
+    }
+
+    async function fetchComments(ticketId: string) {
+        setLoadingComments(true)
+        try {
+            const res = await fetch(`/api/tickets/comments?ticketId=${ticketId}`)
+            const data = await res.json()
+            setComments(data)
+        } catch (error) {
+            console.error('Failed to fetch comments', error)
+        } finally {
+            setLoadingComments(false)
+        }
+    }
+
+    async function handleAddComment(e: React.FormEvent) {
+        e.preventDefault()
+        if (!newComment.trim() || !editingTicket) return
+
+        try {
+            const res = await fetch('/api/tickets/comments', {
+                method: 'POST',
+                body: JSON.stringify({ ticketId: editingTicket.id, content: newComment }),
+            })
+            if (res.ok) {
+                setNewComment('')
+                fetchComments(editingTicket.id)
+            }
+        } catch (error) {
+            console.error('Failed to add comment', error)
+        }
+    }
+
+    function handleEdit(ticket: Ticket) {
+        setEditingTicket(ticket)
+        setIsModalOpen(true)
+        fetchComments(ticket.id)
+    }
+
+    function openCreateModal() {
+        setEditingTicket(null)
+        setComments([])
+        setIsModalOpen(true)
+    }
+
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'OPEN': return 'bg-blue-100 text-blue-800'
-            case 'IN_PROGRESS': return 'bg-yellow-100 text-yellow-800'
-            case 'RESOLVED': return 'bg-green-100 text-green-800'
-            case 'CLOSED': return 'bg-gray-100 text-gray-800'
-            default: return 'bg-gray-100 text-gray-800'
+            case 'OPEN': return 'bg-blue-600 text-white border-blue-600'
+            case 'IN_PROGRESS': return 'bg-yellow-500 text-white border-yellow-500'
+            case 'WAITING_FOR_PART': return 'bg-orange-500 text-white border-orange-500'
+            case 'RESOLVED': return 'bg-green-600 text-white border-green-600'
+            case 'CLOSED': return 'bg-red-600 text-white border-red-600'
+            default: return 'bg-slate-100 text-slate-800 border-slate-200'
         }
     }
 
@@ -55,133 +149,420 @@ export default function TicketsPage() {
         }
     }
 
+    async function handleQuickUpdate(id: string, field: string, value: string) {
+        // Optimistic update
+        setTickets(tickets.map(t => t.id === id ? { ...t, [field]: value } : t))
+
+        await fetch('/api/tickets', {
+            method: 'PUT',
+            body: JSON.stringify({ id, [field]: value }),
+        })
+        fetchTickets() // Refresh to get updated timestamps
+    }
+
+    // Filter Logic
+    const filteredTickets = tickets.filter(ticket => {
+        const matchesStatus = filterStatus === 'ALL' || ticket.status === filterStatus
+        const matchesPriority = filterPriority === 'ALL' || ticket.priority === filterPriority
+        const matchesAssignee = filterAssignee === 'ALL' ||
+            (filterAssignee === 'UNASSIGNED' ? !ticket.assignee : ticket.assignee?.id === filterAssignee)
+
+        const matchesSearch = searchQuery === '' ||
+            ticket.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            ticket.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            ticket.id.toLowerCase().includes(searchQuery.toLowerCase())
+
+        return matchesStatus && matchesPriority && matchesAssignee && matchesSearch
+    })
+
+    // Helper to sort by priority
+    const getPriorityScore = (p: string) => {
+        switch (p) {
+            case 'CRITICAL': return 4
+            case 'HIGH': return 3
+            case 'MEDIUM': return 2
+            case 'LOW': return 1
+            default: return 0
+        }
+    }
+
+    // Group and Sort Tickets
+    const kanbanColumns = {
+        open: filteredTickets
+            .filter(t => t.status === 'OPEN')
+            .sort((a, b) => getPriorityScore(b.priority) - getPriorityScore(a.priority)),
+        inProgress: filteredTickets
+            .filter(t => ['IN_PROGRESS', 'WAITING_FOR_PART'].includes(t.status))
+            .sort((a, b) => getPriorityScore(b.priority) - getPriorityScore(a.priority)),
+        completed: filteredTickets
+            .filter(t => ['RESOLVED', 'CLOSED'].includes(t.status))
+            .sort((a, b) => new Date(b.resolvedAt || b.createdAt).getTime() - new Date(a.resolvedAt || a.createdAt).getTime())
+    }
+
+    function TicketCard({ ticket }: { ticket: Ticket }) {
+        return (
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 hover:shadow-md transition-all group cursor-pointer hover:border-blue-300" onClick={() => handleEdit(ticket)}>
+                <div className="flex justify-between items-start mb-3">
+                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg ${getPriorityColor(ticket.priority)} bg-slate-50 border border-slate-100`}>
+                        {ticket.priority}
+                    </span>
+                    {session?.user?.role !== 'EMPLOYEE' && (
+                        <div className="relative">
+                            <select
+                                value={ticket.status}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => handleQuickUpdate(ticket.id, 'status', e.target.value)}
+                                className={`text-[10px] font-bold uppercase bg-transparent outline-none cursor-pointer hover:text-blue-600 ${getStatusColor(ticket.status).split(' ')[0].replace('bg-', 'text-')}`}
+                            >
+                                <option value="OPEN">Open</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="WAITING_FOR_PART">Waiting</option>
+                                <option value="RESOLVED">Resolved</option>
+                                <option value="CLOSED">Closed</option>
+                            </select>
+                        </div>
+                    )}
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm mb-1.5 line-clamp-2 leading-snug">{ticket.title}</h4>
+                <p className="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">{ticket.description}</p>
+
+                <div className="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-100 pt-3 mt-auto">
+                    <div className="flex items-center font-medium">
+                        <User className="w-3 h-3 mr-1.5 text-slate-400" />
+                        {ticket.assignee?.name || 'Unassigned'}
+                    </div>
+                    <div className="flex items-center">
+                        <Clock className="w-3 h-3 mr-1.5 text-slate-400" />
+                        {new Date(ticket.createdAt).toLocaleDateString()}
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    function EmptyState() {
+        return (
+            <div className="text-center py-12 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm border border-slate-100">
+                    <TicketIcon className="w-6 h-6 text-slate-300" />
+                </div>
+                <p className="text-sm font-medium text-slate-500">No tickets found</p>
+            </div>
+        )
+    }
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center h-[calc(100vh-100px)]">
+                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+            </div>
+        )
+    }
+
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-slate-900">Tickets</h1>
-                <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="flex items-center rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition-colors"
-                >
-                    <Plus className="mr-2 h-4 w-4" />
-                    Create Ticket
-                </button>
+        <div className="space-y-8 animate-in fade-in duration-500 h-[calc(100vh-100px)] flex flex-col">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 flex-shrink-0">
+                <div>
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Tickets Board</h1>
+                    <p className="text-slate-500">Manage support requests by status.</p>
+                </div>
+                <div className="flex gap-3">
+                    <button
+                        onClick={() => generatePDFReport(filteredTickets.map(t => ({ ...t, assignee: t.assignee || null })))}
+                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors shadow-sm font-medium"
+                    >
+                        <FileText className="mr-2 h-4 w-4" />
+                        Export PDF
+                    </button>
+                    <button
+                        onClick={openCreateModal}
+                        className="flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 font-medium hover:-translate-y-0.5"
+                    >
+                        <Plus className="mr-2 h-4 w-4" />
+                        Create Ticket
+                    </button>
+                </div>
             </div>
 
-            {/* Kanban-like Grid for MVP */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {loading ? (
-                    <p>Loading tickets...</p>
-                ) : tickets.length === 0 ? (
-                    <p className="text-slate-500">No tickets found.</p>
-                ) : (
-                    tickets.map((ticket) => (
-                        <div key={ticket.id} className="bg-white rounded-lg shadow-sm border border-slate-200 p-5 hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-3">
-                                <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(ticket.status)}`}>
-                                    {ticket.status}
-                                </span>
-                                <span className={`text-xs ${getPriorityColor(ticket.priority)} flex items-center`}>
-                                    <AlertCircle className="w-3 h-3 mr-1" />
-                                    {ticket.priority}
-                                </span>
-                            </div>
+            {/* Filters */}
+            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex-shrink-0">
+                <div className="flex flex-col md:flex-row gap-4">
+                    <div className="flex-1 relative">
+                        <input
+                            type="text"
+                            placeholder="Search tickets..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    </div>
 
-                            <h3 className="text-lg font-semibold text-slate-900 mb-2">{ticket.title}</h3>
-                            <p className="text-slate-600 text-sm mb-4 line-clamp-2">{ticket.description}</p>
+                    <div className="relative">
+                        <select
+                            value={filterPriority}
+                            onChange={(e) => setFilterPriority(e.target.value)}
+                            className="appearance-none pl-4 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 font-medium outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer min-w-[140px]"
+                        >
+                            <option value="ALL">All Priorities</option>
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                    </div>
 
-                            <div className="border-t border-slate-100 pt-3 space-y-2">
-                                <div className="flex items-center text-xs text-slate-500">
-                                    <User className="w-3 h-3 mr-2" />
-                                    Reporter: {ticket.reporter?.name || 'Unknown'}
-                                </div>
-                                <div className="flex items-center text-xs text-slate-500">
-                                    <TicketIcon className="w-3 h-3 mr-2" />
-                                    Assignee: {ticket.assignee?.name || 'Unassigned'}
-                                </div>
-                                {ticket.asset && (
-                                    <div className="flex items-center text-xs text-slate-500">
-                                        <Box className="w-3 h-3 mr-2" />
-                                        Asset: {ticket.asset.name}
-                                    </div>
-                                )}
-                                <div className="flex items-center text-xs text-slate-400">
-                                    <Clock className="w-3 h-3 mr-2" />
-                                    {new Date(ticket.createdAt).toLocaleDateString()}
-                                </div>
-                            </div>
+                    {(filterPriority !== 'ALL' || searchQuery) && (
+                        <button
+                            onClick={() => { setFilterPriority('ALL'); setSearchQuery('') }}
+                            className="px-4 py-2.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
+                        >
+                            Reset
+                        </button>
+                    )}
+                </div>
+            </div>
 
-                            <div className="mt-4 flex gap-2">
-                                <button className="flex-1 px-3 py-1.5 bg-slate-50 text-slate-600 text-sm rounded hover:bg-slate-100 border border-slate-200">
-                                    View Details
-                                </button>
-                                {ticket.status === 'OPEN' && (
-                                    <button className="flex-1 px-3 py-1.5 bg-blue-50 text-blue-600 text-sm rounded hover:bg-blue-100 border border-blue-200">
-                                        Take Ticket
-                                    </button>
-                                )}
+            {/* Kanban Board */}
+            <div className="flex-1 overflow-x-auto overflow-y-hidden pb-4">
+                <div className="flex h-full gap-6 min-w-[1000px] px-1">
+                    {/* Column 1: Open */}
+                    <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
+                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl sticky top-0 z-10">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
+                                <h3 className="font-bold text-slate-800">Open</h3>
+                                <span className="bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full text-xs font-bold">{kanbanColumns.open.length}</span>
                             </div>
                         </div>
-                    ))
-                )}
+                        <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
+                            {kanbanColumns.open.map(ticket => (
+                                <TicketCard key={ticket.id} ticket={ticket} />
+                            ))}
+                            {kanbanColumns.open.length === 0 && <EmptyState />}
+                        </div>
+                    </div>
+
+                    {/* Column 2: In Progress */}
+                    <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
+                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl sticky top-0 z-10">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>
+                                <h3 className="font-bold text-slate-800">In Progress</h3>
+                                <span className="bg-yellow-100 text-yellow-700 px-2.5 py-0.5 rounded-full text-xs font-bold">{kanbanColumns.inProgress.length}</span>
+                            </div>
+                        </div>
+                        <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
+                            {kanbanColumns.inProgress.map(ticket => (
+                                <TicketCard key={ticket.id} ticket={ticket} />
+                            ))}
+                            {kanbanColumns.inProgress.length === 0 && <EmptyState />}
+                        </div>
+                    </div>
+
+                    {/* Column 3: Completed */}
+                    <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
+                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl sticky top-0 z-10">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]"></div>
+                                <h3 className="font-bold text-slate-800">Completed</h3>
+                                <span className="bg-green-100 text-green-700 px-2.5 py-0.5 rounded-full text-xs font-bold">{kanbanColumns.completed.length}</span>
+                            </div>
+                        </div>
+                        <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
+                            {kanbanColumns.completed.map(ticket => (
+                                <TicketCard key={ticket.id} ticket={ticket} />
+                            ))}
+                            {kanbanColumns.completed.length === 0 && <EmptyState />}
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            {/* Create Ticket Modal */}
+            {/* Create/Edit Ticket Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Create New Ticket</h2>
-                        <form onSubmit={async (e) => {
-                            e.preventDefault()
-                            const formData = new FormData(e.currentTarget)
-                            const data = Object.fromEntries(formData)
-                            await fetch('/api/tickets', {
-                                method: 'POST',
-                                body: JSON.stringify(data),
-                            })
-                            setIsModalOpen(false)
-                            fetchTickets()
-                        }}>
-                            <div className="space-y-4">
-                                <input name="title" placeholder="Issue Title" required className="w-full border p-2 rounded text-slate-900" />
-                                <textarea name="description" placeholder="Describe the issue..." required className="w-full border p-2 rounded h-24 text-slate-900" />
-                                <select name="priority" className="w-full border p-2 rounded text-slate-900">
-                                    <option value="LOW">Low Priority</option>
-                                    <option value="MEDIUM">Medium Priority</option>
-                                    <option value="HIGH">High Priority</option>
-                                    <option value="CRITICAL">Critical</option>
-                                </select>
-                                {/* Asset Selection could go here */}
-                            </div>
-                            <div className="mt-6 flex justify-end gap-2">
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-slate-600">Cancel</button>
-                                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">Submit Ticket</button>
-                            </div>
-                        </form>
+                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+                        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center sticky top-0 backdrop-blur-md z-10">
+                            <h2 className="text-xl font-bold text-slate-900">{editingTicket ? 'Edit Ticket' : 'Create New Ticket'}</h2>
+                            <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                            <form id="ticketForm" onSubmit={async (e) => {
+                                e.preventDefault()
+                                const formData = new FormData(e.currentTarget)
+                                const data = Object.fromEntries(formData)
+
+                                if (editingTicket) {
+                                    await fetch('/api/tickets', {
+                                        method: 'PUT',
+                                        body: JSON.stringify({ ...data, id: editingTicket.id }),
+                                    })
+                                } else {
+                                    await fetch('/api/tickets', {
+                                        method: 'POST',
+                                        body: JSON.stringify(data),
+                                    })
+                                }
+
+                                setIsModalOpen(false)
+                                fetchTickets()
+                            }} className="space-y-5">
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Issue Title</label>
+                                        <input
+                                            name="title"
+                                            defaultValue={editingTicket?.title}
+                                            placeholder="E.g., Printer not working"
+                                            required
+                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+                                        <textarea
+                                            name="description"
+                                            defaultValue={editingTicket?.description}
+                                            placeholder="Describe the issue in detail..."
+                                            required
+                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-32 resize-none"
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700 mb-1.5">Priority</label>
+                                            <div className="relative">
+                                                <select
+                                                    name="priority"
+                                                    defaultValue={editingTicket?.priority}
+                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                >
+                                                    <option value="LOW">Low Priority</option>
+                                                    <option value="MEDIUM">Medium Priority</option>
+                                                    <option value="HIGH">High Priority</option>
+                                                    <option value="CRITICAL">Critical</option>
+                                                </select>
+                                                <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+                                            <div className="relative">
+                                                <select
+                                                    name="status"
+                                                    defaultValue={editingTicket?.status || 'OPEN'}
+                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                >
+                                                    <option value="OPEN">Open</option>
+                                                    <option value="IN_PROGRESS">In Progress</option>
+                                                    <option value="RESOLVED">Resolved</option>
+                                                    <option value="CLOSED">Closed</option>
+                                                </select>
+                                                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {editingTicket && (
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700 mb-1.5">Assign To</label>
+                                            <div className="relative">
+                                                <select
+                                                    name="assigneeId"
+                                                    defaultValue={editingTicket.assignee?.id || ''}
+                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                >
+                                                    <option value="">Unassigned</option>
+                                                    {users.map(user => (
+                                                        <option key={user.id} value={user.id}>
+                                                            {user.name} ({user.role})
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </form>
+
+                            {/* Comments Section */}
+                            {editingTicket && (
+                                <div className="border-t border-slate-100 pt-6">
+                                    <h3 className="text-lg font-bold text-slate-900 mb-4">Comments</h3>
+
+                                    <div className="space-y-4 mb-6 max-h-60 overflow-y-auto">
+                                        {loadingComments ? (
+                                            <p className="text-sm text-slate-500">Loading comments...</p>
+                                        ) : comments.length === 0 ? (
+                                            <p className="text-sm text-slate-400 italic">No comments yet.</p>
+                                        ) : (
+                                            comments.map(comment => (
+                                                <div key={comment.id} className="bg-slate-50 rounded-xl p-3 text-sm">
+                                                    <div className="flex justify-between items-center mb-1">
+                                                        <span className="font-semibold text-slate-700">{comment.user.name}</span>
+                                                        <span className="text-xs text-slate-400">{new Date(comment.createdAt).toLocaleString()}</span>
+                                                    </div>
+                                                    <p className="text-slate-600">{comment.content}</p>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="text"
+                                            value={newComment}
+                                            onChange={(e) => setNewComment(e.target.value)}
+                                            placeholder="Write a comment..."
+                                            className="flex-1 rounded-xl border-slate-200 bg-slate-50 px-4 py-2 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault()
+                                                    handleAddComment(e)
+                                                }
+                                            }}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={handleAddComment}
+                                            disabled={!newComment.trim()}
+                                            className="px-4 py-2 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                        >
+                                            Send
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-end gap-3 sticky bottom-0 backdrop-blur-md z-10">
+                            <button
+                                type="button"
+                                onClick={() => setIsModalOpen(false)}
+                                className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                form="ticketForm"
+                                className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-lg shadow-blue-500/30"
+                            >
+                                {editingTicket ? 'Save Changes' : 'Submit Ticket'}
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
         </div>
-    )
-}
-
-function Box(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-            <path d="m3.3 7 8.7 5 8.7-5" />
-            <path d="M12 22v-10" />
-        </svg>
     )
 }

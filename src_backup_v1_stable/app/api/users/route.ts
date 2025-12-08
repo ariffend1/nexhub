@@ -1,0 +1,58 @@
+import { prisma } from '@/lib/prisma'
+import { NextResponse } from 'next/server'
+import { hash } from 'bcrypt'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { logActivity } from '@/lib/audit'
+
+export async function GET() {
+    try {
+        const users = await prisma.user.findMany({
+            orderBy: { createdAt: 'desc' },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                createdAt: true
+            }
+        })
+        return NextResponse.json(users)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 })
+    }
+}
+
+export async function POST(request: Request) {
+    try {
+        const json = await request.json()
+        const { name, email, password, role } = json
+
+        const hashedPassword = await hash(password, 10)
+
+        const user = await prisma.user.create({
+            data: {
+                name,
+                email,
+                password: hashedPassword,
+                role: role || 'EMPLOYEE'
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true
+            }
+        })
+
+        // Log activity
+        const session = await getServerSession(authOptions)
+        if (session?.user) {
+            await logActivity((session.user as any).id, 'CREATE_USER', `Created user ${user.email}`)
+        }
+
+        return NextResponse.json(user)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to create user' }, { status: 500 })
+    }
+}

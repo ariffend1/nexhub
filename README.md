@@ -1,36 +1,144 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ithub - IT Operations Platform
 
-## Getting Started
+Platform manajemen operasional IT modern yang dirancang untuk efisiensi dan kolaborasi. Mencakup manajemen tiket, aset, tugas, dan pelaporan dalam satu dashboard terintegrasi.
 
-First, run the development server:
+![Dashboard Preview](/docs/dashboard-preview.png)
+
+## 🚀 Fitur Utama
+
+### 1. Manajemen Tiket (Ticket System)
+
+- **Pelaporan Mudah**: User dapat membuat tiket dengan cepat.
+- **Status & Prioritas**: Lacak tiket dengan status (Open, In Progress, Resolved) dan prioritas (Critical, High, Medium).
+- **Notifikasi Real-time**: Pemberitahuan otomatis saat status berubah atau tiket ditugaskan.
+
+### 2. Manajemen Aset (Asset Management)
+
+- **Database Aset**: Simpan detail perangkat keras (Laptop, Server, dll).
+- **Pelacakan Lokasi**: Ketahui lokasi setiap aset.
+- **Riwayat**: Log aktivitas perubahan aset.
+
+### 3. Manajemen Tugas (Task Management)
+
+- **Kanban Board**: Visualisasikan tugas dengan kolom (To Do, In Progress, Done).
+- **Checklist**: Pecah tugas besar menjadi sub-item yang bisa dicentang.
+- **Kolaborasi**: Tugaskan pekerjaan ke tim teknisi.
+
+### 4. Dashboard Berbasis Peran
+
+- **Manager**: Analitik lengkap, grafik performa, dan log audit.
+- **Teknisi**: Fokus pada "Tiket Aktif" dan "Tugas Saya".
+- **User/Karyawan**: Portal simpel untuk lapor masalah dan cek status.
+
+### 5. Keamanan & DevOps
+
+- **Otentikasi Aman**: Login berbasis peran dengan NextAuth.js.
+- **Audit Logs**: Rekam jejak aktivitas sensitif.
+- **Backup Otomatis**: Script siap pakai untuk backup database.
+
+## 🛠️ Stack Teknologi
+
+- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
+- **Bahasa**: [TypeScript](https://www.typescriptlang.org/)
+- **Database**: [PostgreSQL](https://www.postgresql.org/)
+- **ORM**: [Prisma](https://www.prisma.io/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Auth**: [NextAuth.js](https://next-auth.js.org/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+
+## 🏁 Cara Menjalankan (Local Development)
+
+### Prasyarat
+
+- Node.js 18+
+- Docker (untuk database PostgreSQL)
+
+### 1. Clone & Install
+
+```bash
+git clone https://github.com/yourusername/ithub.git
+cd ithub
+npm install
+```
+
+### 2. Setup Database
+
+Jalankan PostgreSQL menggunakan Docker Compose:
+
+```bash
+docker-compose up -d
+```
+
+### 3. Konfigurasi Environment
+
+Salin `.env.example` ke `.env` (jika belum ada, buat file `.env`):
+
+```env
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/ithub?schema=public"
+NEXTAUTH_SECRET="rahasia_super_aman"
+NEXTAUTH_URL="http://localhost:3000"
+```
+
+### 4. Migrasi & Seeding
+
+Siapkan database dan isi data awal (User Admin, dll):
+
+```bash
+npx prisma generate
+npx prisma db push
+npx tsx prisma/seed.ts
+```
+
+### 5. Jalankan Aplikasi
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000) di browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🔐 Akun Demo (Seed)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Role | Email | Password |
+|------|-------|----------|
+| **Manager** | `manager@ithub.com` | `123456` |
+| **Teknisi** | `tech@ithub.com` | `123456` |
+| **User** | `user@ithub.com` | `123456` |
 
-## Learn More
+## 🛡️ Backup Database
 
-To learn more about Next.js, take a look at the following resources:
+Gunakan script yang tersedia di folder `scripts/`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Windows (PowerShell):**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```powershell
+.\scripts\backup.ps1
+```
 
-## Deploy on Vercel
+**Linux/Mac:**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+chmod +x scripts/backup.sh
+./scripts/backup.sh
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Backup akan tersimpan di folder `backups/`.
+
+## 📂 Struktur Proyek
+
+```
+src/
+├── app/              # Next.js App Router (Pages & API)
+├── components/       # Reusable React Components
+├── lib/              # Utilities (Auth, Prisma, Audit)
+├── types/            # TypeScript Definitions
+└── ...
+prisma/
+├── schema.prisma     # Database Schema
+└── seed.ts           # Data Seeding
+scripts/              # Utility Scripts (Backup)
+```
+
+## 📄 Lisensi
+
+MIT

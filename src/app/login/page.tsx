@@ -29,7 +29,7 @@ export default function LoginPage() {
             } else {
                 router.push('/dashboard')
             }
-        } catch (err) {
+        } catch {
             setError('Something went wrong')
         } finally {
             setLoading(false)
@@ -59,8 +59,12 @@ export default function LoginPage() {
             </div>
 
             {/* Right Side - Login Form */}
-            <div className="flex-1 flex items-center justify-center p-8 bg-slate-50 lg:bg-white">
-                <div className="w-full max-w-md space-y-8">
+            <div className="flex-1 flex items-center justify-center p-8 bg-slate-50 lg:bg-gradient-to-br lg:from-slate-50 lg:to-blue-50 relative overflow-hidden">
+                {/* Decorative Blobs for Right Side */}
+                <div className="absolute top-0 right-0 w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+                <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+
+                <div className="w-full max-w-md space-y-8 bg-white/60 backdrop-blur-lg p-8 rounded-3xl shadow-xl border border-white/20 relative z-10">
                     <div className="text-center lg:text-left">
                         <h2 className="text-3xl font-bold text-slate-900">Welcome back</h2>
                         <p className="mt-2 text-slate-600">Please sign in to your account</p>
@@ -79,7 +83,7 @@ export default function LoginPage() {
                                         required
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
-                                        className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                        className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 bg-white/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
                                         placeholder="name@company.com"
                                     />
                                 </div>
@@ -96,7 +100,7 @@ export default function LoginPage() {
                                         required
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
-                                        className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                        className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 bg-white/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
                                         placeholder="••••••••"
                                     />
                                 </div>
@@ -104,7 +108,7 @@ export default function LoginPage() {
                         </div>
 
                         {error && (
-                            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm flex items-center">
+                            <div className="bg-red-50/80 backdrop-blur-sm border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm flex items-center">
                                 <AlertTriangle className="w-4 h-4 mr-2" />
                                 {error}
                             </div>
@@ -113,7 +117,7 @@ export default function LoginPage() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-lg shadow-blue-500/30 text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? 'Signing in...' : (
                                 <>
@@ -134,7 +138,7 @@ export default function LoginPage() {
     )
 }
 
-function AlertTriangle(props: any) {
+function AlertTriangle(props: React.SVGProps<SVGSVGElement>) {
     return (
         <svg
             {...props}

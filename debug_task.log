@@ -1,0 +1,28 @@
+[2025-12-08T03:55:23.727Z] Error: PrismaClientValidationError: 
+Invalid `__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$prisma$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["prisma"].task.create()` invocation in
+C:\Users\it\Project-AgenCoding\ithub\.next\dev\server\chunks\[root-of-the-server]__66678128._.js:137:162
+
+  134     }
+  135 };
+  136 // console.log('Saving to DB:', dataToSave)
+→ 137 const task = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$prisma$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["prisma"].task.create({
+        data: {
+          title: "Debug Task 3",
+          description: "Debugging creation failure retry 2",
+          type: "TODO",
+          dueDate: "",
+                   ~~
+          assigneeId: null,
+          status: "TODO",
+          checklists: {
+            create: []
+          }
+        },
+        include: {
+          checklists: true
+        }
+      })
+
+Invalid value for argument `dueDate`: premature end of input. Expected ISO-8601 DateTime.
+Data: {"title":"Debug Task 3","description":"Debugging creation failure retry 2","type":"TODO","dueDate":"","assigneeId":"","status":"TODO","checklists":[]}
+

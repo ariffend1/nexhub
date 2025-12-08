@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   description: "Next Generation IT Management Platform",
 };
 
+import { Providers } from "@/components/Providers";
+import MaintenanceCheck from "@/components/MaintenanceCheck";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -16,7 +19,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <Providers>
+          <MaintenanceCheck>{children}</MaintenanceCheck>
+        </Providers>
+      </body>
     </html>
   );
 }
