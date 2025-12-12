@@ -7,13 +7,27 @@ import { logActivity } from '@/lib/audit'
 
 export async function GET() {
     try {
+        const session = await getServerSession(authOptions)
+        const currentUserRole = (session?.user as any)?.role
+
+        const whereClause: any = {}
+
+        // Hide SUPER_ADMIN from everyone except SUPER_ADMIN
+        if (currentUserRole !== 'SUPER_ADMIN') {
+            whereClause.role = {
+                not: 'SUPER_ADMIN'
+            }
+        }
+
         const users = await prisma.user.findMany({
+            where: whereClause,
             orderBy: { createdAt: 'desc' },
             select: {
                 id: true,
                 name: true,
                 email: true,
                 role: true,
+                isApproved: true, // Include approval status
                 createdAt: true
             }
         })

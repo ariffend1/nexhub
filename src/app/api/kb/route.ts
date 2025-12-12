@@ -5,6 +5,11 @@ import { authOptions } from '@/lib/auth'
 
 export async function GET(request: Request) {
     try {
+        const session = await getServerSession(authOptions)
+        if (session?.user?.role === 'EMPLOYEE') {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+        }
+
         const { searchParams } = new URL(request.url)
         const search = searchParams.get('search')
 

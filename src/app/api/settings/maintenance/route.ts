@@ -17,7 +17,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || session.user.role !== 'MANAGER') {
+    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 

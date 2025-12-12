@@ -81,28 +81,31 @@ export default function AssetsPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-slate-900">Assets Management</h1>
+                <div>
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Assets Management</h1>
+                    <p className="text-slate-500 mt-1">Manage hardware and software inventory.</p>
+                </div>
                 <button
                     onClick={openAddModal}
-                    className="flex items-center rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition-colors"
+                    className="flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 hover:-translate-y-0.5"
                 >
-                    <Plus className="mr-2 h-4 w-4" />
+                    <Plus className="mr-2 h-5 w-5" />
                     Add New Asset
                 </button>
             </div>
 
             {/* Filters & Search */}
-            <div className="flex gap-4 rounded-lg bg-white p-4 shadow-sm">
+            <div className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-100">
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
                     <input
                         type="text"
-                        placeholder="Search assets..."
-                        className="w-full rounded-md border border-slate-200 pl-10 py-2 text-slate-900 focus:border-blue-500 focus:outline-none"
+                        placeholder="Search assets by name, brand, or serial..."
+                        className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                     />
                 </div>
-                <button className="flex items-center rounded-md border border-slate-200 px-4 py-2 text-slate-600 hover:bg-slate-50">
-                    <Filter className="mr-2 h-4 w-4" />
+                <button className="flex items-center rounded-xl border border-slate-200 px-5 py-2.5 text-slate-700 font-medium hover:bg-slate-50 hover:border-slate-300 transition-all">
+                    <Filter className="mr-2 h-5 w-5 text-slate-500" />
                     Filter
                 </button>
             </div>

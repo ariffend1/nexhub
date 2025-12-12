@@ -7,8 +7,8 @@ export async function GET() {
     try {
         const session = await getServerSession(authOptions)
 
-        // Check if user is authenticated and has MANAGER role
-        if (!session || (session.user as any).role !== 'MANAGER') {
+        // Check if user is authenticated and has MANAGER or SUPER_ADMIN role
+        if (!session || ((session.user as any).role !== 'MANAGER' && (session.user as any).role !== 'SUPER_ADMIN')) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
         }
 

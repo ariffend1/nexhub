@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { Calendar, momentLocalizer } from 'react-big-calendar'
 import moment from 'moment'
+import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import { Activity, CheckSquare } from 'lucide-react'
 
@@ -19,12 +21,18 @@ interface CalendarEvent {
 }
 
 export default function CalendarPage() {
+    const { data: session } = useSession()
+    const router = useRouter()
     const [events, setEvents] = useState<CalendarEvent[]>([])
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
+        if (session?.user?.role === 'EMPLOYEE') {
+            router.push('/dashboard')
+            return
+        }
         fetchEvents()
-    }, [])
+    }, [session, router])
 
     async function fetchEvents() {
         try {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Shield, Database, Activity, Save, Plus, Trash2, MapPin, Tags } from 'lucide-react'
+import { User, Shield, Activity, Save, Plus, Database, ToggleLeft, ToggleRight, Cpu } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 
 interface UserData {
@@ -11,10 +11,7 @@ interface UserData {
     role: string
 }
 
-interface MasterData {
-    id: string
-    name: string
-}
+
 
 interface AuditLogData {
     id: string
@@ -49,7 +46,7 @@ export default function SettingsPage() {
                             </button>
                             {session?.user?.role !== 'EMPLOYEE' && (
                                 <>
-                                    {session?.user?.role === 'MANAGER' && (
+                                    {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                         <button
                                             onClick={() => setActiveTab('admin')}
                                             className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'admin' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
@@ -59,17 +56,10 @@ export default function SettingsPage() {
                                             User Access Control
                                         </button>
                                     )}
-                                    <button
-                                        onClick={() => setActiveTab('master')}
-                                        className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'master' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
-                                            }`}
-                                    >
-                                        <Database className="w-5 h-5 mr-3" />
-                                        Master Data
-                                    </button>
+
                                 </>
                             )}
-                            {session?.user?.role === 'MANAGER' && (
+                            {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                 <>
                                     <button
                                         onClick={() => setActiveTab('audit')}
@@ -89,6 +79,16 @@ export default function SettingsPage() {
                                     </button>
                                 </>
                             )}
+                            {session?.user?.role === 'SUPER_ADMIN' && (
+                                <button
+                                    onClick={() => setActiveTab('features')}
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'features' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                        }`}
+                                >
+                                    <Cpu className="w-5 h-5 mr-3" />
+                                    Feature Control
+                                </button>
+                            )}
                         </nav>
                     </div>
                 </div>
@@ -97,9 +97,9 @@ export default function SettingsPage() {
                 <div className="flex-1">
                     {activeTab === 'profile' && <ProfileSettings />}
                     {activeTab === 'admin' && <AdminSettings />}
-                    {activeTab === 'master' && <MasterDataSettings />}
-                    {activeTab === 'audit' && session?.user?.role === 'MANAGER' && <AuditLogSettings />}
-                    {activeTab === 'system' && session?.user?.role === 'MANAGER' && <SystemSettings />}
+                    {activeTab === 'audit' && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <AuditLogSettings />}
+                    {activeTab === 'system' && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <SystemSettings />}
+                    {activeTab === 'features' && session?.user?.role === 'SUPER_ADMIN' && <FeatureControl />}
                 </div>
             </div>
         </div>
@@ -171,6 +171,7 @@ function ProfileSettings() {
 }
 
 function AdminSettings() {
+    const { data: session } = useSession()
     const [users, setUsers] = useState<UserData[]>([])
     const [isModalOpen, setIsModalOpen] = useState(false)
 
@@ -236,9 +237,9 @@ function AdminSettings() {
 
             {/* Add User Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Add New User</h2>
+                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+                    <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md border border-slate-100">
+                        <h2 className="text-xl font-bold text-slate-900 mb-6">Add New User</h2>
                         <form onSubmit={async (e) => {
                             e.preventDefault()
                             const formData = new FormData(e.currentTarget)
@@ -258,6 +259,7 @@ function AdminSettings() {
                                     <option value="EMPLOYEE">Employee</option>
                                     <option value="TECHNICIAN">Technician</option>
                                     <option value="MANAGER">Manager</option>
+                                    {session?.user?.role === 'SUPER_ADMIN' && <option value="ADMIN">Admin</option>}
                                 </select>
                             </div>
                             <div className="mt-6 flex justify-end gap-2">
@@ -271,226 +273,6 @@ function AdminSettings() {
         </div>
     )
 }
-
-function MasterDataSettings() {
-    const [locations, setLocations] = useState<MasterData[]>([])
-    const [categories, setCategories] = useState<MasterData[]>([])
-    const [isLocModalOpen, setIsLocModalOpen] = useState(false)
-    const [isCatModalOpen, setIsCatModalOpen] = useState(false)
-
-    useEffect(() => {
-        async function fetchLocations() {
-            const res = await fetch('/api/master/locations')
-            const data = await res.json()
-            setLocations(data)
-        }
-
-        async function fetchCategories() {
-            const res = await fetch('/api/master/categories')
-            const data = await res.json()
-            setCategories(data)
-        }
-
-        fetchLocations()
-        fetchCategories()
-    }, [])
-
-    async function fetchLocations() {
-        const res = await fetch('/api/master/locations')
-        const data = await res.json()
-        setLocations(data)
-    }
-
-    async function fetchCategories() {
-        const res = await fetch('/api/master/categories')
-        const data = await res.json()
-        setCategories(data)
-    }
-
-    async function deleteLocation(id: string) {
-        if (!confirm('Are you sure?')) return
-        await fetch(`/api/master/locations?id=${id}`, { method: 'DELETE' })
-        fetchLocations()
-    }
-
-    async function deleteCategory(id: string) {
-        if (!confirm('Are you sure?')) return
-        await fetch(`/api/master/categories?id=${id}`, { method: 'DELETE' })
-        fetchCategories()
-    }
-
-    return (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-8">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-slate-900">Master Data</h2>
-                    <p className="text-slate-500 mt-1">Manage system-wide configurations and dropdown options.</p>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Locations Card */}
-                <div className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden flex flex-col h-full">
-                    <div className="p-6 border-b border-slate-200 bg-white flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
-                                <MapPin className="w-5 h-5" />
-                            </div>
-                            <h3 className="font-bold text-slate-900">Locations</h3>
-                        </div>
-                        <button
-                            onClick={() => setIsLocModalOpen(true)}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Add New
-                        </button>
-                    </div>
-                    <div className="p-4 flex-1 overflow-y-auto max-h-[400px]">
-                        {locations.length === 0 ? (
-                            <div className="text-center py-8 text-slate-400">
-                                <p>No locations added yet.</p>
-                            </div>
-                        ) : (
-                            <ul className="space-y-2">
-                                {locations.map(loc => (
-                                    <li key={loc.id} className="group flex justify-between items-center p-3 bg-white rounded-xl border border-slate-100 hover:border-blue-200 hover:shadow-sm transition-all">
-                                        <span className="font-medium text-slate-700">{loc.name}</span>
-                                        <button
-                                            onClick={() => deleteLocation(loc.id)}
-                                            className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                                            title="Delete Location"
-                                        >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-                </div>
-
-                {/* Categories Card */}
-                <div className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden flex flex-col h-full">
-                    <div className="p-6 border-b border-slate-200 bg-white flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-purple-100 text-purple-600 rounded-lg">
-                                <Tags className="w-5 h-5" />
-                            </div>
-                            <h3 className="font-bold text-slate-900">Categories</h3>
-                        </div>
-                        <button
-                            onClick={() => setIsCatModalOpen(true)}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors shadow-sm"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Add New
-                        </button>
-                    </div>
-                    <div className="p-4 flex-1 overflow-y-auto max-h-[400px]">
-                        {categories.length === 0 ? (
-                            <div className="text-center py-8 text-slate-400">
-                                <p>No categories added yet.</p>
-                            </div>
-                        ) : (
-                            <ul className="space-y-2">
-                                {categories.map(cat => (
-                                    <li key={cat.id} className="group flex justify-between items-center p-3 bg-white rounded-xl border border-slate-100 hover:border-purple-200 hover:shadow-sm transition-all">
-                                        <span className="font-medium text-slate-700">{cat.name}</span>
-                                        <button
-                                            onClick={() => deleteCategory(cat.id)}
-                                            className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                                            title="Delete Category"
-                                        >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-                </div>
-            </div>
-
-            {/* Add Location Modal */}
-            {isLocModalOpen && (
-                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all">
-                        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
-                            <h3 className="font-bold text-slate-900">Add Location</h3>
-                            <button onClick={() => setIsLocModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
-                                <Plus className="w-6 h-6 rotate-45" />
-                            </button>
-                        </div>
-                        <form onSubmit={async (e) => {
-                            e.preventDefault()
-                            const formData = new FormData(e.currentTarget)
-                            await fetch('/api/master/locations', {
-                                method: 'POST',
-                                body: JSON.stringify(Object.fromEntries(formData)),
-                            })
-                            setIsLocModalOpen(false)
-                            fetchLocations()
-                        }} className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Location Name</label>
-                                <input
-                                    name="name"
-                                    placeholder="E.g., Server Room A"
-                                    required
-                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
-                                />
-                            </div>
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button type="button" onClick={() => setIsLocModalOpen(false)} className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancel</button>
-                                <button type="submit" className="px-4 py-2 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-500/30 transition-all">Add Location</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/* Add Category Modal */}
-            {isCatModalOpen && (
-                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all">
-                        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
-                            <h3 className="font-bold text-slate-900">Add Category</h3>
-                            <button onClick={() => setIsCatModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
-                                <Plus className="w-6 h-6 rotate-45" />
-                            </button>
-                        </div>
-                        <form onSubmit={async (e) => {
-                            e.preventDefault()
-                            const formData = new FormData(e.currentTarget)
-                            await fetch('/api/master/categories', {
-                                method: 'POST',
-                                body: JSON.stringify(Object.fromEntries(formData)),
-                            })
-                            setIsCatModalOpen(false)
-                            fetchCategories()
-                        }} className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Category Name</label>
-                                <input
-                                    name="name"
-                                    placeholder="E.g., Electronics"
-                                    required
-                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all outline-none"
-                                />
-                            </div>
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button type="button" onClick={() => setIsCatModalOpen(false)} className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancel</button>
-                                <button type="submit" className="px-4 py-2 bg-purple-600 text-white font-medium rounded-xl hover:bg-purple-700 shadow-lg shadow-purple-500/30 transition-all">Add Category</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-        </div>
-    )
-}
-
 
 function AuditLogSettings() {
     const [logs, setLogs] = useState<AuditLogData[]>([])
@@ -560,7 +342,9 @@ function AuditLogSettings() {
 }
 
 function SystemSettings() {
+    const { data: session } = useSession()
     const [maintenanceMode, setMaintenanceMode] = useState(false)
+    const [adminMaintenanceAccess, setAdminMaintenanceAccess] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
@@ -569,8 +353,13 @@ function SystemSettings() {
                 const res = await fetch('/api/settings/maintenance')
                 const data = await res.json()
                 setMaintenanceMode(data.enabled)
+
+                // Fetch feature toggle for admin maintenance access
+                const resFeatures = await fetch('/api/settings/toggle')
+                const dataFeatures = await resFeatures.json()
+                setAdminMaintenanceAccess(dataFeatures['ENABLE_ADMIN_MAINTENANCE'] ?? false)
             } catch (error) {
-                console.error('Failed to fetch maintenance settings', error)
+                console.error('Failed to fetch settings', error)
             } finally {
                 setIsLoading(false)
             }
@@ -579,6 +368,11 @@ function SystemSettings() {
     }, [])
 
     async function toggleMaintenance() {
+        if (session?.user?.role === 'ADMIN' && !adminMaintenanceAccess) {
+            alert('Access Denied: You need permission from Root to change Maintenance Mode.')
+            return
+        }
+
         if (!confirm(`Are you sure you want to ${maintenanceMode ? 'DISABLE' : 'ENABLE'} Maintenance Mode?`)) return
 
         try {
@@ -590,7 +384,7 @@ function SystemSettings() {
                 setMaintenanceMode(!maintenanceMode)
                 alert(`Maintenance Mode ${!maintenanceMode ? 'ENABLED' : 'DISABLED'}`)
             }
-        } catch (error) {
+        } catch {
             alert('Failed to update maintenance mode')
         }
     }
@@ -599,7 +393,7 @@ function SystemSettings() {
         try {
             const res = await fetch('/api/reports/export?format=json')
             const tickets = await res.json()
-            const { generatePDFReport } = await import('@/lib/pdf-export')
+            const { generatePDFReport } = await import('@/utils/pdfGenerator')
             generatePDFReport(tickets)
         } catch (error) {
             console.error('Failed to export PDF', error)
@@ -622,8 +416,8 @@ function SystemSettings() {
                 </div>
                 <button
                     onClick={toggleMaintenance}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${maintenanceMode ? 'bg-red-600' : 'bg-slate-200'
-                        }`}
+                    disabled={session?.user?.role === 'ADMIN' && !adminMaintenanceAccess}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${maintenanceMode ? 'bg-red-600' : 'bg-slate-200'} ${session?.user?.role === 'ADMIN' && !adminMaintenanceAccess ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                     <span
                         className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${maintenanceMode ? 'translate-x-6' : 'translate-x-1'
@@ -631,6 +425,12 @@ function SystemSettings() {
                     />
                 </button>
             </div>
+            {session?.user?.role === 'ADMIN' && !adminMaintenanceAccess && (
+                <div className="mx-4 -mt-4 mb-4 p-3 bg-yellow-50 text-yellow-700 text-sm rounded-lg flex items-center">
+                    <Shield className="w-4 h-4 mr-2" />
+                    Maintenance Mode control is currently locked by Root.
+                </div>
+            )}
 
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
                 <div>
@@ -655,6 +455,96 @@ function SystemSettings() {
                         PDF
                     </button>
                 </div>
+            </div>
+        </div>
+    )
+}
+
+function FeatureControl() {
+    const [features, setFeatures] = useState<Record<string, boolean>>({})
+    const [isLoading, setIsLoading] = useState(true)
+
+    useEffect(() => {
+        fetchFeatures()
+    }, [])
+
+    async function fetchFeatures() {
+        try {
+            const res = await fetch('/api/settings/toggle')
+            const data = await res.json()
+            setFeatures(data)
+        } catch (error) {
+            console.error('Failed to fetch features', error)
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    async function toggleFeature(key: string, currentValue: boolean) {
+        // Optimistic update
+        setFeatures(prev => ({ ...prev, [key]: !currentValue }))
+
+        try {
+            await fetch('/api/settings/toggle', {
+                method: 'POST',
+                body: JSON.stringify({ key, enabled: !currentValue })
+            })
+        } catch (error) {
+            console.error('Failed to toggle feature', error)
+            // Revert on error
+            setFeatures(prev => ({ ...prev, [key]: currentValue }))
+            alert('Failed to update feature toggle')
+        }
+    }
+
+    const featureList = [
+        { key: 'MAINTENANCE_MODE', label: 'Maintenance Mode', description: 'Lock system for all users except Admins/Managers.' },
+        { key: 'ENABLE_TICKET_CREATION', label: 'Ticket Creation', description: 'Allow users to create new tickets.' },
+        { key: 'ENABLE_INVENTORY', label: 'Inventory System', description: 'Show Inventory menu and features.' },
+        { key: 'ENABLE_PURCHASE_REQUESTS', label: 'Purchase Requests', description: 'Show Purchase Request menu and features.' },
+        { key: 'ENABLE_USER_MANAGEMENT', label: 'User Management', description: 'Allow Managers to access User Management.' },
+        { key: 'ENABLE_OPNAME_PRINT', label: 'Print Opname', description: 'Allow Managers to print Stock Opname reports.' },
+        { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
+    ]
+
+    if (isLoading) return <div>Loading features...</div>
+
+    return (
+        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+            <div className="flex items-center gap-3 mb-6">
+                <div className="p-2 bg-purple-100 text-purple-600 rounded-lg">
+                    <Cpu className="w-6 h-6" />
+                </div>
+                <div>
+                    <h2 className="text-xl font-bold text-slate-900">Feature Control Board</h2>
+                    <p className="text-sm text-slate-500">Master switches to enable or disable system capabilities instantly.</p>
+                </div>
+            </div>
+
+            <div className="grid gap-4">
+                {featureList.map((feature) => {
+                    // Special case for Maintenance Mode: Default false, others Default true
+                    const activeState = feature.key === 'MAINTENANCE_MODE'
+                        ? (features['MAINTENANCE_MODE'] || false)
+                        : (features[feature.key] ?? true)
+
+                    return (
+                        <div key={feature.key} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-purple-200 transition-colors">
+                            <div>
+                                <h3 className="font-bold text-slate-900">{feature.label}</h3>
+                                <p className="text-sm text-slate-500">{feature.description}</p>
+                            </div>
+                            <button
+                                onClick={() => toggleFeature(feature.key, activeState)}
+                                className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${activeState ? 'bg-purple-600' : 'bg-slate-300'}`}
+                            >
+                                <span
+                                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${activeState ? 'translate-x-6' : 'translate-x-1'}`}
+                                />
+                            </button>
+                        </div>
+                    )
+                })}
             </div>
         </div>
     )

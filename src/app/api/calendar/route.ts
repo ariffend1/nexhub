@@ -1,8 +1,16 @@
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+
 export async function GET() {
     try {
+        const session = await getServerSession(authOptions)
+        if (session?.user?.role === 'EMPLOYEE') {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+        }
+
         const tasks = await prisma.task.findMany({
             where: {
                 dueDate: { not: null }

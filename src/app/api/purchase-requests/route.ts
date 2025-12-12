@@ -1,0 +1,83 @@
+import { NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+
+export async function GET(request: Request) {
+    const session = await getServerSession(authOptions)
+    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    try {
+        const prs = await prisma.purchaseRequest.findMany({
+            include: {
+                requestedBy: { select: { name: true } },
+                approvedBy: { select: { name: true } },
+                ticket: { select: { title: true } }
+            },
+            orderBy: { createdAt: 'desc' }
+        })
+        return NextResponse.json(prs)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to fetch purchase requests' }, { status: 500 })
+    }
+}
+
+export async function POST(request: Request) {
+    const session = await getServerSession(authOptions)
+    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const data = await request.json()
+
+    if (!data.itemName || !data.quantity) {
+        return NextResponse.json({ error: 'Item Name and Quantity are required' }, { status: 400 })
+    }
+
+    try {
+        const pr = await prisma.purchaseRequest.create({
+            data: {
+                title: data.title || `Purchase Request for ${data.itemName}`,
+                description: data.description || '',
+                itemName: data.itemName,
+                quantity: parseInt(data.quantity),
+                estimatedCost: data.estimatedCost ? parseFloat(data.estimatedCost) : null,
+                ticketId: data.ticketId || null,
+                requestedById: session.user.id,
+                status: 'PENDING'
+            }
+        })
+        return NextResponse.json(pr)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to create purchase request' }, { status: 500 })
+    }
+}
+
+export async function PUT(request: Request) {
+    const session = await getServerSession(authOptions)
+    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const data = await request.json()
+    const { id, status } = data
+
+    if (!id || !status) {
+        return NextResponse.json({ error: 'ID and Status are required' }, { status: 400 })
+    }
+
+    try {
+        const pr = await prisma.purchaseRequest.update({
+            where: { id },
+            data: {
+                status,
+                approvedById: status === 'APPROVED' ? session.user.id : undefined
+            }
+        })
+        return NextResponse.json(pr)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to update purchase request' }, { status: 500 })
+    }
+}

@@ -1,0 +1,105 @@
+import { prisma } from '@/lib/prisma'
+import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { logActivity } from '@/lib/audit'
+
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params
+    try {
+        const opname = await prisma.stockOpname.findUnique({
+            where: { id: id },
+            include: {
+                items: {
+                    include: {
+                        inventory: { select: { name: true, sku: true, unit: true, location: true } }
+                    },
+                    orderBy: { inventory: { name: 'asc' } }
+                },
+                createdBy: { select: { name: true } }
+            }
+        })
+
+        if (!opname) return NextResponse.json({ error: 'Opname not found' }, { status: 404 })
+
+        return NextResponse.json(opname)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to fetch opname details' }, { status: 500 })
+    }
+}
+
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params
+    const session = await getServerSession(authOptions)
+    if (!session) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    try {
+        const { itemId, physicalQty, reason } = await request.json()
+
+        // Calculate difference
+        const item = await prisma.stockOpnameItem.findUnique({ where: { id: itemId } })
+        if (!item) return NextResponse.json({ error: 'Item not found' }, { status: 404 })
+
+        const difference = physicalQty - item.systemQty
+
+        const updatedItem = await prisma.stockOpnameItem.update({
+            where: { id: itemId },
+            data: {
+                physicalQty,
+                difference,
+                reason
+            }
+        })
+
+        return NextResponse.json(updatedItem)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to update item' }, { status: 500 })
+    }
+}
+
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params
+    const session = await getServerSession(authOptions)
+    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
+
+    try {
+        const { action } = await request.json()
+
+        if (action === 'finalize') {
+            // 1. Get all items
+            const opnameItems = await prisma.stockOpnameItem.findMany({
+                where: { opnameId: id }
+            })
+
+            // 2. Update Inventory Quantities (Transaction)
+            await prisma.$transaction(async (tx) => {
+                for (const item of opnameItems) {
+                    if (item.physicalQty !== null) {
+                        await tx.inventory.update({
+                            where: { id: item.inventoryId },
+                            data: { quantity: item.physicalQty }
+                        })
+                    }
+                }
+
+                // 3. Mark Opname as COMPLETED
+                await tx.stockOpname.update({
+                    where: { id: id },
+                    data: { status: 'COMPLETED' }
+                })
+            })
+
+            await logActivity(session.user.id, 'FINALIZE_OPNAME', `Finalized Stock Opname #${id}`)
+            return NextResponse.json({ success: true })
+        }
+
+        return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
+    } catch (error) {
+        console.error('Failed to finalize opname', error)
+        return NextResponse.json({ error: 'Failed to finalize opname' }, { status: 500 })
+    }
+}

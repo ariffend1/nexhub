@@ -14,9 +14,11 @@ import {
     Loader2
 } from 'lucide-react'
 import { generatePDFReport } from '@/utils/pdfGenerator'
+import AttachmentUpload from '@/components/AttachmentUpload'
 
 interface Ticket {
     id: string
+    ticketNumber?: string // Optional for backward compatibility
     title: string
     description: string
     status: string
@@ -47,6 +49,16 @@ export default function TicketsPage() {
     const [loading, setLoading] = useState(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [editingTicket, setEditingTicket] = useState<Ticket | null>(null)
+    const [isTicketCreationEnabled, setIsTicketCreationEnabled] = useState(true)
+
+    // Part Request State - Hidden for Simplification
+    /*
+    const [isPartRequestModalOpen, setIsPartRequestModalOpen] = useState(false)
+    const [inventoryItems, setInventoryItems] = useState<any[]>([])
+    const [selectedPartId, setSelectedPartId] = useState('')
+    const [partQuantity, setPartQuantity] = useState(1)
+    const [requestingPart, setRequestingPart] = useState(false)
+    */
 
     // Comments State
     const [comments, setComments] = useState<Comment[]>([])
@@ -62,7 +74,20 @@ export default function TicketsPage() {
     useEffect(() => {
         fetchTickets()
         fetchUsers()
+        fetchSettings()
     }, [])
+
+    async function fetchSettings() {
+        try {
+            const res = await fetch('/api/settings/toggle')
+            const data = await res.json()
+            if (data.ENABLE_TICKET_CREATION !== undefined) {
+                setIsTicketCreationEnabled(data.ENABLE_TICKET_CREATION)
+            }
+        } catch (error) {
+            console.error('Failed to fetch settings', error)
+        }
+    }
 
     async function fetchTickets() {
         try {
@@ -117,6 +142,59 @@ export default function TicketsPage() {
         }
     }
 
+    /*
+    async function fetchInventory() {
+        try {
+            const res = await fetch('/api/inventory')
+            const data = await res.json()
+            setInventoryItems(data)
+        } catch (error) {
+            console.error('Failed to fetch inventory', error)
+        }
+    }
+
+    async function handleRequestPart(e: React.FormEvent) {
+        e.preventDefault()
+        if (!selectedPartId || !editingTicket) return
+
+        setRequestingPart(true)
+        try {
+            const res = await fetch('/api/part-requests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ticketId: editingTicket.id,
+                    inventoryId: selectedPartId,
+                    quantity: partQuantity
+                })
+            })
+
+            if (res.ok) {
+                setIsPartRequestModalOpen(false)
+                setSelectedPartId('')
+                setPartQuantity(1)
+                alert('Part request fulfilled successfully!')
+                fetchComments(editingTicket.id) // Refresh comments to show system log
+            } else {
+                const error = await res.json()
+                alert(`Failed: ${error.error}`)
+            }
+        } catch (error) {
+            console.error('Failed to request part', error)
+            alert('Failed to request part')
+        } finally {
+            setRequestingPart(false)
+        }
+    }
+    */
+
+    /*
+    function openPartRequestModal() {
+        fetchInventory()
+        setIsPartRequestModalOpen(true)
+    }
+    */
+
     function handleEdit(ticket: Ticket) {
         setEditingTicket(ticket)
         setIsModalOpen(true)
@@ -124,28 +202,38 @@ export default function TicketsPage() {
     }
 
     function openCreateModal() {
-        setEditingTicket(null)
+        setEditingTicket({
+            id: '',
+            title: '',
+            description: '',
+            status: 'OPEN',
+            priority: 'MEDIUM',
+            createdAt: new Date().toISOString(),
+            assignee: undefined,
+            reporter: undefined
+        })
         setComments([])
         setIsModalOpen(true)
     }
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'OPEN': return 'bg-blue-600 text-white border-blue-600'
-            case 'IN_PROGRESS': return 'bg-yellow-500 text-white border-yellow-500'
-            case 'WAITING_FOR_PART': return 'bg-orange-500 text-white border-orange-500'
-            case 'RESOLVED': return 'bg-green-600 text-white border-green-600'
-            case 'CLOSED': return 'bg-red-600 text-white border-red-600'
-            default: return 'bg-slate-100 text-slate-800 border-slate-200'
+            case 'OPEN': return 'bg-blue-100 text-blue-700 border-blue-200'
+            case 'IN_PROGRESS': return 'bg-amber-100 text-amber-700 border-amber-200'
+            case 'WAITING_FOR_PART': return 'bg-orange-100 text-orange-700 border-orange-200'
+            case 'RESOLVED': return 'bg-emerald-100 text-emerald-700 border-emerald-200'
+            case 'CLOSED': return 'bg-slate-100 text-slate-700 border-slate-200'
+            default: return 'bg-slate-50 text-slate-600 border-slate-100'
         }
     }
 
     const getPriorityColor = (priority: string) => {
         switch (priority) {
-            case 'CRITICAL': return 'text-red-600 font-bold'
-            case 'HIGH': return 'text-orange-600 font-semibold'
-            case 'MEDIUM': return 'text-blue-600'
-            default: return 'text-gray-600'
+            case 'CRITICAL': return 'bg-red-50 text-red-700 border-red-100 ring-1 ring-red-600/10'
+            case 'HIGH': return 'bg-orange-50 text-orange-700 border-orange-100 ring-1 ring-orange-600/10'
+            case 'MEDIUM': return 'bg-blue-50 text-blue-700 border-blue-100 ring-1 ring-blue-600/10'
+            case 'LOW': return 'bg-slate-50 text-slate-600 border-slate-100 ring-1 ring-slate-600/10'
+            default: return 'bg-slate-50 text-slate-600'
         }
     }
 
@@ -200,39 +288,82 @@ export default function TicketsPage() {
     }
 
     function TicketCard({ ticket }: { ticket: Ticket }) {
+        const priorityColor = getPriorityColor(ticket.priority)
+
         return (
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 hover:shadow-md transition-all group cursor-pointer hover:border-blue-300" onClick={() => handleEdit(ticket)}>
-                <div className="flex justify-between items-start mb-3">
-                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg ${getPriorityColor(ticket.priority)} bg-slate-50 border border-slate-100`}>
+            <div
+                className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group cursor-pointer hover:border-blue-400 flex flex-col relative overflow-hidden"
+                onClick={() => handleEdit(ticket)}
+            >
+                {/* Priority Strip */}
+                <div className={`absolute left-0 top-0 bottom-0 w-1 ${priorityColor.replace('bg-', 'bg-').split(' ')[0].replace('50', '500')}`}></div>
+
+                <div className="flex justify-between items-start mb-3 pl-2">
+                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${priorityColor}`}>
                         {ticket.priority}
                     </span>
+
+                    {/* Status Dropdown for Non-Employees */}
                     {session?.user?.role !== 'EMPLOYEE' && (
-                        <div className="relative">
+                        <div className="relative z-10">
                             <select
                                 value={ticket.status}
                                 onClick={(e) => e.stopPropagation()}
                                 onChange={(e) => handleQuickUpdate(ticket.id, 'status', e.target.value)}
-                                className={`text-[10px] font-bold uppercase bg-transparent outline-none cursor-pointer hover:text-blue-600 ${getStatusColor(ticket.status).split(' ')[0].replace('bg-', 'text-')}`}
+                                className={`text-[10px] font-bold uppercase bg-transparent outline-none cursor-pointer hover:text-blue-600 ${getStatusColor(ticket.status).split(' ')[1]}`}
                             >
                                 <option value="OPEN">Open</option>
                                 <option value="IN_PROGRESS">In Progress</option>
                                 <option value="WAITING_FOR_PART">Waiting</option>
                                 <option value="RESOLVED">Resolved</option>
-                                <option value="CLOSED">Closed</option>
+                                {/* Only Manager can select Closed directly here, Technician cannot */}
+                                {session?.user?.role === 'MANAGER' && <option value="CLOSED">Closed</option>}
                             </select>
                         </div>
                     )}
-                </div>
-                <h4 className="font-bold text-slate-900 text-sm mb-1.5 line-clamp-2 leading-snug">{ticket.title}</h4>
-                <p className="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">{ticket.description}</p>
 
-                <div className="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-100 pt-3 mt-auto">
-                    <div className="flex items-center font-medium">
-                        <User className="w-3 h-3 mr-1.5 text-slate-400" />
-                        {ticket.assignee?.name || 'Unassigned'}
+                    {/* Close Button for Employee (Reporter) */}
+                    {session?.user?.role === 'EMPLOYEE' && ticket.status === 'RESOLVED' && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                if (confirm('Are you sure you want to close this ticket?')) {
+                                    handleQuickUpdate(ticket.id, 'status', 'CLOSED')
+                                }
+                            }}
+                            className="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors z-10"
+                        >
+                            Close Ticket
+                        </button>
+                    )}
+                </div>
+
+                <div className="mb-2 pl-2">
+                    <span className="text-[10px] font-mono text-slate-400">
+                        {ticket.ticketNumber || `#${ticket.id.slice(0, 8).toUpperCase()}`}
+                    </span>
+                    <h4 className="font-bold text-slate-900 text-sm line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">{ticket.title}</h4>
+                </div>
+                <p className="text-xs text-slate-500 line-clamp-3 mb-4 leading-relaxed flex-1 pl-2">{ticket.description}</p>
+
+                <div className="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-100 pt-3 mt-auto pl-2">
+                    <div className="flex items-center gap-2">
+                        {ticket.assignee ? (
+                            <div className="flex items-center gap-1.5 bg-slate-50 pr-2 rounded-full border border-slate-100">
+                                <div className="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-[9px]">
+                                    {ticket.assignee.name.charAt(0)}
+                                </div>
+                                <span className="font-medium text-slate-600 truncate max-w-[80px]">{ticket.assignee.name.split(' ')[0]}</span>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-1.5 text-slate-400 italic">
+                                <User className="w-3.5 h-3.5" />
+                                <span>Unassigned</span>
+                            </div>
+                        )}
                     </div>
-                    <div className="flex items-center">
-                        <Clock className="w-3 h-3 mr-1.5 text-slate-400" />
+                    <div className="flex items-center text-slate-400">
+                        <Clock className="w-3 h-3 mr-1" />
                         {new Date(ticket.createdAt).toLocaleDateString()}
                     </div>
                 </div>
@@ -276,10 +407,12 @@ export default function TicketsPage() {
                     </button>
                     <button
                         onClick={openCreateModal}
-                        className="flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 font-medium hover:-translate-y-0.5"
+                        disabled={!isTicketCreationEnabled}
+                        className={`flex items-center rounded-xl px-5 py-2.5 text-white transition-all shadow-lg font-medium hover:-translate-y-0.5 ${isTicketCreationEnabled ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/30' : 'bg-slate-400 cursor-not-allowed shadow-none hover:translate-y-0'}`}
+                        title={!isTicketCreationEnabled ? "Ticket creation is currently disabled by Administrator" : "Create new ticket"}
                     >
                         <Plus className="mr-2 h-4 w-4" />
-                        Create Ticket
+                        {isTicketCreationEnabled ? 'Create Ticket' : 'Creation Disabled'}
                     </button>
                 </div>
             </div>
@@ -329,11 +462,11 @@ export default function TicketsPage() {
                 <div className="flex h-full gap-6 min-w-[1000px] px-1">
                     {/* Column 1: Open */}
                     <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
-                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl sticky top-0 z-10">
+                        <div className="p-4 border-b border-blue-100 flex justify-between items-center bg-blue-50/50 rounded-t-2xl sticky top-0 z-10 backdrop-blur-sm">
                             <div className="flex items-center gap-2">
                                 <div className="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
                                 <h3 className="font-bold text-slate-800">Open</h3>
-                                <span className="bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full text-xs font-bold">{kanbanColumns.open.length}</span>
+                                <span className="bg-white text-blue-700 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm border border-blue-100">{kanbanColumns.open.length}</span>
                             </div>
                         </div>
                         <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
@@ -346,11 +479,11 @@ export default function TicketsPage() {
 
                     {/* Column 2: In Progress */}
                     <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
-                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl sticky top-0 z-10">
+                        <div className="p-4 border-b border-amber-100 flex justify-between items-center bg-amber-50/50 rounded-t-2xl sticky top-0 z-10 backdrop-blur-sm">
                             <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>
+                                <div className="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></div>
                                 <h3 className="font-bold text-slate-800">In Progress</h3>
-                                <span className="bg-yellow-100 text-yellow-700 px-2.5 py-0.5 rounded-full text-xs font-bold">{kanbanColumns.inProgress.length}</span>
+                                <span className="bg-white text-amber-700 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm border border-amber-100">{kanbanColumns.inProgress.length}</span>
                             </div>
                         </div>
                         <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
@@ -363,11 +496,11 @@ export default function TicketsPage() {
 
                     {/* Column 3: Completed */}
                     <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
-                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl sticky top-0 z-10">
+                        <div className="p-4 border-b border-emerald-100 flex justify-between items-center bg-emerald-50/50 rounded-t-2xl sticky top-0 z-10 backdrop-blur-sm">
                             <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]"></div>
+                                <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
                                 <h3 className="font-bold text-slate-800">Completed</h3>
-                                <span className="bg-green-100 text-green-700 px-2.5 py-0.5 rounded-full text-xs font-bold">{kanbanColumns.completed.length}</span>
+                                <span className="bg-white text-emerald-700 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm border border-emerald-100">{kanbanColumns.completed.length}</span>
                             </div>
                         </div>
                         <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
@@ -385,39 +518,53 @@ export default function TicketsPage() {
                 <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
                         <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center sticky top-0 backdrop-blur-md z-10">
-                            <h2 className="text-xl font-bold text-slate-900">{editingTicket ? 'Edit Ticket' : 'Create New Ticket'}</h2>
+                            <h2 className="text-xl font-bold text-slate-900">
+                                <h2 className="text-xl font-bold text-slate-900">
+                                    {editingTicket?.id ? `Edit Ticket ${editingTicket.ticketNumber || '#' + editingTicket.id.slice(0, 8).toUpperCase()}` : 'Create New Ticket'}
+                                </h2>
+                            </h2>
                             <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
                                 <X className="w-6 h-6" />
                             </button>
                         </div>
 
                         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                            <form id="ticketForm" onSubmit={async (e) => {
-                                e.preventDefault()
-                                const formData = new FormData(e.currentTarget)
-                                const data = Object.fromEntries(formData)
+                            <form
+                                id="ticketForm"
+                                onSubmit={async (e) => {
+                                    e.preventDefault()
+                                    if (!editingTicket) return
 
-                                if (editingTicket) {
-                                    await fetch('/api/tickets', {
-                                        method: 'PUT',
-                                        body: JSON.stringify({ ...data, id: editingTicket.id }),
-                                    })
-                                } else {
-                                    await fetch('/api/tickets', {
-                                        method: 'POST',
-                                        body: JSON.stringify(data),
-                                    })
-                                }
+                                    const data = {
+                                        title: editingTicket.title,
+                                        description: editingTicket.description,
+                                        priority: editingTicket.priority,
+                                        status: editingTicket.status,
+                                        assigneeId: editingTicket.assignee?.id || ''
+                                    }
 
-                                setIsModalOpen(false)
-                                fetchTickets()
-                            }} className="space-y-5">
+                                    if (editingTicket.id) {
+                                        await fetch('/api/tickets', {
+                                            method: 'PUT',
+                                            body: JSON.stringify({ ...data, id: editingTicket.id }),
+                                        })
+                                    } else {
+                                        await fetch('/api/tickets', {
+                                            method: 'POST',
+                                            body: JSON.stringify(data),
+                                        })
+                                    }
+
+                                    setIsModalOpen(false)
+                                    fetchTickets()
+                                }} className="space-y-5">
                                 <div className="space-y-4">
                                     <div>
                                         <label className="block text-sm font-medium text-slate-700 mb-1.5">Issue Title</label>
                                         <input
                                             name="title"
-                                            defaultValue={editingTicket?.title}
+                                            value={editingTicket?.title || ''}
+                                            onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, title: e.target.value }) : null)}
                                             placeholder="E.g., Printer not working"
                                             required
                                             className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
@@ -428,7 +575,8 @@ export default function TicketsPage() {
                                         <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
                                         <textarea
                                             name="description"
-                                            defaultValue={editingTicket?.description}
+                                            value={editingTicket?.description || ''}
+                                            onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, description: e.target.value }) : null)}
                                             placeholder="Describe the issue in detail..."
                                             required
                                             className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-32 resize-none"
@@ -441,7 +589,8 @@ export default function TicketsPage() {
                                             <div className="relative">
                                                 <select
                                                     name="priority"
-                                                    defaultValue={editingTicket?.priority}
+                                                    value={editingTicket?.priority || 'MEDIUM'}
+                                                    onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, priority: e.target.value }) : null)}
                                                     className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
                                                 >
                                                     <option value="LOW">Low Priority</option>
@@ -458,13 +607,19 @@ export default function TicketsPage() {
                                             <div className="relative">
                                                 <select
                                                     name="status"
-                                                    defaultValue={editingTicket?.status || 'OPEN'}
-                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                    value={editingTicket?.status || 'OPEN'}
+                                                    onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, status: e.target.value }) : null)}
+                                                    disabled={session?.user?.role === 'EMPLOYEE'}
+                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
                                                 >
                                                     <option value="OPEN">Open</option>
                                                     <option value="IN_PROGRESS">In Progress</option>
+                                                    <option value="WAITING_FOR_PART">Waiting for Part</option>
                                                     <option value="RESOLVED">Resolved</option>
-                                                    <option value="CLOSED">Closed</option>
+                                                    {/* Only Manager can select Closed manually in modal, or if it's already closed */}
+                                                    {(session?.user?.role === 'MANAGER' || editingTicket?.status === 'CLOSED') && (
+                                                        <option value="CLOSED">Closed</option>
+                                                    )}
                                                 </select>
                                                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                                             </div>
@@ -477,7 +632,8 @@ export default function TicketsPage() {
                                             <div className="relative">
                                                 <select
                                                     name="assigneeId"
-                                                    defaultValue={editingTicket.assignee?.id || ''}
+                                                    value={editingTicket.assignee?.id || ''}
+                                                    onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, assignee: { ...prev.assignee, id: e.target.value, name: '' } }) : null)}
                                                     className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
                                                 >
                                                     <option value="">Unassigned</option>
@@ -493,6 +649,12 @@ export default function TicketsPage() {
                                     )}
                                 </div>
                             </form>
+
+                            {editingTicket && (
+                                <div className="border-t border-slate-100 pt-6">
+                                    <AttachmentUpload ticketId={editingTicket.id} />
+                                </div>
+                            )}
 
                             {/* Comments Section */}
                             {editingTicket && (
@@ -561,8 +723,74 @@ export default function TicketsPage() {
                             </button>
                         </div>
                     </div>
-                </div>
-            )}
-        </div>
+                </div >
+            )
+            }
+
+
+
+            {/* Part Request Modal - Hidden for Simplification
+            {
+                isPartRequestModalOpen && (
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+                            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                <h3 className="font-bold text-lg text-slate-900">Request Part</h3>
+                                <button onClick={() => setIsPartRequestModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <form onSubmit={handleRequestPart} className="p-6 space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Select Item</label>
+                                    <select
+                                        value={selectedPartId}
+                                        onChange={(e) => setSelectedPartId(e.target.value)}
+                                        required
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                    >
+                                        <option value="">-- Select Item --</option>
+                                        {inventoryItems.map(item => (
+                                            <option key={item.id} value={item.id} disabled={item.quantity <= 0}>
+                                                {item.name} (Stock: {item.quantity} {item.unit})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Quantity</label>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        value={partQuantity}
+                                        onChange={(e) => setPartQuantity(parseInt(e.target.value))}
+                                        required
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                    />
+                                </div>
+                                <div className="pt-2 flex justify-end gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsPartRequestModalOpen(false)}
+                                        className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={requestingPart}
+                                        className="px-4 py-2 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all flex items-center"
+                                    >
+                                        {requestingPart ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+                                        Confirm Request
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )
+            }
+            */}
+        </div >
     )
 }

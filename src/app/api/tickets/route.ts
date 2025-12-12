@@ -11,6 +11,10 @@ export async function GET(request: Request) {
     const id = searchParams.get('id')
 
     try {
+        const session = await getServerSession(authOptions)
+        const userRole = session?.user?.role
+        const userEmail = session?.user?.email
+
         if (id) {
             const ticket = await prisma.ticket.findUnique({
                 where: { id },
@@ -23,7 +27,20 @@ export async function GET(request: Request) {
             return NextResponse.json(ticket)
         }
 
+        // Role-based filtering
+        let whereClause: Prisma.TicketWhereInput = {}
+
+        if (userRole === 'EMPLOYEE' && userEmail) {
+            // Employees only see their own tickets
+            const user = await prisma.user.findUnique({ where: { email: userEmail } })
+            if (user) {
+                whereClause = { reporterId: user.id }
+            }
+        }
+        // Managers and Technicians see all tickets (default empty whereClause)
+
         const tickets = await prisma.ticket.findMany({
+            where: whereClause,
             include: {
                 reporter: { select: { name: true, email: true } },
                 assignee: { select: { id: true, name: true, email: true } },
@@ -32,7 +49,8 @@ export async function GET(request: Request) {
             orderBy: { createdAt: 'desc' }
         })
         return NextResponse.json(tickets)
-    } catch {
+    } catch (error) {
+        console.error('Failed to fetch tickets:', error)
         return NextResponse.json({ error: 'Failed to fetch tickets' }, { status: 500 })
     }
 }
@@ -40,6 +58,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     try {
         const json = await request.json()
+        const { title, description, priority, assigneeId } = json
+
+        // Validation
+        if (!title || !description) {
+            return NextResponse.json({ error: 'Title and Description are required' }, { status: 400 })
+        }
 
         // Get current user session
         const session = await getServerSession(authOptions)
@@ -56,18 +80,45 @@ export async function POST(request: Request) {
             if (demoUser) reporterId = demoUser.id
         }
 
+        if (!reporterId) {
+            return NextResponse.json({ error: 'Reporter not identified. Please login.' }, { status: 401 })
+        }
+
+        // Generate Custom Ticket Number
+        const date = new Date()
+        const day = String(date.getDate()).padStart(2, '0')
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const year = String(date.getFullYear()).slice(-2)
+        const datePrefix = `T-${day}${month}${year}`
+
+        // Find count of tickets created today to determine sequence
+        const countToday = await prisma.ticket.count({
+            where: {
+                ticketNumber: {
+                    startsWith: datePrefix
+                }
+            }
+        })
+
+        const sequence = String(countToday + 1).padStart(3, '0')
+        const ticketNumber = `${datePrefix}-${sequence}`
+
         const ticket = await prisma.ticket.create({
             data: {
-                ...json,
+                ticketNumber,
+                title,
+                description,
+                priority: priority || 'MEDIUM',
+                assigneeId: assigneeId || null,
                 reporterId
             }
         })
 
         // Notify Assignee if present
-        if (json.assigneeId) {
+        if (assigneeId) {
             await prisma.notification.create({
                 data: {
-                    userId: json.assigneeId,
+                    userId: assigneeId,
                     title: 'New Ticket Assigned',
                     message: `You have been assigned to ticket: ${ticket.title}`,
                     link: `/dashboard/tickets?id=${ticket.id}`
@@ -91,7 +142,8 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(ticket)
-    } catch {
+    } catch (error) {
+        console.error('Error creating ticket:', error)
         return NextResponse.json({ error: 'Failed to create ticket' }, { status: 500 })
     }
 }
@@ -106,12 +158,30 @@ export async function PUT(request: Request) {
         // Prepare update data
         const updateData: Prisma.TicketUpdateInput = { ...data }
 
-        // RBAC: Only TECHNICIAN or MANAGER can update status
+        // RBAC: Status Update Logic
         if (data.status) {
             const session = await getServerSession(authOptions)
             const userRole = session?.user?.role
-            if (userRole !== 'TECHNICIAN' && userRole !== 'MANAGER') {
-                return NextResponse.json({ error: 'Unauthorized: Only Technicians can update status' }, { status: 403 })
+            const userId = session?.user?.id
+
+            // Fetch current ticket to check reporter
+            const currentTicket = await prisma.ticket.findUnique({ where: { id }, select: { reporterId: true } })
+            if (!currentTicket) return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
+
+            if (userRole === 'TECHNICIAN') {
+                if (data.status === 'CLOSED') {
+                    return NextResponse.json({ error: 'Unauthorized: Technicians cannot close tickets. Only the Reporter or Manager can.' }, { status: 403 })
+                }
+            } else if (userRole === 'EMPLOYEE') {
+                // Employees can ONLY close their own tickets
+                if (data.status !== 'CLOSED') {
+                    return NextResponse.json({ error: 'Unauthorized: Employees can only Close tickets' }, { status: 403 })
+                }
+                if (currentTicket.reporterId !== userId) {
+                    return NextResponse.json({ error: 'Unauthorized: You can only close your own tickets' }, { status: 403 })
+                }
+            } else if (userRole !== 'MANAGER') {
+                return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
             }
         }
 
@@ -175,7 +245,8 @@ export async function PUT(request: Request) {
         }
 
         return NextResponse.json(ticket)
-    } catch {
+    } catch (error) {
+        console.error('Error updating ticket:', error)
         return NextResponse.json({ error: 'Failed to update ticket' }, { status: 500 })
     }
 }

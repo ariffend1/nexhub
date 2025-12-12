@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Search, Book, User as UserIcon, Calendar } from 'lucide-react'
 import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 
 interface Article {
     id: string
@@ -17,14 +18,19 @@ interface Article {
 
 export default function KnowledgeBasePage() {
     const { data: session } = useSession()
+    const router = useRouter()
     const [articles, setArticles] = useState<Article[]>([])
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
     const [isModalOpen, setIsModalOpen] = useState(false)
 
     useEffect(() => {
+        if (session?.user?.role === 'EMPLOYEE') {
+            router.push('/dashboard')
+            return
+        }
         fetchArticles()
-    }, [search])
+    }, [search, session, router])
 
     async function fetchArticles() {
         try {

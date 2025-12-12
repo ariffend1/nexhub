@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book } from 'lucide-react'
+import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book, Package, ShoppingCart, Database } from 'lucide-react'
 import { useSession, signOut } from 'next-auth/react'
+import { useState, useEffect } from 'react'
 
 const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -13,6 +14,9 @@ const navigation = [
     { name: 'Tickets', href: '/dashboard/tickets', icon: Ticket },
     { name: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare },
     { name: 'Knowledge Base', href: '/dashboard/kb', icon: Book },
+    { name: 'Inventory', href: '/dashboard/inventory', icon: Package },
+    { name: 'Purchase Requests', href: '/dashboard/purchase-requests', icon: ShoppingCart },
+    { name: 'Master Data', href: '/dashboard/settings/master-data', icon: Database },
     { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ]
 
@@ -20,6 +24,14 @@ export function Sidebar() {
     const pathname = usePathname()
     const { data: session } = useSession()
     const user = session?.user
+    const [features, setFeatures] = useState<Record<string, boolean>>({})
+
+    useEffect(() => {
+        fetch('/api/settings/toggle')
+            .then(res => res.json())
+            .then(data => setFeatures(data))
+            .catch(err => console.error('Failed to fetch features', err))
+    }, [])
 
     // Get initials from name
     const getInitials = (name: string) => {
@@ -40,8 +52,19 @@ export function Sidebar() {
             </div>
             <nav className="flex-1 space-y-1 px-3 py-4">
                 {navigation.filter(item => {
+                    // Feature Flag Checks
+                    if (item.name === 'Inventory' && features['ENABLE_INVENTORY'] === false) return false
+                    if (item.name === 'Purchase Requests' && features['ENABLE_PURCHASE_REQUESTS'] === false) return false
+                    // Note: User Management is a sub-feature of Settings, handled within Settings page, but we can also hide Master Data if needed.
+                    // For now, we only hide top-level items.
+
                     if (user?.role === 'EMPLOYEE') {
-                        return !['Assets', 'Tasks'].includes(item.name)
+                        // Employee only sees Dashboard, Tickets, Settings
+                        return ['Dashboard', 'Tickets', 'Settings'].includes(item.name)
+                    }
+                    if (user?.role === 'TECHNICIAN') {
+                        // Technician hides Master Data and Purchase Requests
+                        return !['Master Data', 'Purchase Requests'].includes(item.name)
                     }
                     return true
                 }).map((item) => {

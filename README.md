@@ -1,144 +1,105 @@
-# ithub - IT Operations Platform
+# NexIT - IT Operations Platform
 
-Platform manajemen operasional IT modern yang dirancang untuk efisiensi dan kolaborasi. Mencakup manajemen tiket, aset, tugas, dan pelaporan dalam satu dashboard terintegrasi.
+NexIT is a comprehensive IT Operations Platform designed to streamline asset management, ticket tracking, and task organization for modern IT teams.
 
-![Dashboard Preview](/docs/dashboard-preview.png)
+## 🚀 Features
 
-## 🚀 Fitur Utama
+### 1. Asset Management
 
-### 1. Manajemen Tiket (Ticket System)
+- **Track Assets**: Manage hardware, software, and licenses.
+- **QR Code Integration**: Generate and scan QR codes for instant asset details.
+- **Lifecycle Tracking**: Monitor asset status (In Use, Maintenance, Retired).
 
-- **Pelaporan Mudah**: User dapat membuat tiket dengan cepat.
-- **Status & Prioritas**: Lacak tiket dengan status (Open, In Progress, Resolved) dan prioritas (Critical, High, Medium).
-- **Notifikasi Real-time**: Pemberitahuan otomatis saat status berubah atau tiket ditugaskan.
+### 2. Smart Ticketing System
 
-### 2. Manajemen Aset (Asset Management)
+- **Kanban Board**: Visualize tickets by status (Open, In Progress, Completed).
+- **Priority Sorting**: Critical and High priority tickets appear first.
+- **Comments & History**: Track discussions and status changes.
+- **PDF Export**: Generate reports for meetings or audits.
 
-- **Database Aset**: Simpan detail perangkat keras (Laptop, Server, dll).
-- **Pelacakan Lokasi**: Ketahui lokasi setiap aset.
-- **Riwayat**: Log aktivitas perubahan aset.
+### 3. Knowledge Base (KB)
 
-### 3. Manajemen Tugas (Task Management)
+- **Article Management**: Create and edit help articles.
+- **Rich Text Editor**: Format content for better readability.
+- **Search**: Quickly find solutions to common problems.
 
-- **Kanban Board**: Visualisasikan tugas dengan kolom (To Do, In Progress, Done).
-- **Checklist**: Pecah tugas besar menjadi sub-item yang bisa dicentang.
-- **Kolaborasi**: Tugaskan pekerjaan ke tim teknisi.
+### 4. Task Management
 
-### 4. Dashboard Berbasis Peran
+- **Checklists**: Create to-do lists for recurring tasks.
+- **Calendar View**: Visualize deadlines and schedules.
 
-- **Manager**: Analitik lengkap, grafik performa, dan log audit.
-- **Teknisi**: Fokus pada "Tiket Aktif" dan "Tugas Saya".
-- **User/Karyawan**: Portal simpel untuk lapor masalah dan cek status.
+### 5. Analytics Dashboard
 
-### 5. Keamanan & DevOps
+- **Real-time Insights**: View ticket volume, asset distribution, and more.
+- **Visual Charts**: Interactive graphs using Recharts.
 
-- **Otentikasi Aman**: Login berbasis peran dengan NextAuth.js.
-- **Audit Logs**: Rekam jejak aktivitas sensitif.
-- **Backup Otomatis**: Script siap pakai untuk backup database.
+## 🛠️ Tech Stack
 
-## 🛠️ Stack Teknologi
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **Language**: TypeScript
+- **Database**: PostgreSQL (via Prisma ORM)
+- **Styling**: Tailwind CSS
+- **Authentication**: NextAuth.js
+- **Icons**: Lucide React
+- **Charts**: Recharts
+- **PDF Generation**: jsPDF
 
-- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
-- **Bahasa**: [TypeScript](https://www.typescriptlang.org/)
-- **Database**: [PostgreSQL](https://www.postgresql.org/)
-- **ORM**: [Prisma](https://www.prisma.io/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Auth**: [NextAuth.js](https://next-auth.js.org/)
-- **Icons**: [Lucide React](https://lucide.dev/)
+## 📦 Getting Started
 
-## 🏁 Cara Menjalankan (Local Development)
-
-### Prasyarat
+### Prerequisites
 
 - Node.js 18+
-- Docker (untuk database PostgreSQL)
+- PostgreSQL Database
 
-### 1. Clone & Install
+### Installation
 
-```bash
-git clone https://github.com/yourusername/ithub.git
-cd ithub
-npm install
-```
+1. **Clone the repository**
 
-### 2. Setup Database
+   ```bash
+   git clone <repository-url>
+   cd ithub
+   ```
 
-Jalankan PostgreSQL menggunakan Docker Compose:
+2. **Install dependencies**
 
-```bash
-docker-compose up -d
-```
+   ```bash
+   npm install
+   ```
 
-### 3. Konfigurasi Environment
+3. **Environment Setup**
+   Create a `.env` file in the root directory:
 
-Salin `.env.example` ke `.env` (jika belum ada, buat file `.env`):
+   ```env
+   DATABASE_URL="postgresql://user:password@localhost:5432/ithub"
+   NEXTAUTH_SECRET="your-secret-key"
+   NEXTAUTH_URL="http://localhost:3000"
+   ```
 
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/ithub?schema=public"
-NEXTAUTH_SECRET="rahasia_super_aman"
-NEXTAUTH_URL="http://localhost:3000"
-```
+4. **Database Setup**
 
-### 4. Migrasi & Seeding
+   ```bash
+   npx prisma migrate dev
+   npx prisma db seed
+   ```
 
-Siapkan database dan isi data awal (User Admin, dll):
+5. **Run the Development Server**
 
-```bash
-npx prisma generate
-npx prisma db push
-npx tsx prisma/seed.ts
-```
+   ```bash
+   npm run dev
+   ```
 
-### 5. Jalankan Aplikasi
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-```bash
-npm run dev
-```
+## 🔑 Default Credentials (Seed Data)
 
-Buka [http://localhost:3000](http://localhost:3000) di browser.
+- **Admin**: `admin@example.com` / `admin123`
+- **Technician**: `tech@example.com` / `password123`
+- **Employee**: `employee@example.com` / `password123`
 
-## 🔐 Akun Demo (Seed)
+## 🤝 Contributing
 
-| Role | Email | Password |
-|------|-------|----------|
-| **Manager** | `manager@ithub.com` | `123456` |
-| **Teknisi** | `tech@ithub.com` | `123456` |
-| **User** | `user@ithub.com` | `123456` |
-
-## 🛡️ Backup Database
-
-Gunakan script yang tersedia di folder `scripts/`:
-
-**Windows (PowerShell):**
-
-```powershell
-.\scripts\backup.ps1
-```
-
-**Linux/Mac:**
-
-```bash
-chmod +x scripts/backup.sh
-./scripts/backup.sh
-```
-
-Backup akan tersimpan di folder `backups/`.
-
-## 📂 Struktur Proyek
-
-```
-src/
-├── app/              # Next.js App Router (Pages & API)
-├── components/       # Reusable React Components
-├── lib/              # Utilities (Auth, Prisma, Audit)
-├── types/            # TypeScript Definitions
-└── ...
-prisma/
-├── schema.prisma     # Database Schema
-└── seed.ts           # Data Seeding
-scripts/              # Utility Scripts (Backup)
-```
-
-## 📄 Lisensi
-
-MIT
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request

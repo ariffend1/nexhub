@@ -11,7 +11,8 @@ export const authOptions: NextAuthOptions = {
             name: "Credentials",
             credentials: {
                 email: { label: "Email", type: "text" },
-                password: { label: "Password", type: "password" }
+                password: { label: "Password", type: "password" },
+                portal: { label: "Portal", type: "text" } // 'standard' or 'root'
             },
             async authorize(credentials) {
                 if (!credentials?.email || !credentials?.password) {
@@ -28,6 +29,7 @@ export const authOptions: NextAuthOptions = {
                     return null
                 }
 
+                // 1. Check Password
                 const isPasswordValid = await bcrypt.compare(
                     credentials.password,
                     user.password
@@ -35,6 +37,26 @@ export const authOptions: NextAuthOptions = {
 
                 if (!isPasswordValid) {
                     return null
+                }
+
+                // 2. Check Approval Status
+                if (!user.isApproved) {
+                    throw new Error("Account suspended or pending approval.")
+                }
+
+                // 3. Portal Security Check
+                const portal = credentials.portal || 'standard'
+
+                if (portal === 'root') {
+                    // Only SUPER_ADMIN can login via Root Portal
+                    if (user.role !== 'SUPER_ADMIN') {
+                        return null // Silently fail to not reveal user existence
+                    }
+                } else {
+                    // Standard Portal: SUPER_ADMIN cannot login here (Stealth Mode)
+                    if (user.role === 'SUPER_ADMIN') {
+                        return null
+                    }
                 }
 
                 return {
