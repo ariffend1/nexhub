@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Shield, Activity, Save, Plus, Database, ToggleLeft, ToggleRight, Cpu } from 'lucide-react'
+import { User, Shield, Activity, Save, Plus, Database, Cpu, Building, Lock, Clock } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 
 interface UserData {
@@ -9,6 +9,8 @@ interface UserData {
     name: string
     email: string
     role: string
+    isApproved: boolean
+    isBlocked: boolean
 }
 
 
@@ -81,12 +83,32 @@ export default function SettingsPage() {
                             )}
                             {session?.user?.role === 'SUPER_ADMIN' && (
                                 <button
+                                    onClick={() => setActiveTab('branding')}
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'branding' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                        }`}
+                                >
+                                    <Building className="w-5 h-5 mr-3" />
+                                    Company Branding
+                                </button>
+                            )}
+                            {session?.user?.role === 'SUPER_ADMIN' && (
+                                <button
                                     onClick={() => setActiveTab('features')}
                                     className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'features' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
                                         }`}
                                 >
                                     <Cpu className="w-5 h-5 mr-3" />
                                     Feature Control
+                                </button>
+                            )}
+                            {(session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                <button
+                                    onClick={() => setActiveTab('sla')}
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'sla' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                        }`}
+                                >
+                                    <Clock className="w-5 h-5 mr-3" />
+                                    SLA Settings
                                 </button>
                             )}
                         </nav>
@@ -99,7 +121,9 @@ export default function SettingsPage() {
                     {activeTab === 'admin' && <AdminSettings />}
                     {activeTab === 'audit' && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <AuditLogSettings />}
                     {activeTab === 'system' && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <SystemSettings />}
+                    {activeTab === 'branding' && session?.user?.role === 'SUPER_ADMIN' && <CompanyBranding />}
                     {activeTab === 'features' && session?.user?.role === 'SUPER_ADMIN' && <FeatureControl />}
+                    {activeTab === 'sla' && (session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <SLASettings />}
                 </div>
             </div>
         </div>
@@ -109,25 +133,45 @@ export default function SettingsPage() {
 function ProfileSettings() {
     const { data: session } = useSession()
     const [isLoading, setIsLoading] = useState(false)
+    const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
         setIsLoading(true)
+        setMessage(null)
         const formData = new FormData(e.currentTarget)
-        const data = Object.fromEntries(formData)
+        const name = formData.get('name')
+        const currentPassword = formData.get('currentPassword')
+        const newPassword = formData.get('newPassword')
+
+        // Validate password change
+        if (newPassword && !currentPassword) {
+            setMessage({ type: 'error', text: 'Current password is required to change password' })
+            setIsLoading(false)
+            return
+        }
 
         try {
             const res = await fetch('/api/profile', {
                 method: 'PUT',
-                body: JSON.stringify(data),
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    ...(newPassword && { currentPassword, newPassword })
+                }),
             })
+            const data = await res.json()
             if (res.ok) {
-                alert('Profile updated successfully!')
+                setMessage({ type: 'success', text: 'Profile updated successfully!' })
+                // Clear password fields
+                const form = e.currentTarget
+                form.querySelector<HTMLInputElement>('input[name="currentPassword"]')!.value = ''
+                form.querySelector<HTMLInputElement>('input[name="newPassword"]')!.value = ''
             } else {
-                alert('Failed to update profile')
+                setMessage({ type: 'error', text: data.error || 'Failed to update profile' })
             }
         } catch {
-            alert('Something went wrong')
+            setMessage({ type: 'error', text: 'Something went wrong' })
         } finally {
             setIsLoading(false)
         }
@@ -136,13 +180,61 @@ function ProfileSettings() {
     return (
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
             <h2 className="text-xl font-bold text-slate-900">Profile Settings</h2>
-            <div className="flex items-center gap-4">
-                <div className="h-20 w-20 rounded-full bg-slate-200 flex items-center justify-center text-slate-500">
-                    <User className="w-10 h-10" />
+
+            {message && (
+                <div className={`p-3 rounded-lg text-sm ${message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                    {message.text}
                 </div>
-                <button type="button" className="px-4 py-2 bg-white border border-slate-300 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-50">
-                    Change Photo
-                </button>
+            )}
+
+            <div className="flex items-center gap-6">
+                <div className="relative group">
+                    <div className="h-24 w-24 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 overflow-hidden border-4 border-white shadow-lg">
+                        {(session?.user as { profilePhoto?: string })?.profilePhoto ? (
+                            <img
+                                src={(session?.user as { profilePhoto?: string }).profilePhoto}
+                                alt="Profile"
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <User className="w-12 h-12" />
+                        )}
+                    </div>
+                    <label className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                        <span className="text-white text-xs font-medium">Change</span>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                                const file = e.target.files?.[0]
+                                if (!file) return
+
+                                const formData = new FormData()
+                                formData.append('file', file)
+
+                                try {
+                                    const res = await fetch('/api/profile/photo', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                    if (res.ok) {
+                                        setMessage({ type: 'success', text: 'Photo updated! Refresh to see changes.' })
+                                    } else {
+                                        setMessage({ type: 'error', text: 'Failed to upload photo' })
+                                    }
+                                } catch {
+                                    setMessage({ type: 'error', text: 'Upload failed' })
+                                }
+                            }}
+                        />
+                    </label>
+                </div>
+                <div>
+                    <p className="font-bold text-lg text-slate-900">{session?.user?.name || 'Unknown'}</p>
+                    <p className="text-sm text-slate-500">{session?.user?.email}</p>
+                    <p className="text-xs text-slate-400 mt-1 uppercase font-medium">{(session?.user as { role?: string })?.role || 'USER'}</p>
+                </div>
             </div>
             <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -152,14 +244,26 @@ function ProfileSettings() {
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-                        <input name="email" type="email" defaultValue={session?.user?.email || ''} className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900" />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">New Password</label>
-                        <input name="password" type="password" placeholder="Leave blank to keep current" className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900" />
+                        <input name="email" type="email" defaultValue={session?.user?.email || ''} disabled className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-500 bg-slate-50 cursor-not-allowed" />
+                        <p className="text-xs text-slate-400 mt-1">Email cannot be changed</p>
                     </div>
                 </div>
-                <div className="pt-4">
+
+                <div className="border-t border-slate-200 mt-6 pt-6">
+                    <h3 className="text-lg font-semibold text-slate-900 mb-4">Change Password</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Current Password</label>
+                            <input name="currentPassword" type="password" placeholder="Required to change password" className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">New Password</label>
+                            <input name="newPassword" type="password" placeholder="Leave blank to keep current" className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900" />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="pt-6">
                     <button disabled={isLoading} className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">
                         <Save className="w-4 h-4 mr-2" />
                         {isLoading ? 'Saving...' : 'Save Changes'}
@@ -214,23 +318,98 @@ function AdminSettings() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                        {users.map(user => (
-                            <tr key={user.id}>
-                                <td className="px-4 py-3">
-                                    <div className="text-sm font-medium text-slate-900">{user.name}</div>
-                                    <div className="text-sm text-slate-500">{user.email}</div>
-                                </td>
-                                <td className="px-4 py-3 text-sm text-slate-500">{user.role}</td>
-                                <td className="px-4 py-3">
-                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                        ACTIVE
-                                    </span>
-                                </td>
-                                <td className="px-4 py-3 text-right text-sm font-medium space-x-2">
-                                    <button className="text-blue-600 hover:text-blue-900">Edit</button>
-                                </td>
-                            </tr>
-                        ))}
+                        {users.map(user => {
+                            const getStatus = () => {
+                                if (user.isBlocked) return { label: 'BLOCKED', color: 'bg-red-100 text-red-800' }
+                                if (!user.isApproved) return { label: 'PENDING', color: 'bg-yellow-100 text-yellow-800' }
+                                return { label: 'ACTIVE', color: 'bg-green-100 text-green-800' }
+                            }
+                            const status = getStatus()
+
+                            return (
+                                <tr key={user.id}>
+                                    <td className="px-4 py-3">
+                                        <div className="text-sm font-medium text-slate-900">{user.name || 'No Name'}</div>
+                                        <div className="text-sm text-slate-500">{user.email}</div>
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        <span className="px-2 py-1 text-xs font-semibold rounded bg-slate-100 text-slate-700">{user.role}</span>
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${status.color}`}>
+                                            {status.label}
+                                        </span>
+                                    </td>
+                                    <td className="px-4 py-3 text-right text-sm font-medium space-x-2">
+                                        {!user.isApproved && (
+                                            <button
+                                                onClick={async () => {
+                                                    await fetch(`/api/users/${user.id}`, {
+                                                        method: 'PUT',
+                                                        headers: { 'Content-Type': 'application/json' },
+                                                        body: JSON.stringify({ isApproved: true })
+                                                    })
+                                                    refreshUsers()
+                                                }}
+                                                className="text-green-600 hover:text-green-900"
+                                            >
+                                                Approve
+                                            </button>
+                                        )}
+                                        {user.isApproved && !user.isBlocked && (
+                                            <button
+                                                onClick={async () => {
+                                                    if (!confirm(`Block user ${user.email}?`)) return
+                                                    await fetch(`/api/users/${user.id}`, {
+                                                        method: 'PUT',
+                                                        headers: { 'Content-Type': 'application/json' },
+                                                        body: JSON.stringify({ isBlocked: true })
+                                                    })
+                                                    refreshUsers()
+                                                }}
+                                                className="text-red-600 hover:text-red-900"
+                                            >
+                                                Block
+                                            </button>
+                                        )}
+                                        {user.isBlocked && (
+                                            <button
+                                                onClick={async () => {
+                                                    await fetch(`/api/users/${user.id}`, {
+                                                        method: 'PUT',
+                                                        headers: { 'Content-Type': 'application/json' },
+                                                        body: JSON.stringify({ isBlocked: false })
+                                                    })
+                                                    refreshUsers()
+                                                }}
+                                                className="text-green-600 hover:text-green-900"
+                                            >
+                                                Unblock
+                                            </button>
+                                        )}
+                                        <button
+                                            onClick={async () => {
+                                                const newPass = prompt('Enter new password (or leave blank for auto-generated):')
+                                                const res = await fetch(`/api/users/${user.id}`, {
+                                                    method: 'POST',
+                                                    headers: { 'Content-Type': 'application/json' },
+                                                    body: JSON.stringify({ action: 'reset-password', newPassword: newPass || undefined })
+                                                })
+                                                const data = await res.json()
+                                                if (data.temporaryPassword) {
+                                                    alert(`Password reset! Temporary: ${data.temporaryPassword}`)
+                                                } else {
+                                                    alert('Password reset successfully!')
+                                                }
+                                            }}
+                                            className="text-orange-600 hover:text-orange-900"
+                                        >
+                                            Reset PW
+                                        </button>
+                                    </td>
+                                </tr>
+                            )
+                        })}
                     </tbody>
                 </table>
             </div>
@@ -286,8 +465,8 @@ function AuditLogSettings() {
                     const data = await res.json()
                     setLogs(data)
                 }
-            } catch (error) {
-                console.error('Failed to fetch audit logs', error)
+            } catch {
+                console.error('Failed to fetch audit logs')
             } finally {
                 setIsLoading(false)
             }
@@ -358,8 +537,8 @@ function SystemSettings() {
                 const resFeatures = await fetch('/api/settings/toggle')
                 const dataFeatures = await resFeatures.json()
                 setAdminMaintenanceAccess(dataFeatures['ENABLE_ADMIN_MAINTENANCE'] ?? false)
-            } catch (error) {
-                console.error('Failed to fetch settings', error)
+            } catch {
+                console.error('Failed to fetch settings')
             } finally {
                 setIsLoading(false)
             }
@@ -395,8 +574,8 @@ function SystemSettings() {
             const tickets = await res.json()
             const { generatePDFReport } = await import('@/utils/pdfGenerator')
             generatePDFReport(tickets)
-        } catch (error) {
-            console.error('Failed to export PDF', error)
+        } catch {
+            console.error('Failed to export PDF')
             alert('Failed to generate PDF report')
         }
     }
@@ -473,8 +652,8 @@ function FeatureControl() {
             const res = await fetch('/api/settings/toggle')
             const data = await res.json()
             setFeatures(data)
-        } catch (error) {
-            console.error('Failed to fetch features', error)
+        } catch {
+            console.error('Failed to fetch features')
         } finally {
             setIsLoading(false)
         }
@@ -489,8 +668,8 @@ function FeatureControl() {
                 method: 'POST',
                 body: JSON.stringify({ key, enabled: !currentValue })
             })
-        } catch (error) {
-            console.error('Failed to toggle feature', error)
+        } catch {
+            console.error('Failed to toggle feature')
             // Revert on error
             setFeatures(prev => ({ ...prev, [key]: currentValue }))
             alert('Failed to update feature toggle')
@@ -549,3 +728,482 @@ function FeatureControl() {
         </div>
     )
 }
+
+function CompanyBranding() {
+    const [settings, setSettings] = useState({
+        companyName: '',
+        companyAddress: '',
+        companyPhone: '',
+        companyEmail: ''
+    })
+    const [licenseInfo, setLicenseInfo] = useState({
+        tier: 'STANDARD',
+        clientName: '',
+        expiry: '',
+        key: 'DEMO-KEY'
+    })
+    const [machineId, setMachineId] = useState<string>('')
+    const [inputLicenseKey, setInputLicenseKey] = useState('')
+
+    const [isLoading, setIsLoading] = useState(true)
+    const [isSaving, setIsSaving] = useState(false)
+    const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
+
+    useEffect(() => {
+        async function loadData() {
+            try {
+                // Fetch Settings
+                const resSettings = await fetch('/api/settings')
+                const data = await resSettings.json()
+
+                setSettings({
+                    companyName: data.companyName || '',
+                    companyAddress: data.companyAddress || '',
+                    companyPhone: data.companyPhone || '',
+                    companyEmail: data.companyEmail || ''
+                })
+
+                setLicenseInfo({
+                    tier: data.licenseTier || 'STANDARD',
+                    clientName: data.licenseClientName || '',
+                    expiry: data.licenseExpiry || '',
+                    key: data.licenseKey || ''
+                })
+
+                // Fetch Machine ID
+                const resMachine = await fetch('/api/system-info')
+                if (resMachine.ok) {
+                    const machineData = await resMachine.json()
+                    setMachineId(machineData.machineId || 'UNKNOWN')
+                }
+
+            } catch {
+                console.error('Failed to load data')
+            } finally {
+                setIsLoading(false)
+            }
+        }
+        loadData()
+    }, [])
+
+    async function handleActivate() {
+        if (!inputLicenseKey) return
+        setIsSaving(true)
+        try {
+            const res = await fetch('/api/settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ licenseKey: inputLicenseKey })
+            })
+
+            if (res.ok) {
+                setMessage({ type: 'success', text: 'License Activated Successfully! reloading...' })
+                setTimeout(() => window.location.reload(), 1500)
+            } else {
+                const data = await res.json()
+                setMessage({ type: 'error', text: data.error || 'Activation Failed' })
+            }
+        } catch (e) {
+            setMessage({ type: 'error', text: 'Activation Error' })
+        } finally {
+            setIsSaving(false)
+        }
+    }
+
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault()
+        if (licenseInfo.tier !== 'PRO') return
+
+        setIsSaving(true)
+        setMessage(null)
+
+        try {
+            const res = await fetch('/api/settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+            })
+
+            if (res.ok) {
+                setMessage({ type: 'success', text: 'Company branding updated successfully!' })
+            } else {
+                const data = await res.json()
+                setMessage({ type: 'error', text: data.error || 'Failed to update settings' })
+            }
+        } catch {
+            setMessage({ type: 'error', text: 'Something went wrong' })
+        } finally {
+            setIsSaving(false)
+        }
+    }
+
+    if (isLoading) return <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">Loading...</div>
+
+    return (
+        <div className="space-y-6">
+            {/* License Information Card */}
+            <div className={`p-6 rounded-xl border ${licenseInfo.tier === 'PRO' ? 'bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <Shield className="w-5 h-5" />
+                            License Status: {licenseInfo.tier}
+                        </h3>
+                        {licenseInfo.tier === 'PRO' && (
+                            <p className="text-sm text-purple-700 mt-1">Licensed to: <strong>{licenseInfo.clientName}</strong></p>
+                        )}
+                    </div>
+                    <div className="text-right">
+                        <span className="text-xs uppercase text-slate-500 font-semibold tracking-wider">Machine Hardware ID</span>
+                        <div className="bg-white border border-slate-200 px-3 py-1 rounded font-mono text-sm text-slate-600 mt-1 select-all">
+                            {machineId}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Activation Input */}
+                <div className="mt-4 bg-white p-4 rounded-lg border border-slate-200">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">Activate / Update License Key</label>
+                    <div className="flex gap-2">
+                        <input
+                            type="text"
+                            placeholder="Paste your License Key here..."
+                            className="flex-1 border border-slate-300 rounded-md px-3 py-2 text-sm font-mono"
+                            value={inputLicenseKey}
+                            onChange={(e) => setInputLicenseKey(e.target.value)}
+                        />
+                        <button
+                            onClick={handleActivate}
+                            disabled={isSaving || !inputLicenseKey}
+                            className="bg-purple-600 text-white px-4 py-2 rounded-md font-medium text-sm hover:bg-purple-700 disabled:opacity-50"
+                        >
+                            {isSaving ? 'Verifying...' : 'Activate'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Branding Form */}
+            <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6 relative">
+                {!isLoading && licenseInfo.tier !== 'PRO' && (
+                    <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-lg">
+                        <div className="bg-white p-6 rounded-xl shadow-xl border border-blue-100 text-center max-w-sm mx-4">
+                            <Lock className="w-8 h-8 text-blue-500 mx-auto mb-3" />
+                            <h3 className="font-bold text-slate-900 mb-2">Custom Branding Locked</h3>
+                            <p className="text-sm text-slate-500 mb-4">Upgrade to PRO license to customize your company details on reports.</p>
+                        </div>
+                    </div>
+                )}
+
+                <div>
+                    <h2 className="text-xl font-bold text-slate-900">Company Branding</h2>
+                    <p className="text-sm text-slate-500 mt-1">
+                        Configure your company information. This will be used in all printed reports and documents.
+                    </p>
+                </div>
+
+                {message && (
+                    <div className={`p-3 rounded-lg text-sm ${message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                        {message.text}
+                    </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Company Name</label>
+                        <input name="companyName" required
+                            value={settings.companyName}
+                            onChange={e => setSettings({ ...settings, companyName: e.target.value })}
+                            className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900"
+                            placeholder="e.g. Acme Corp"
+                        />
+                    </div>
+                    <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Address</label>
+                        <textarea name="companyAddress" required
+                            value={settings.companyAddress}
+                            onChange={e => setSettings({ ...settings, companyAddress: e.target.value })}
+                            className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900"
+                            rows={3}
+                            placeholder="Full company address"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Phone</label>
+                        <input name="companyPhone" type="tel" required
+                            value={settings.companyPhone}
+                            onChange={e => setSettings({ ...settings, companyPhone: e.target.value })}
+                            className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900"
+                            placeholder="+62..."
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                        <input name="companyEmail" type="email" required
+                            value={settings.companyEmail}
+                            onChange={e => setSettings({ ...settings, companyEmail: e.target.value })}
+                            className="w-full border border-slate-300 rounded-md px-3 py-2 text-slate-900"
+                            placeholder="contact@company.com"
+                        />
+                    </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-200">
+                    <button type="button" onClick={(e) => handleSubmit(e as any)} disabled={isSaving || licenseInfo.tier !== 'PRO'} className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center">
+                        <Save className="w-4 h-4 mr-2" />
+                        Save Branding
+                    </button>
+                </div>
+            </form>
+        </div>
+    )
+}
+
+function SLASettings() {
+    const [settings, setSettings] = useState({
+        slaHigh: 2,
+        slaMedium: 4,
+        slaLow: 24,
+        slaMode: '24_7',
+        workHoursStart: 8,
+        workHoursEnd: 17,
+        warningThreshold: 75,
+        escalationThreshold: 90
+    })
+    const [isLoading, setIsLoading] = useState(true)
+    const [isSaving, setIsSaving] = useState(false)
+    const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
+
+    useEffect(() => {
+        async function fetchSlaSettings() {
+            try {
+                const res = await fetch('/api/settings/sla')
+                if (res.ok) {
+                    const data = await res.json()
+                    setSettings({
+                        slaHigh: data.slaHigh || 2,
+                        slaMedium: data.slaMedium || 4,
+                        slaLow: data.slaLow || 24,
+                        slaMode: data.slaMode || '24_7',
+                        workHoursStart: data.workHoursStart || 8,
+                        workHoursEnd: data.workHoursEnd || 17,
+                        warningThreshold: data.warningThreshold || 75,
+                        escalationThreshold: data.escalationThreshold || 90
+                    })
+                }
+            } catch {
+                console.error('Failed to fetch SLA settings')
+            } finally {
+                setIsLoading(false)
+            }
+        }
+        fetchSlaSettings()
+    }, [])
+
+    async function handleSave() {
+        setIsSaving(true)
+        setMessage(null)
+        try {
+            const res = await fetch('/api/settings/sla', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+            })
+            if (res.ok) {
+                setMessage({ type: 'success', text: 'SLA settings saved successfully!' })
+            } else {
+                setMessage({ type: 'error', text: 'Failed to save SLA settings' })
+            }
+        } catch {
+            setMessage({ type: 'error', text: 'Something went wrong' })
+        } finally {
+            setIsSaving(false)
+        }
+    }
+
+    if (isLoading) return <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">Loading SLA settings...</div>
+
+    return (
+        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+            <div className="flex items-center gap-3 mb-6">
+                <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                    <Clock className="w-6 h-6" />
+                </div>
+                <div>
+                    <h2 className="text-xl font-bold text-slate-900">SLA Configuration</h2>
+                    <p className="text-sm text-slate-500">Set response time targets for different priority levels.</p>
+                </div>
+            </div>
+
+            {message && (
+                <div className={`p-3 rounded-lg text-sm ${message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                    {message.text}
+                </div>
+            )}
+
+            {/* Priority SLA Times */}
+            <div className="space-y-4">
+                <h3 className="font-bold text-slate-900">Response Time by Priority</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-4 bg-red-50 rounded-lg border border-red-200">
+                        <label className="block text-sm font-bold text-red-700 mb-2">HIGH / CRITICAL</label>
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="number"
+                                min="1"
+                                max="24"
+                                value={settings.slaHigh}
+                                onChange={e => setSettings({ ...settings, slaHigh: parseInt(e.target.value) || 2 })}
+                                className="w-20 border border-red-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                            />
+                            <span className="text-sm text-red-600">hours</span>
+                        </div>
+                    </div>
+                    <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <label className="block text-sm font-bold text-yellow-700 mb-2">MEDIUM</label>
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="number"
+                                min="1"
+                                max="48"
+                                value={settings.slaMedium}
+                                onChange={e => setSettings({ ...settings, slaMedium: parseInt(e.target.value) || 4 })}
+                                className="w-20 border border-yellow-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                            />
+                            <span className="text-sm text-yellow-600">hours</span>
+                        </div>
+                    </div>
+                    <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                        <label className="block text-sm font-bold text-green-700 mb-2">LOW</label>
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="number"
+                                min="1"
+                                max="168"
+                                value={settings.slaLow}
+                                onChange={e => setSettings({ ...settings, slaLow: parseInt(e.target.value) || 24 })}
+                                className="w-20 border border-green-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                            />
+                            <span className="text-sm text-green-600">hours</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* SLA Mode */}
+            <div className="space-y-4 pt-4 border-t border-slate-200">
+                <h3 className="font-bold text-slate-900">SLA Calculation Mode</h3>
+                <div className="flex gap-4">
+                    <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all ${settings.slaMode === '24_7' ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}>
+                        <input
+                            type="radio"
+                            name="slaMode"
+                            value="24_7"
+                            checked={settings.slaMode === '24_7'}
+                            onChange={e => setSettings({ ...settings, slaMode: e.target.value })}
+                            className="sr-only"
+                        />
+                        <div className="font-bold text-slate-900">24/7 Mode</div>
+                        <div className="text-sm text-slate-500">SLA runs continuously, every hour counts.</div>
+                    </label>
+                    <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all ${settings.slaMode === 'WORK_HOURS' ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}>
+                        <input
+                            type="radio"
+                            name="slaMode"
+                            value="WORK_HOURS"
+                            checked={settings.slaMode === 'WORK_HOURS'}
+                            onChange={e => setSettings({ ...settings, slaMode: e.target.value })}
+                            className="sr-only"
+                        />
+                        <div className="font-bold text-slate-900">Work Hours Mode</div>
+                        <div className="text-sm text-slate-500">SLA only counts during business hours.</div>
+                    </label>
+                </div>
+            </div>
+
+            {/* Work Hours Config */}
+            {settings.slaMode === 'WORK_HOURS' && (
+                <div className="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                    <h4 className="font-medium text-slate-900">Business Hours Configuration</h4>
+                    <div className="flex gap-4 items-center">
+                        <div>
+                            <label className="block text-sm text-slate-600 mb-1">Start Time</label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="23"
+                                value={settings.workHoursStart}
+                                onChange={e => setSettings({ ...settings, workHoursStart: parseInt(e.target.value) || 8 })}
+                                className="w-20 border border-slate-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                            />
+                            <span className="text-xs text-slate-400 ml-1">:00</span>
+                        </div>
+                        <span className="text-slate-400 mt-6">to</span>
+                        <div>
+                            <label className="block text-sm text-slate-600 mb-1">End Time</label>
+                            <input
+                                type="number"
+                                min="1"
+                                max="24"
+                                value={settings.workHoursEnd}
+                                onChange={e => setSettings({ ...settings, workHoursEnd: parseInt(e.target.value) || 17 })}
+                                className="w-20 border border-slate-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                            />
+                            <span className="text-xs text-slate-400 ml-1">:00</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Alert Thresholds */}
+            <div className="space-y-4 pt-4 border-t border-slate-200">
+                <h3 className="font-bold text-slate-900">Alert Thresholds</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <label className="block text-sm font-bold text-yellow-700 mb-2">Warning Alert</label>
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="number"
+                                min="50"
+                                max="95"
+                                value={settings.warningThreshold}
+                                onChange={e => setSettings({ ...settings, warningThreshold: parseInt(e.target.value) || 75 })}
+                                className="w-20 border border-yellow-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                            />
+                            <span className="text-sm text-yellow-600">% of SLA time</span>
+                        </div>
+                        <p className="text-xs text-yellow-600 mt-1">Yellow warning badge appears</p>
+                    </div>
+                    <div className="p-4 bg-red-50 rounded-lg border border-red-200">
+                        <label className="block text-sm font-bold text-red-700 mb-2">Escalation Alert</label>
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="number"
+                                min="75"
+                                max="99"
+                                value={settings.escalationThreshold}
+                                onChange={e => setSettings({ ...settings, escalationThreshold: parseInt(e.target.value) || 90 })}
+                                className="w-20 border border-red-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                            />
+                            <span className="text-sm text-red-600">% of SLA time</span>
+                        </div>
+                        <p className="text-xs text-red-600 mt-1">Notification sent to Manager</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Save Button */}
+            <div className="pt-4 border-t border-slate-200">
+                <button
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center"
+                >
+                    <Save className="w-4 h-4 mr-2" />
+                    {isSaving ? 'Saving...' : 'Save SLA Settings'}
+                </button>
+            </div>
+        </div>
+    )
+}
+

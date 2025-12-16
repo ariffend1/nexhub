@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "NexIT - Modern IT Operations",
+  title: "NexHub - Modern Operations Platform",
   description: "Next Generation IT Management Platform",
 };
 

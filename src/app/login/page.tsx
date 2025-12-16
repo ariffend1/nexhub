@@ -46,7 +46,7 @@ export default function LoginPage() {
                     <div className="mb-8 inline-flex p-4 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl">
                         <ShieldCheck className="w-16 h-16 text-blue-400" />
                     </div>
-                    <h1 className="text-5xl font-bold text-white mb-6 tracking-tight">NexIT</h1>
+                    <h1 className="text-5xl font-bold text-white mb-6 tracking-tight">NexHub</h1>
                     <p className="text-xl text-blue-200 font-light leading-relaxed">
                         Next Generation IT Operations Platform.
                         <br />
@@ -129,9 +129,7 @@ export default function LoginPage() {
                     </form>
 
                     <div className="mt-6 text-center">
-                        <p className="text-xs text-slate-400">
-                            Secured by NexIT &copy; 2025
-                        </p>
+                        Secured by NexHub &copy; 2025
                     </div>
                 </div>
             </div>

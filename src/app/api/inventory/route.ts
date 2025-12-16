@@ -9,7 +9,7 @@ export async function GET(request: Request) {
             orderBy: { name: 'asc' }
         })
         return NextResponse.json(items)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch inventory' }, { status: 500 })
     }
 }
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
             }
         })
         return NextResponse.json(item)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to create item' }, { status: 500 })
     }
 }
@@ -71,7 +71,7 @@ export async function PUT(request: Request) {
             }
         })
         return NextResponse.json(item)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to update item' }, { status: 500 })
     }
 }
@@ -92,7 +92,7 @@ export async function DELETE(request: Request) {
     try {
         await prisma.inventory.delete({ where: { id } })
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to delete item' }, { status: 500 })
     }
 }

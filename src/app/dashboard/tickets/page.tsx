@@ -11,10 +11,13 @@ import {
     User,
     Ticket as TicketIcon,
     X,
-    Loader2
+    Loader2,
+    FileSpreadsheet
 } from 'lucide-react'
 import { generatePDFReport } from '@/utils/pdfGenerator'
 import AttachmentUpload from '@/components/AttachmentUpload'
+import SlaBadge from '@/components/SlaBadge'
+import { exportToExcel, ExportConfigs, formatDateForExport } from '@/lib/excel-export'
 
 interface Ticket {
     id: string
@@ -25,6 +28,7 @@ interface Ticket {
     priority: string
     createdAt: string
     resolvedAt?: string
+    slaDeadline?: string
     assignee?: { id: string, name: string }
     reporter?: { id: string, name: string }
 }
@@ -84,8 +88,8 @@ export default function TicketsPage() {
             if (data.ENABLE_TICKET_CREATION !== undefined) {
                 setIsTicketCreationEnabled(data.ENABLE_TICKET_CREATION)
             }
-        } catch (error) {
-            console.error('Failed to fetch settings', error)
+        } catch {
+            console.error('Failed to fetch settings')
         }
     }
 
@@ -94,8 +98,8 @@ export default function TicketsPage() {
             const res = await fetch('/api/tickets')
             const data = await res.json()
             setTickets(data)
-        } catch (error) {
-            console.error('Failed to fetch tickets', error)
+        } catch {
+            console.error('Failed to fetch tickets')
         } finally {
             setLoading(false)
         }
@@ -106,8 +110,8 @@ export default function TicketsPage() {
             const res = await fetch('/api/users')
             const data = await res.json()
             setUsers(data)
-        } catch (error) {
-            console.error('Failed to fetch users', error)
+        } catch {
+            console.error('Failed to fetch users')
         }
     }
 
@@ -117,8 +121,8 @@ export default function TicketsPage() {
             const res = await fetch(`/api/tickets/comments?ticketId=${ticketId}`)
             const data = await res.json()
             setComments(data)
-        } catch (error) {
-            console.error('Failed to fetch comments', error)
+        } catch {
+            console.error('Failed to fetch comments')
         } finally {
             setLoadingComments(false)
         }
@@ -137,8 +141,8 @@ export default function TicketsPage() {
                 setNewComment('')
                 fetchComments(editingTicket.id)
             }
-        } catch (error) {
-            console.error('Failed to add comment', error)
+        } catch {
+            console.error('Failed to add comment')
         }
     }
 
@@ -148,8 +152,8 @@ export default function TicketsPage() {
             const res = await fetch('/api/inventory')
             const data = await res.json()
             setInventoryItems(data)
-        } catch (error) {
-            console.error('Failed to fetch inventory', error)
+        } catch {
+            console.error('Failed to fetch inventory')
         }
     }
 
@@ -179,8 +183,8 @@ export default function TicketsPage() {
                 const error = await res.json()
                 alert(`Failed: ${error.error}`)
             }
-        } catch (error) {
-            console.error('Failed to request part', error)
+        } catch {
+            console.error('Failed to request part')
             alert('Failed to request part')
         } finally {
             setRequestingPart(false)
@@ -339,9 +343,18 @@ export default function TicketsPage() {
                 </div>
 
                 <div className="mb-2 pl-2">
-                    <span className="text-[10px] font-mono text-slate-400">
-                        {ticket.ticketNumber || `#${ticket.id.slice(0, 8).toUpperCase()}`}
-                    </span>
+                    <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] font-mono text-slate-400">
+                            {ticket.ticketNumber || `#${ticket.id.slice(0, 8).toUpperCase()}`}
+                        </span>
+                        {ticket.slaDeadline && (
+                            <SlaBadge
+                                deadline={ticket.slaDeadline}
+                                createdAt={ticket.createdAt}
+                                status={ticket.status}
+                            />
+                        )}
+                    </div>
                     <h4 className="font-bold text-slate-900 text-sm line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">{ticket.title}</h4>
                 </div>
                 <p className="text-xs text-slate-500 line-clamp-3 mb-4 leading-relaxed flex-1 pl-2">{ticket.description}</p>
@@ -398,6 +411,25 @@ export default function TicketsPage() {
                     <p className="text-slate-500">Manage support requests by status.</p>
                 </div>
                 <div className="flex gap-3">
+                    <button
+                        onClick={() => {
+                            const exportData = filteredTickets.map(t => ({
+                                ticketNumber: t.ticketNumber || `#${t.id.slice(0, 8).toUpperCase()}`,
+                                title: t.title,
+                                status: t.status,
+                                priority: t.priority,
+                                reporterName: t.reporter?.name || 'Unknown',
+                                assigneeName: t.assignee?.name || 'Unassigned',
+                                createdAt: formatDateForExport(t.createdAt),
+                                resolvedAt: formatDateForExport(t.resolvedAt),
+                            }))
+                            exportToExcel(exportData, ExportConfigs.tickets)
+                        }}
+                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
+                    >
+                        <FileSpreadsheet className="mr-2 h-4 w-4" />
+                        Export Excel
+                    </button>
                     <button
                         onClick={() => generatePDFReport(filteredTickets.map(t => ({ ...t, assignee: t.assignee || null })))}
                         className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors shadow-sm font-medium"

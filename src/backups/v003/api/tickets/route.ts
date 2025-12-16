@@ -15,7 +15,7 @@ export async function GET() {
             orderBy: { createdAt: 'desc' }
         })
         return NextResponse.json(tickets)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch tickets' }, { status: 500 })
     }
 }
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(ticket)
-    } catch (error) {
+    } catch {
         console.error(error)
         return NextResponse.json({ error: 'Failed to create ticket' }, { status: 500 })
     }
@@ -76,7 +76,7 @@ export async function PUT(request: Request) {
         }
 
         return NextResponse.json(ticket)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to update ticket' }, { status: 500 })
     }
 }
@@ -99,7 +99,7 @@ export async function DELETE(request: Request) {
         }
 
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to delete ticket' }, { status: 500 })
     }
 }

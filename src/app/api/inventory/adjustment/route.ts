@@ -15,7 +15,7 @@ export async function GET() {
             orderBy: { createdAt: 'desc' }
         })
         return NextResponse.json(requests)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch requests' }, { status: 500 })
     }
 }
@@ -39,8 +39,8 @@ export async function POST(request: Request) {
         })
 
         return NextResponse.json(adjustment)
-    } catch (error) {
-        console.error('Failed to create adjustment request', error)
+    } catch {
+        console.error('Failed to create adjustment request')
         return NextResponse.json({ error: 'Failed to create request' }, { status: 500 })
     }
 }
@@ -100,8 +100,8 @@ export async function PUT(request: Request) {
         }
 
         return NextResponse.json({ success: true })
-    } catch (error) {
-        console.error('Failed to update adjustment', error)
+    } catch {
+        console.error('Failed to update adjustment')
         return NextResponse.json({ error: 'Failed to update request' }, { status: 500 })
     }
 }

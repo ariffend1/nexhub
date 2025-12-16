@@ -26,6 +26,7 @@ interface OpnameDetail {
     notes: string
     createdBy: { name: string }
     items: OpnameItem[]
+    printCount: number
 }
 
 interface InventoryItem {
@@ -49,11 +50,18 @@ export default function OpnameDetailPage() {
     const [selectedInventoryId, setSelectedInventoryId] = useState('')
     const [addingItem, setAddingItem] = useState(false)
     const [printEnabled, setPrintEnabled] = useState(false)
+    const [companySettings, setCompanySettings] = useState({
+        companyName: 'NexIT Corporation',
+        companyAddress: 'Jl. Teknologi Masa Depan No. 88, Jakarta',
+        companyPhone: '(021) 555-0123',
+        companyEmail: 'admin@nexit.com'
+    })
 
     useEffect(() => {
         fetchOpname()
         fetchInventoryList()
         fetchPrintSetting()
+        fetchCompanySettings()
     }, [])
 
     async function fetchPrintSetting() {
@@ -63,6 +71,25 @@ export default function OpnameDetailPage() {
             setPrintEnabled(data['ENABLE_OPNAME_PRINT'] ?? true)
         } catch (error) {
             console.error('Failed to fetch print setting', error)
+        }
+    }
+
+    async function fetchCompanySettings() {
+        try {
+            const res = await fetch('/api/settings')
+            if (res.ok) {
+                const data = await res.json()
+                if (data.companyName) {
+                    setCompanySettings({
+                        companyName: data.companyName || 'NexIT Corporation',
+                        companyAddress: data.companyAddress || '',
+                        companyPhone: data.companyPhone || '',
+                        companyEmail: data.companyEmail || ''
+                    })
+                }
+            }
+        } catch (error) {
+            console.error('Failed to fetch company settings', error)
         }
     }
 
@@ -140,7 +167,7 @@ export default function OpnameDetailPage() {
         if (!confirm('Are you sure you want to finalize this Stock Opname? This will update the system inventory quantities to match the physical counts. This action cannot be undone.')) return
 
         try {
-            const res = await fetch(`/api/inventory/opname/${params.id}`, {
+            const res = await fetch(`/api/inventory/opname/${id}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'finalize' })
@@ -178,7 +205,7 @@ export default function OpnameDetailPage() {
                 @media print {
                     @page {
                         size: 210mm 330mm; /* F4 / Folio */
-                        margin: 10mm;
+                        margin: 0mm; /* Hide browser header/footer */
                     }
                     body {
                         print-color-adjust: exact;
@@ -187,17 +214,34 @@ export default function OpnameDetailPage() {
                 }
             `}</style>
 
+            {/* DRAFT Watermark (Print Only) */}
+            {opname.status !== 'COMPLETED' && (
+                <div className="hidden print:block fixed inset-0 flex items-center justify-center pointer-events-none z-50">
+                    <div
+                        className="text-slate-300 font-black text-[12rem] opacity-20 rotate-[-45deg] select-none"
+                        style={{ letterSpacing: '0.2em' }}
+                    >
+                        DRAFT
+                    </div>
+                </div>
+            )}
+
             {/* Print Header */}
             <div className="hidden print:block mb-8 border-b-2 border-slate-900 pb-4">
                 <div className="flex justify-between items-start">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 uppercase tracking-wider">NexIT Corporation</h1>
-                        <p className="text-sm text-slate-600">Jl. Teknologi Masa Depan No. 88, Jakarta</p>
-                        <p className="text-sm text-slate-600">Tel: (021) 555-0123 | Email: admin@nexit.com</p>
+                        <h1 className="text-2xl font-bold text-slate-900 uppercase tracking-wider">{companySettings.companyName}</h1>
+                        <p className="text-sm text-slate-600">{companySettings.companyAddress}</p>
+                        <p className="text-sm text-slate-600">Tel: {companySettings.companyPhone} | Email: {companySettings.companyEmail}</p>
                     </div>
                     <div className="text-right">
                         <h2 className="text-xl font-bold text-slate-900 uppercase">Stock Opname Report</h2>
                         <p className="text-sm text-slate-600">No: {opname.id.slice(-6).toUpperCase()}</p>
+                        {opname.printCount > 0 && (
+                            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest border border-slate-300 inline-block px-2 py-0.5 rounded">
+                                {opname.printCount === 0 ? 'ORIGINAL' : `COPY #${opname.printCount + 1}`}
+                            </p>
+                        )}
                     </div>
                 </div>
                 <div className="mt-6 flex justify-between text-sm border-t border-slate-300 pt-4">
@@ -238,11 +282,35 @@ export default function OpnameDetailPage() {
 
                 {(session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN') && (
                     <div className="flex gap-2 print:hidden">
-                        {/* Print Button - Available for both IN_PROGRESS and COMPLETED */}
+                        {/* Print Button - Disabled if IN_PROGRESS */}
                         {(printEnabled || session?.user?.role === 'SUPER_ADMIN') && (
                             <button
-                                onClick={() => window.print()}
-                                className="flex items-center rounded-xl bg-slate-100 px-5 py-2.5 text-slate-700 font-medium hover:bg-slate-200 transition-all"
+                                onClick={async () => {
+                                    if (opname.status !== 'COMPLETED') {
+                                        if (!confirm('Status masih IN_PROGRESS. Print akan menampilkan watermark "DRAFT". Lanjutkan?')) return
+                                    }
+
+                                    // Increment Print Count
+                                    try {
+                                        await fetch(`/api/inventory/opname/${id}`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ action: 'print' })
+                                        })
+                                        // Refresh data to show updated count
+                                        fetchOpname()
+                                    } catch (e) {
+                                        console.error('Failed to update print count')
+                                    }
+
+                                    setTimeout(() => window.print(), 100)
+                                }}
+                                disabled={opname.status !== 'COMPLETED'}
+                                className={`flex items-center rounded-xl px-5 py-2.5 font-medium transition-all ${opname.status === 'COMPLETED'
+                                    ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                    : 'bg-slate-50 text-slate-400 cursor-not-allowed opacity-60'
+                                    }`}
+                                title={opname.status !== 'COMPLETED' ? 'Finalize Opname terlebih dahulu untuk mencetak laporan resmi' : ''}
                             >
                                 <Printer className="mr-2 h-5 w-5" />
                                 Print
@@ -333,13 +401,13 @@ export default function OpnameDetailPage() {
             {/* Items Table */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print:shadow-none print:border-0">
                 <table className="min-w-full divide-y divide-slate-200 print:divide-slate-900">
-                    <thead className="bg-slate-50 print:bg-transparent print:border-b-2 print:border-slate-900">
+                    <thead className="bg-slate-50 border-b border-slate-200 print:bg-white print:border-slate-900 print:table-header-group">
                         <tr>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider print:text-slate-900 print:px-2">Item</th>
-                            <th className="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider print:text-slate-900 print:px-2">System Qty</th>
-                            <th className="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider w-32 print:text-slate-900 print:px-2">Physical Qty</th>
-                            <th className="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider print:text-slate-900 print:px-2">Diff</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider print:text-slate-900 print:px-2">Notes</th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider print:text-black print:px-2 print:py-1 print:text-[10px] w-[35%]">Item</th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider print:text-black print:px-2 print:py-1 print:text-[10px] w-[15%]">System Qty</th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider w-32 print:text-black print:px-2 print:py-1 print:text-[10px] w-[15%]">Actual</th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider print:text-black print:px-2 print:py-1 print:text-[10px] w-[10%]">Diff</th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider print:text-black print:px-2 print:py-1 print:text-[10px] w-[25%]">Notes</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-slate-200 print:divide-slate-300">
@@ -347,10 +415,10 @@ export default function OpnameDetailPage() {
                             <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-500">No items in this audit session. Add items above.</td></tr>
                         ) : (
                             filteredItems.map(item => (
-                                <tr key={item.id} className="hover:bg-slate-50 transition-colors print:hover:bg-transparent print:text-xs">
-                                    <td className="px-6 py-4 print:px-2 print:py-1">
-                                        <div className="font-bold text-slate-900 print:text-xs">{item.inventory.name}</div>
-                                        <div className="text-xs text-slate-500 font-mono print:text-[10px]">{item.inventory.sku} • {item.inventory.location || 'No Loc'}</div>
+                                <tr key={item.id} className="hover:bg-slate-50 transition-colors print:hover:bg-transparent break-inside-avoid">
+                                    <td className="px-6 py-4 print:px-2 print:py-1 align-top">
+                                        <div className="font-bold text-slate-900 print:text-[11px] leading-tight mb-0.5">{item.inventory.name}</div>
+                                        <div className="text-xs text-slate-500 font-mono print:text-[9px]">{item.inventory.sku} • {item.inventory.location || 'No Loc'}</div>
                                     </td>
                                     <td className="px-6 py-4 text-center font-medium text-slate-600 print:px-2 print:py-2 print:text-slate-900">
                                         {item.systemQty} {item.inventory.unit}
@@ -374,14 +442,14 @@ export default function OpnameDetailPage() {
                                                 placeholder="-"
                                             />
                                         </div>
-                                        <div className="hidden print:block text-center font-bold text-lg text-slate-900">
+                                        <div className="hidden print:block text-center font-bold text-lg text-slate-900 print:text-sm">
                                             {item.physicalQty ?? '-'}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-center print:px-2 print:py-2">
+                                    <td className="px-6 py-4 text-center print:px-2 print:py-1 align-top">
                                         {item.difference !== null && (
-                                            <span className={`font-bold text-lg ${item.difference === 0 ? 'text-green-600 print:text-slate-900' :
-                                                item.difference > 0 ? 'text-blue-600 print:text-slate-900' : 'text-red-600 print:text-slate-900'
+                                            <span className={`font-bold text-lg print:text-sm ${item.difference === 0 ? 'text-green-600 print:text-black' :
+                                                item.difference > 0 ? 'text-blue-600 print:text-black' : 'text-red-600 print:text-black'
                                                 }`}>
                                                 {item.difference > 0 ? '+' : ''}{item.difference}
                                             </span>
@@ -402,8 +470,8 @@ export default function OpnameDetailPage() {
                                                 className="w-full text-sm rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700 placeholder:text-slate-400 outline-none focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all disabled:opacity-50"
                                             />
                                         </div>
-                                        <div className="hidden print:block text-sm text-slate-900">
-                                            {item.reason || '-'}
+                                        <div className="hidden print:block text-xs font-mono text-slate-700 print:text-[10px] leading-tight">
+                                            {item.reason}
                                         </div>
                                     </td>
                                 </tr>

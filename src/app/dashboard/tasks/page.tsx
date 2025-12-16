@@ -57,8 +57,8 @@ export default function TasksPage() {
             const res = await fetch('/api/users')
             const data = await res.json()
             setUsers(data)
-        } catch (error) {
-            console.error('Failed to fetch users', error)
+        } catch {
+            console.error('Failed to fetch users')
         }
     }
 
@@ -67,8 +67,8 @@ export default function TasksPage() {
             const res = await fetch('/api/tasks')
             const data = await res.json()
             setTasks(data)
-        } catch (error) {
-            console.error('Failed to fetch tasks', error)
+        } catch {
+            console.error('Failed to fetch tasks')
         } finally {
             setLoading(false)
         }

@@ -7,7 +7,7 @@ export async function GET() {
             orderBy: { name: 'asc' }
         })
         return NextResponse.json(locations)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch locations' }, { status: 500 })
     }
 }
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
             data: json
         })
         return NextResponse.json(location)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to create location' }, { status: 500 })
     }
 }
@@ -35,7 +35,7 @@ export async function DELETE(request: Request) {
             where: { id }
         })
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to delete location' }, { status: 500 })
     }
 }

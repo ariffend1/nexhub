@@ -51,7 +51,7 @@ export async function GET() {
             assetStatus: assetStatus.map(item => ({ name: item.status, value: item._count.status })),
             ticketTrend
         })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch analytics' }, { status: 500 })
     }
 }

@@ -21,7 +21,7 @@ export async function GET(request: Request) {
             orderBy: { createdAt: 'desc' }
         })
         return NextResponse.json(assets)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch assets' }, { status: 500 })
     }
 }
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(asset)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to create asset' }, { status: 500 })
     }
 }
@@ -64,7 +64,7 @@ export async function PUT(request: Request) {
         }
 
         return NextResponse.json(asset)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to update asset' }, { status: 500 })
     }
 }
@@ -87,7 +87,7 @@ export async function DELETE(request: Request) {
         }
 
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to delete asset' }, { status: 500 })
     }
 }

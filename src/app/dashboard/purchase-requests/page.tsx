@@ -52,8 +52,8 @@ export default function PurchaseRequestsPage() {
                 console.error('API returned non-array:', data)
                 setRequests([])
             }
-        } catch (error) {
-            console.error('Failed to fetch requests', error)
+        } catch {
+            console.error('Failed to fetch requests')
             setRequests([])
         } finally {
             setLoading(false)
@@ -72,8 +72,8 @@ export default function PurchaseRequestsPage() {
             if (res.ok) {
                 fetchRequests()
             }
-        } catch (error) {
-            console.error('Failed to update status', error)
+        } catch {
+            console.error('Failed to update status')
         }
     }
 
@@ -93,8 +93,8 @@ export default function PurchaseRequestsPage() {
                 setIsModalOpen(false)
                 fetchRequests()
             }
-        } catch (error) {
-            console.error('Failed to create request', error)
+        } catch {
+            console.error('Failed to create request')
         } finally {
             setIsSubmitting(false)
         }

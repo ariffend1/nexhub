@@ -49,7 +49,7 @@ export function generatePDFReport(tickets: TicketData[]) {
         doc.setFontSize(40)
         doc.saveGraphicsState()
         doc.setGState(new (doc as any).GState({ opacity: 0.2 }))
-        doc.text('CONFIDENTIAL - NexIT', 40, doc.internal.pageSize.height / 2, {
+        doc.text('CONFIDENTIAL - NexHub', 40, doc.internal.pageSize.height / 2, {
             angle: 45,
             align: 'left'
         })
@@ -57,5 +57,5 @@ export function generatePDFReport(tickets: TicketData[]) {
     }
 
     // Save
-    doc.save(`NexIT_Report_${new Date().toISOString().split('T')[0]}.pdf`)
+    doc.save(`NexHub_Report_${new Date().toISOString().split('T')[0]}.pdf`)
 }

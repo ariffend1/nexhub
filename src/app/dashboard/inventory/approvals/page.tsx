@@ -39,8 +39,8 @@ export default function InventoryApprovalsPage() {
             if (Array.isArray(data)) {
                 setRequests(data)
             }
-        } catch (error) {
-            console.error('Failed to fetch requests', error)
+        } catch {
+            console.error('Failed to fetch requests')
         } finally {
             setLoading(false)
         }
@@ -61,8 +61,8 @@ export default function InventoryApprovalsPage() {
             } else {
                 alert('Failed to process request')
             }
-        } catch (error) {
-            console.error('Failed to process request', error)
+        } catch {
+            console.error('Failed to process request')
         }
     }
 

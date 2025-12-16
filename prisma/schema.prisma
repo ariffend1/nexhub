@@ -54,6 +54,16 @@ enum TaskStatus {
   DONE
 }
 
+enum NotificationType {
+  TICKET_NEW
+  TICKET_ASSIGNED
+  STATUS_CHANGE
+  COMMENT_NEW
+  SLA_WARNING
+  USER_REGISTERED
+  STOCK_ALERT
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -64,8 +74,15 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   
+  // v4.1 New Fields
+  department    String?   // Department grouping (IT, HR, Finance, etc.)
+  phone         String?   // Contact phone number
+  lastLoginAt   DateTime? // Security: Track last login
+  
   resetToken       String?   @unique
   resetTokenExpiry DateTime?
+  profilePhoto     String?   // URL to profile photo
+  isBlocked        Boolean   @default(false)
 
   // Relations
   ticketsReported Ticket[]  @relation("Reporter")
@@ -145,6 +162,12 @@ model Ticket {
   sparePartRequest String?        // Description of part needed
   sparePartApproved Boolean       @default(false)
 
+  // v4.1 SLA & IT Category
+  category        String?         // IT Category (Network, Hardware, Software, Account, Other)
+  slaDeadline     DateTime?       // SLA deadline for resolution
+  resolution      String?         // Resolution notes when closed
+  delayReason     String?         // v4.2: Reason for SLA breach/delay
+
   // Timestamps
   assignedAt      DateTime?
   resolvedAt      DateTime?
@@ -220,16 +243,18 @@ model Checklist {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
+  id        String           @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User             @relation(fields: [userId], references: [id])
   title     String
   message   String
-  isRead    Boolean  @default(false)
-  link      String?  // URL to redirect when clicked (e.g., /dashboard/tickets/123)
-  createdAt DateTime @default(now())
+  type      NotificationType @default(TICKET_NEW)
+  isRead    Boolean          @default(false)
+  link      String?          // URL to redirect when clicked
+  createdAt DateTime         @default(now())
 
   @@index([userId, isRead])
+  @@index([createdAt])
 }
 
 model Location {
@@ -256,6 +281,7 @@ model Article {
   title     String
   content   String   @db.Text
   category  String
+  isPublic  Boolean  @default(false) // v4.2: If true, EMPLOYEE can view
   authorId  String
   author    User     @relation(fields: [authorId], references: [id])
   createdAt DateTime @default(now())
@@ -344,6 +370,7 @@ model StockOpname {
   date        DateTime          @default(now())
   status      String            @default("IN_PROGRESS") // IN_PROGRESS, COMPLETED
   notes       String?
+  printCount  Int               @default(0)
   
   createdById String
   createdBy   User              @relation(fields: [createdById], references: [id])
@@ -412,4 +439,34 @@ model StockAdjustmentRequest {
   
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+}
+
+// System Settings for Dynamic Branding
+model SystemSettings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// v4.2: Permission system for future custom roles
+model Permission {
+  id          String           @id @default(cuid())
+  name        String           @unique // e.g., 'ticket.create', 'user.delete'
+  description String?
+  category    String           // e.g., 'tickets', 'users', 'assets'
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model RolePermission {
+  id           String     @id @default(cuid())
+  role         Role
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  isAllowed    Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+
+  @@unique([role, permissionId])
+  @@index([role])
 }

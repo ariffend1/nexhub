@@ -5,10 +5,14 @@ import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
 import { Prisma } from '@prisma/client'
 import { sendEmail } from '@/lib/email'
+import { TicketCreateSchema, TicketUpdateSchema, validateInput } from '@/lib/validations'
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
+    const page = parseInt(searchParams.get('page') || '1')
+    const limit = parseInt(searchParams.get('limit') || '50')
+    const skip = (page - 1) * limit
 
     try {
         const session = await getServerSession(authOptions)
@@ -39,6 +43,9 @@ export async function GET(request: Request) {
         }
         // Managers and Technicians see all tickets (default empty whereClause)
 
+        // Get total count for pagination
+        const total = await prisma.ticket.count({ where: whereClause })
+
         const tickets = await prisma.ticket.findMany({
             where: whereClause,
             include: {
@@ -46,11 +53,28 @@ export async function GET(request: Request) {
                 assignee: { select: { id: true, name: true, email: true } },
                 asset: { select: { name: true, serialNumber: true } }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            skip,
+            take: limit
         })
+
+        // Return with pagination metadata if page param is explicitly set
+        if (searchParams.has('page')) {
+            return NextResponse.json({
+                data: tickets,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages: Math.ceil(total / limit)
+                }
+            })
+        }
+
+        // Default: return array for backward compatibility
         return NextResponse.json(tickets)
-    } catch (error) {
-        console.error('Failed to fetch tickets:', error)
+    } catch {
+        console.error('Failed to fetch tickets:')
         return NextResponse.json({ error: 'Failed to fetch tickets' }, { status: 500 })
     }
 }
@@ -58,12 +82,15 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     try {
         const json = await request.json()
-        const { title, description, priority, assigneeId } = json
 
-        // Validation
-        if (!title || !description) {
-            return NextResponse.json({ error: 'Title and Description are required' }, { status: 400 })
+        // Zod Validation
+        const validation = validateInput(TicketCreateSchema, json)
+        if (!validation.success) {
+            return NextResponse.json({ error: validation.error }, { status: 400 })
         }
+
+        const { title, description, priority, assetId } = validation.data
+        const assigneeId = json.assigneeId // Optional, not in schema
 
         // Get current user session
         const session = await getServerSession(authOptions)
@@ -103,6 +130,10 @@ export async function POST(request: Request) {
         const sequence = String(countToday + 1).padStart(3, '0')
         const ticketNumber = `${datePrefix}-${sequence}`
 
+        // Calculate SLA deadline based on priority
+        const { calculateSlaDeadline } = await import('@/lib/sla')
+        const slaDeadline = await calculateSlaDeadline(priority || 'MEDIUM')
+
         const ticket = await prisma.ticket.create({
             data: {
                 ticketNumber,
@@ -110,7 +141,8 @@ export async function POST(request: Request) {
                 description,
                 priority: priority || 'MEDIUM',
                 assigneeId: assigneeId || null,
-                reporterId
+                reporterId,
+                slaDeadline
             }
         })
 
@@ -135,15 +167,15 @@ export async function POST(request: Request) {
                 // Send Email to Reporter
                 await sendEmail({
                     to: user.email,
-                    subject: `[NexIT] Ticket Created: ${ticket.title}`,
+                    subject: `[NexHub] Ticket Created: ${ticket.title}`,
                     html: `<p>Hi ${user.name},</p><p>Your ticket has been created successfully.</p><p><strong>Title:</strong> ${ticket.title}</p><p><strong>ID:</strong> ${ticket.id}</p>`
                 })
             }
         }
 
         return NextResponse.json(ticket)
-    } catch (error) {
-        console.error('Error creating ticket:', error)
+    } catch {
+        console.error('Error creating ticket:')
         return NextResponse.json({ error: 'Failed to create ticket' }, { status: 500 })
     }
 }
@@ -228,7 +260,7 @@ export async function PUT(request: Request) {
             if (reporter) {
                 await sendEmail({
                     to: reporter.email,
-                    subject: `[NexIT] Ticket Update: ${ticket.title}`,
+                    subject: `[NexHub] Ticket Update: ${ticket.title}`,
                     html: `<p>Hi ${reporter.name},</p><p>Your ticket status has been updated to <strong>${data.status}</strong>.</p><p><strong>Title:</strong> ${ticket.title}</p>`
                 })
             }
@@ -245,8 +277,8 @@ export async function PUT(request: Request) {
         }
 
         return NextResponse.json(ticket)
-    } catch (error) {
-        console.error('Error updating ticket:', error)
+    } catch {
+        console.error('Error updating ticket:')
         return NextResponse.json({ error: 'Failed to update ticket' }, { status: 500 })
     }
 }

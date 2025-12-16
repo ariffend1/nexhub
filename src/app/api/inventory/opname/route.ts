@@ -14,7 +14,7 @@ export async function GET() {
             orderBy: { date: 'desc' }
         })
         return NextResponse.json(opnames)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch opnames' }, { status: 500 })
     }
 }
@@ -48,8 +48,8 @@ export async function POST(request: Request) {
         return NextResponse.json(opname)
 
 
-    } catch (error) {
-        console.error('Failed to create opname', error)
+    } catch {
+        console.error('Failed to create opname')
         return NextResponse.json({ error: 'Failed to create opname' }, { status: 500 })
     }
 }

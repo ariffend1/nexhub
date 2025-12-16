@@ -38,8 +38,8 @@ export default function TicketsPage() {
             const res = await fetch('/api/tickets')
             const data = await res.json()
             setTickets(data)
-        } catch (error) {
-            console.error('Failed to fetch tickets', error)
+        } catch {
+            console.error('Failed to fetch tickets')
         } finally {
             setLoading(false)
         }
@@ -50,8 +50,8 @@ export default function TicketsPage() {
             const res = await fetch('/api/users')
             const data = await res.json()
             setUsers(data)
-        } catch (error) {
-            console.error('Failed to fetch users', error)
+        } catch {
+            console.error('Failed to fetch users')
         }
     }
 

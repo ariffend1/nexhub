@@ -54,3 +54,35 @@ The **Dashboard** gives you a high-level overview of IT operations:
 - **Total Tickets**: See the volume of work.
 - **Asset Health**: Monitor status of hardware.
 - **Recent Activity**: See what's happening right now.
+
+## 🛠️ Deployment / Installation
+
+### System Requirements
+
+- OS: Windows / Linux / macOS
+- Docker Desktop installed
+- Node.js 18+ (optional, for development)
+
+### Quick Start (Production)
+
+1. Ensure Docker Desktop is running.
+2. Run the database container:
+
+   ```bash
+   docker-compose up -d postgres
+   ```
+
+   *Note: Database runs on port **5433** to avoid conflicts.*
+
+3. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+4. Open browser at [http://localhost:3000](http://localhost:3000)
+
+### Troubleshooting
+
+- If database fails to start, check if port 5433 is free.
+- Default Admin: `support@nexhub.id` / `nexhub-secure-root-2025`

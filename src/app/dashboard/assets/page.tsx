@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Filter, QrCode, X, Download } from 'lucide-react'
+import { Plus, Search, Filter, QrCode, X, Download, FileSpreadsheet } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { QRCodeCanvas } from 'qrcode.react'
+import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
 
 interface Asset {
     id: string
@@ -42,8 +43,8 @@ export default function AssetsPage() {
             const res = await fetch('/api/assets')
             const data = await res.json()
             setAssets(data)
-        } catch (error) {
-            console.error('Failed to fetch assets', error)
+        } catch {
+            console.error('Failed to fetch assets')
         } finally {
             setLoading(false)
         }
@@ -85,13 +86,32 @@ export default function AssetsPage() {
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Assets Management</h1>
                     <p className="text-slate-500 mt-1">Manage hardware and software inventory.</p>
                 </div>
-                <button
-                    onClick={openAddModal}
-                    className="flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 hover:-translate-y-0.5"
-                >
-                    <Plus className="mr-2 h-5 w-5" />
-                    Add New Asset
-                </button>
+                <div className="flex gap-3">
+                    <button
+                        onClick={() => {
+                            const exportData = assets.map(a => ({
+                                name: a.name,
+                                brand: a.brand,
+                                type: a.type,
+                                serialNumber: a.serialNumber,
+                                location: a.location,
+                                status: a.status,
+                            }))
+                            exportToExcel(exportData, ExportConfigs.assets)
+                        }}
+                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
+                    >
+                        <FileSpreadsheet className="mr-2 h-4 w-4" />
+                        Export Excel
+                    </button>
+                    <button
+                        onClick={openAddModal}
+                        className="flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 hover:-translate-y-0.5"
+                    >
+                        <Plus className="mr-2 h-5 w-5" />
+                        Add New Asset
+                    </button>
+                </div>
             </div>
 
             {/* Filters & Search */}

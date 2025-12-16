@@ -1,42 +1,43 @@
 version: '3.8'
 
 services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: nexhub-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nexhub
+      POSTGRES_PASSWORD: nexhub_password
+      POSTGRES_DB: nexhub
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexhub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Next.js Application
   app:
-    container_name: ithub-web
     build:
       context: .
       dockerfile: Dockerfile
-    restart: always
+    container_name: nexhub-app
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/ithub?schema=public
+      - DATABASE_URL=postgresql://nexhub:nexhub_password@postgres:5432/nexhub?schema=public
       - NEXTAUTH_URL=http://localhost:3000
-      - NEXTAUTH_SECRET=changeme_in_production
+      - NEXTAUTH_SECRET=your-secret-key-change-this-in-production
     depends_on:
-      - db
-    networks:
-      - ithub-network
-
-  db:
-    container_name: ithub-db
-    image: postgres:15-alpine
-    restart: always
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: ithub
-    ports:
-      - "5432:5432"
+      postgres:
+        condition: service_healthy
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - ithub-network
+      - ./public/uploads:/app/public/uploads
 
 volumes:
   postgres_data:
-
-
-networks:
-  ithub-network:
-    driver: bridge

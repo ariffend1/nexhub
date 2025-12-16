@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book, Package, ShoppingCart, Database } from 'lucide-react'
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
+import NotificationBell from './NotificationBell'
+import ThemeToggle from './ThemeToggle'
 
 const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -45,10 +47,19 @@ export function Sidebar() {
 
     return (
         <div className="flex h-full w-64 flex-col bg-slate-900 text-white shadow-xl">
-            <div className="flex h-16 items-center justify-center border-b border-slate-800 bg-slate-900/50">
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-                    NexIT
-                </h1>
+            <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800 bg-slate-900/50">
+                <Link href="/dashboard" className="flex items-center gap-2 group">
+                    <div className="relative">
+                        <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all group-hover:scale-105">
+                            <span className="text-white font-bold text-lg">N</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">NexHub</h1>
+                        <p className="text-xs text-slate-400">v4.3.0</p>
+                    </div>
+                </Link>
+                <NotificationBell />
             </div>
             <nav className="flex-1 space-y-1 px-3 py-4">
                 {navigation.filter(item => {
@@ -107,10 +118,12 @@ export function Sidebar() {
                         <LogOut className="h-5 w-5" />
                     </button>
                 </div>
-                <div className="text-center">
-                    <span className="text-[10px] text-slate-600 font-mono">v2.0.0-beta</span>
+                <div className="flex items-center justify-center gap-2">
+                    <ThemeToggle />
+                    <span className="text-[10px] text-slate-600 font-mono">v4.2.0</span>
                 </div>
             </div>
-        </div>
+        </div >
     )
 }
+

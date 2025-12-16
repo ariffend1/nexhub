@@ -14,7 +14,7 @@ export async function GET() {
         }, {} as Record<string, boolean>)
 
         return NextResponse.json(settingsMap)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch settings' }, { status: 500 })
     }
 }
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         )
 
         return NextResponse.json({ success: true, key, enabled })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to update setting' }, { status: 500 })
     }
 }

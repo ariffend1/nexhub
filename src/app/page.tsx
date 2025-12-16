@@ -5,7 +5,7 @@ export default function Home() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white">
       <div className="text-center space-y-6 max-w-lg px-6">
         <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-          NexIT
+          NexHub
         </h1>
         <p className="text-slate-400 text-xl">
           The complete IT Operations Platform for modern teams.

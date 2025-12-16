@@ -6,10 +6,10 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(
     request: Request,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const ticketId = params.id
+        const { id: ticketId } = await params
         const formData = await request.formData()
         const file = formData.get('file') as File
 
@@ -62,16 +62,17 @@ export async function POST(
 
 export async function GET(
     request: Request,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const ticketId = params.id
+        const { id: ticketId } = await params
         const attachments = await prisma.attachment.findMany({
             where: { ticketId },
             orderBy: { uploadedAt: 'desc' }
         })
         return NextResponse.json(attachments)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch attachments' }, { status: 500 })
     }
 }
+

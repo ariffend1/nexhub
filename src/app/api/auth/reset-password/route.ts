@@ -40,8 +40,8 @@ export async function POST(request: Request) {
 
         return NextResponse.json({ success: true, message: 'Password updated successfully' })
 
-    } catch (error) {
-        console.error('Reset Password Error:', error)
+    } catch {
+        console.error('Reset Password Error')
         return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
     }
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { AlertTriangle } from 'lucide-react'
 
@@ -9,24 +9,25 @@ export default function MaintenanceGuard({ children }: { children: React.ReactNo
     const [isMaintenance, setIsMaintenance] = useState(false)
     const [checking, setChecking] = useState(true)
 
-    useEffect(() => {
-        checkMaintenance()
-        // Poll every minute to check status changes
-        const interval = setInterval(checkMaintenance, 60000)
-        return () => clearInterval(interval)
-    }, [])
-
-    async function checkMaintenance() {
+    const checkMaintenance = useCallback(async () => {
         try {
             const res = await fetch('/api/settings/maintenance')
             const data = await res.json()
             setIsMaintenance(data.enabled)
-        } catch (error) {
-            console.error('Failed to check maintenance status', error)
+        } catch (err) {
+            console.error('Failed to check maintenance status', err)
         } finally {
             setChecking(false)
         }
-    }
+    }, [])
+
+    useEffect(() => {
+         
+        checkMaintenance()
+        // Poll every minute to check status changes
+        const interval = setInterval(checkMaintenance, 60000)
+        return () => clearInterval(interval)
+    }, [checkMaintenance])
 
     if (checking) return <>{children}</> // Don't block while checking initially to avoid flash
 
@@ -51,3 +52,4 @@ export default function MaintenanceGuard({ children }: { children: React.ReactNo
 
     return <>{children}</>
 }
+

@@ -63,8 +63,8 @@ export default function MasterDataPage() {
                 setCategories([])
                 setError('Failed to load categories. Please restart the server.')
             }
-        } catch (error) {
-            console.error('Failed to fetch categories', error)
+        } catch {
+            console.error('Failed to fetch categories')
             setError('Connection failed. Please restart the server.')
         }
     }
@@ -75,8 +75,8 @@ export default function MasterDataPage() {
             const res = await fetch(`/api/master-data?type=${category}`)
             const data = await res.json()
             setItems(data)
-        } catch (error) {
-            console.error('Failed to fetch items', error)
+        } catch {
+            console.error('Failed to fetch items')
         } finally {
             setLoading(false)
         }
@@ -98,8 +98,8 @@ export default function MasterDataPage() {
                 setNewItemName('')
                 fetchItems(activeTab)
             }
-        } catch (error) {
-            console.error('Failed to add item', error)
+        } catch {
+            console.error('Failed to add item')
         } finally {
             setIsSubmitting(false)
         }
@@ -139,8 +139,8 @@ export default function MasterDataPage() {
                     setError('Failed to delete item. Please try again.')
                 }
             }
-        } catch (error) {
-            console.error('Failed to delete item', error)
+        } catch {
+            console.error('Failed to delete item')
             setError('Connection failed. Please check your network.')
         }
     }

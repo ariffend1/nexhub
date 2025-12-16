@@ -1,14 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Calendar, momentLocalizer } from 'react-big-calendar'
-import moment from 'moment'
+import { Calendar, dayjsLocalizer } from 'react-big-calendar'
+import dayjs from 'dayjs'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
-import { Activity, CheckSquare } from 'lucide-react'
 
-const localizer = momentLocalizer(moment)
+const localizer = dayjsLocalizer(dayjs)
 
 interface CalendarEvent {
     id: string
@@ -47,8 +46,8 @@ export default function CalendarPage() {
             }))
 
             setEvents(parsedEvents)
-        } catch (error) {
-            console.error('Failed to fetch events', error)
+        } catch {
+            console.error('Failed to fetch events')
         } finally {
             setLoading(false)
         }

@@ -25,9 +25,9 @@ export default async function MaintenanceCheck({ children }: { children: React.R
                 redirect('/maintenance')
             }
         }
-    } catch (error) {
+    } catch {
         // Fail open if DB is unreachable, or handle gracefully
-        console.error('Maintenance check failed:', error)
+        console.error('Maintenance check failed:')
     }
 
     return <>{children}</>

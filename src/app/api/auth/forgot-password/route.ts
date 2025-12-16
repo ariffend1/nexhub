@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
         await sendEmail({
             to: user.email,
-            subject: '[NexIT] Reset Your Password',
+            subject: '[NexHub] Reset Your Password',
             html: `
         <p>Hi ${user.name || 'User'},</p>
         <p>You requested a password reset. Click the link below to set a new password:</p>
@@ -49,8 +49,8 @@ export async function POST(request: Request) {
 
         return NextResponse.json({ success: true, message: 'Reset link sent' })
 
-    } catch (error) {
-        console.error('Forgot Password Error:', error)
+    } catch {
+        console.error('Forgot Password Error')
         return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
     }
 }

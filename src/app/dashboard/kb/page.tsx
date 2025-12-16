@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Book, User as UserIcon, Calendar } from 'lucide-react'
+import { Plus, Search, Book, User as UserIcon, Calendar, Globe, Lock } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -10,6 +10,7 @@ interface Article {
     title: string
     content: string
     category: string
+    isPublic: boolean
     createdAt: string
     author: {
         name: string
@@ -39,8 +40,8 @@ export default function KnowledgeBasePage() {
             const res = await fetch(`/api/kb?${params}`)
             const data = await res.json()
             setArticles(data)
-        } catch (error) {
-            console.error('Failed to fetch articles', error)
+        } catch {
+            console.error('Failed to fetch articles')
         } finally {
             setLoading(false)
         }
@@ -92,6 +93,17 @@ export default function KnowledgeBasePage() {
                                 <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-wider">
                                     {article.category}
                                 </span>
+                                {article.isPublic ? (
+                                    <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-green-50 text-green-600 text-xs font-medium">
+                                        <Globe className="w-3 h-3" />
+                                        Public
+                                    </span>
+                                ) : (
+                                    <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">
+                                        <Lock className="w-3 h-3" />
+                                        Internal
+                                    </span>
+                                )}
                             </div>
                             <h3 className="text-xl font-bold text-slate-900 mb-2 line-clamp-2">{article.title}</h3>
                             <p className="text-slate-500 text-sm mb-6 line-clamp-3 flex-1">
@@ -152,6 +164,13 @@ export default function KnowledgeBasePage() {
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Content</label>
                                 <textarea name="content" required rows={10} placeholder="Write your guide here..." className="w-full rounded-xl border-slate-200 px-4 py-2.5 focus:ring-2 focus:ring-blue-500/20 outline-none border resize-none"></textarea>
+                            </div>
+                            <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl">
+                                <input type="checkbox" name="isPublic" id="isPublic" className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
+                                <div>
+                                    <label htmlFor="isPublic" className="block text-sm font-medium text-slate-700">Make Article Public</label>
+                                    <p className="text-xs text-slate-500">Public articles are visible to all employees including those with EMPLOYEE role.</p>
+                                </div>
                             </div>
                             <div className="pt-4 flex justify-end gap-3">
                                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl">Cancel</button>

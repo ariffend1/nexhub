@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Filter, Edit2, Trash2, Package, AlertTriangle, ArrowUp, ArrowDown, X, Save, ClipboardCheck } from 'lucide-react'
+import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ArrowUp, X, ClipboardCheck, FileSpreadsheet } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
 
 interface InventoryItem {
     id: string
@@ -42,8 +43,8 @@ export default function InventoryPage() {
             const res = await fetch('/api/inventory')
             const data = await res.json()
             setItems(data)
-        } catch (error) {
-            console.error('Failed to fetch inventory', error)
+        } catch {
+            console.error('Failed to fetch inventory')
         } finally {
             setLoading(false)
         }
@@ -54,8 +55,8 @@ export default function InventoryPage() {
         try {
             await fetch(`/api/inventory?id=${id}`, { method: 'DELETE' })
             fetchInventory()
-        } catch (error) {
-            console.error('Failed to delete item', error)
+        } catch {
+            console.error('Failed to delete item')
         }
     }
 
@@ -84,8 +85,8 @@ export default function InventoryPage() {
             } else {
                 alert('Failed to submit request')
             }
-        } catch (error) {
-            console.error('Failed to submit adjustment', error)
+        } catch {
+            console.error('Failed to submit adjustment')
         }
     }
 
@@ -102,6 +103,24 @@ export default function InventoryPage() {
                     <p className="text-slate-500 mt-1">Track consumables, spare parts, and stock levels.</p>
                 </div>
                 <div className="flex gap-3">
+                    <button
+                        onClick={() => {
+                            const exportData = items.map(i => ({
+                                sku: i.sku,
+                                name: i.name,
+                                description: i.description || '',
+                                quantity: i.quantity,
+                                minStock: i.minStock,
+                                unit: i.unit,
+                                location: i.location || '',
+                            }))
+                            exportToExcel(exportData, ExportConfigs.inventory)
+                        }}
+                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
+                    >
+                        <FileSpreadsheet className="mr-2 h-4 w-4" />
+                        Export Excel
+                    </button>
                     <button
                         onClick={() => router.push('/dashboard/inventory/opname')}
                         className="flex items-center rounded-xl bg-white border border-slate-200 px-5 py-2.5 text-slate-700 font-medium hover:bg-slate-50 hover:text-blue-600 transition-all shadow-sm"
@@ -301,8 +320,8 @@ export default function InventoryPage() {
                                     setIsModalOpen(false)
                                     fetchInventory()
                                 }
-                            } catch (error) {
-                                console.error('Failed to save', error)
+                            } catch {
+                                console.error('Failed to save')
                             }
                         }} className="p-6 space-y-4">
                             <div>

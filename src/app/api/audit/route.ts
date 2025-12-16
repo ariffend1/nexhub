@@ -22,7 +22,7 @@ export async function GET() {
             take: 100 // Limit to last 100 logs for performance
         })
         return NextResponse.json(logs)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch audit logs' }, { status: 500 })
     }
 }

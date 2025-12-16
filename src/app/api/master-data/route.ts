@@ -25,8 +25,8 @@ export async function GET(request: Request) {
             data = categories.map(c => c.category)
         }
         return NextResponse.json(data)
-    } catch (error) {
-        console.error('Failed to fetch master data:', error)
+    } catch {
+        console.error('Failed to fetch master data:')
         return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 })
     }
 }
@@ -51,8 +51,8 @@ export async function POST(request: Request) {
             }
         })
         return NextResponse.json(data)
-    } catch (error) {
-        console.error('Failed to create master data:', error)
+    } catch {
+        console.error('Failed to create master data:')
         return NextResponse.json({ error: 'Failed to create data' }, { status: 500 })
     }
 }
@@ -112,8 +112,8 @@ export async function DELETE(request: Request) {
         // 4. Safe to delete
         await prisma.masterData.delete({ where: { id } })
         return NextResponse.json({ success: true })
-    } catch (error) {
-        console.error('Failed to delete master data:', error)
+    } catch {
+        console.error('Failed to delete master data:')
         return NextResponse.json({ error: 'Failed to delete data' }, { status: 500 })
     }
 }

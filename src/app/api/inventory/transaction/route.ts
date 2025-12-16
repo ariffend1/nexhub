@@ -21,7 +21,7 @@ export async function GET(request: Request) {
             take: 100
         })
         return NextResponse.json(transactions)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch transactions' }, { status: 500 })
     }
 }

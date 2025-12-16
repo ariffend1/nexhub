@@ -63,8 +63,8 @@ export async function GET(request: Request) {
                 'Content-Disposition': `attachment; filename="tickets_report_${new Date().toISOString().split('T')[0]}.csv"`
             }
         })
-    } catch (error) {
-        console.error('Export failed:', error)
+    } catch {
+        console.error('Export failed:')
         return NextResponse.json({ error: 'Failed to export data' }, { status: 500 })
     }
 }

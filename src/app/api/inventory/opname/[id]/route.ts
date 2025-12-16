@@ -97,6 +97,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             return NextResponse.json({ success: true })
         }
 
+        if (action === 'print') {
+            // Simply increment print count using raw SQL to avoid type issues
+            await prisma.$executeRaw`UPDATE "StockOpname" SET "printCount" = COALESCE("printCount", 0) + 1 WHERE "id" = ${id}`;
+            const opname = await prisma.stockOpname.findUnique({
+                where: { id }
+            })
+            return NextResponse.json({ success: true, printCount: (opname as Record<string, unknown>)?.printCount ?? 1 })
+        }
+
         return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
     } catch (error) {
         console.error('Failed to finalize opname', error)

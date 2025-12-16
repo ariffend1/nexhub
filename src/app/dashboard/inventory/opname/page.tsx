@@ -29,8 +29,8 @@ export default function OpnameListPage() {
             const res = await fetch('/api/inventory/opname')
             const data = await res.json()
             if (Array.isArray(data)) setOpnames(data)
-        } catch (error) {
-            console.error('Failed to fetch opnames', error)
+        } catch {
+            console.error('Failed to fetch opnames')
         } finally {
             setLoading(false)
         }
@@ -64,8 +64,8 @@ export default function OpnameListPage() {
             } else {
                 alert('Failed to start opname: ' + (data.error || 'Unknown error'))
             }
-        } catch (error) {
-            console.error('Failed to start opname', error)
+        } catch {
+            console.error('Failed to start opname')
             alert('Failed to start opname. Check console for details.')
         }
     }
@@ -133,7 +133,7 @@ export default function OpnameListPage() {
                                             {opname.notes && (
                                                 <>
                                                     <span>•</span>
-                                                    <span className="italic">"{opname.notes}"</span>
+                                                    <span className="italic">&ldquo;{opname.notes}&rdquo;</span>
                                                 </>
                                             )}
                                         </div>

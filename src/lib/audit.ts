@@ -9,7 +9,7 @@ export async function logActivity(userId: string, action: string, details?: stri
                 details
             }
         })
-    } catch (error) {
-        console.error("Failed to create audit log:", error)
+    } catch {
+        console.error("Failed to create audit log:")
     }
 }

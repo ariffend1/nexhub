@@ -11,7 +11,7 @@ export async function GET() {
             orderBy: { createdAt: 'desc' }
         })
         return NextResponse.json(tasks)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 })
     }
 }
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
             include: { checklists: true }
         })
         return NextResponse.json(task)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to create task' }, { status: 500 })
     }
 }
@@ -83,7 +83,7 @@ export async function PUT(request: Request) {
             include: { checklists: true }
         })
         return NextResponse.json(task)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to update task' }, { status: 500 })
     }
 }
@@ -100,7 +100,7 @@ export async function DELETE(request: Request) {
         })
 
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to delete task' }, { status: 500 })
     }
 }
