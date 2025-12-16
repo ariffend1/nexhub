@@ -29,7 +29,9 @@ export default function MasterDataPage() {
 
     // Auth check
     useEffect(() => {
-        if (status === 'authenticated' && session?.user?.role !== 'MANAGER') {
+        if (status === 'authenticated' &&
+            session?.user?.role !== 'MANAGER' &&
+            session?.user?.role !== 'SUPER_ADMIN') {
             router.push('/dashboard')
         }
     }, [session, status, router])
