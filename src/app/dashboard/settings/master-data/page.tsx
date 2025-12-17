@@ -31,6 +31,7 @@ export default function MasterDataPage() {
     useEffect(() => {
         if (status === 'authenticated' &&
             session?.user?.role !== 'MANAGER' &&
+            session?.user?.role !== 'ADMIN' &&
             session?.user?.role !== 'SUPER_ADMIN') {
             router.push('/dashboard')
         }
