@@ -1,6 +1,6 @@
 
 import { prisma } from '@/lib/prisma'
-import { hash } from 'bcrypt'
+import { hash } from 'bcryptjs'
 
 async function main() {
     const email = 'root@ithub.com'
