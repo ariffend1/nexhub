@@ -24,9 +24,15 @@ const navigation = [
 
 export function Sidebar() {
     const pathname = usePathname()
-    const { data: session } = useSession()
+    const { data: session, update } = useSession()
     const user = session?.user
     const [features, setFeatures] = useState<Record<string, boolean>>({})
+
+    // Force session refresh on mount to ensure fresh user data
+    useEffect(() => {
+        update()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     useEffect(() => {
         fetch('/api/settings/toggle')
@@ -111,7 +117,7 @@ export function Sidebar() {
                         </p>
                     </div>
                     <button
-                        onClick={() => signOut()}
+                        onClick={() => signOut({ callbackUrl: '/login' })}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors"
                         title="Sign Out"
                     >

@@ -69,7 +69,9 @@ export const authOptions: NextAuthOptions = {
         })
     ],
     session: {
-        strategy: "jwt"
+        strategy: "jwt",
+        maxAge: 30 * 24 * 60 * 60, // 30 days
+        updateAge: 0, // Force update on every request to prevent stale data
     },
     callbacks: {
         async session({ session, token }) {
