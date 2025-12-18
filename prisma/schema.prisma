@@ -101,6 +101,10 @@ model User {
   inventoryTransactions InventoryTransaction[]
   adjustmentRequestsRequested StockAdjustmentRequest[] @relation("AdjustmentRequester")
   adjustmentRequestsApproved  StockAdjustmentRequest[] @relation("AdjustmentApprover")
+  
+  // Equipment Checkout Relations
+  checkoutsAsTechnician EquipmentCheckout[] @relation("CheckoutTechnician")
+  checkoutsAsApprover   EquipmentCheckout[] @relation("CheckoutApprover")
 }
 
 model AuditLog {
@@ -470,3 +474,109 @@ model RolePermission {
   @@unique([role, permissionId])
   @@index([role])
 }
+
+// ============================================
+// Equipment Checkout System (Phase 5)
+// ============================================
+
+enum CheckoutStatus {
+  PENDING_APPROVAL  // Waiting for manager approval (for expensive items)
+  APPROVED          // Approved, ready for pickup
+  CHECKED_OUT       // Equipment is with technician
+  RETURNED          // All items returned
+  OVERDUE           // Past 5pm deadline, not returned
+  PARTIALLY_RETURNED // Some items returned
+  LOST              // Equipment marked as lost
+}
+
+enum ApprovalStatus {
+  NOT_REQUIRED      // No approval needed (regular items)
+  PENDING           // Waiting for approval
+  APPROVED          // Manager approved
+  REJECTED          // Manager rejected
+}
+
+// Main checkout transaction
+model EquipmentCheckout {
+  id              String          @id @default(cuid())
+  checkoutNumber  String          @unique // Format: CHK-YYYYMMDD-XXX
+  
+  // Who is checking out
+  technicianId    String
+  technician      User            @relation("CheckoutTechnician", fields: [technicianId], references: [id])
+  
+  // Related ticket or task (optional)
+  ticketId        String?
+  taskId          String?
+  purpose         String          // Description of why equipment is needed
+  
+  // Status and approval
+  status          CheckoutStatus  @default(PENDING_APPROVAL)
+  approvalStatus  ApprovalStatus  @default(NOT_REQUIRED)
+  
+  // Approval workflow
+  approverId      String?
+  approver        User?           @relation("CheckoutApprover", fields: [approverId], references: [id])
+  approvedAt      DateTime?
+  rejectionReason String?
+  
+  // Timing
+  checkoutTime    DateTime?       // When actually checked out
+  expectedReturn  DateTime        // Default: same day 5PM
+  actualReturn    DateTime?       // When fully returned
+  
+  // Notes and photos
+  notes           String?
+  photoOnCheckout String?         // URL to photo taken at checkout
+  photoOnReturn   String?         // URL to photo taken at return
+  
+  // Items in this checkout
+  items           CheckoutItem[]
+  
+  // Timestamps
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([technicianId])
+  @@index([status])
+  @@index([expectedReturn])
+  @@index([checkoutNumber])
+}
+
+// Individual items in a checkout (supports both assets and inventory)
+model CheckoutItem {
+  id              String            @id @default(cuid())
+  
+  checkoutId      String
+  checkout        EquipmentCheckout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
+  
+  // Either asset OR inventory (one must be set)
+  assetId         String?           // For tools/devices that return
+  inventoryId     String?           // For spare parts/consumables
+  
+  quantity        Int               @default(1) // For inventory items
+  
+  // Scan tracking
+  scannedOut      Boolean           @default(false)
+  scannedOutAt    DateTime?
+  scannedIn       Boolean           @default(false)
+  scannedInAt     DateTime?
+  
+  // Condition tracking
+  conditionOut    String?           // Condition when checked out
+  conditionIn     String?           // Condition when returned
+  damageNotes     String?           // If returned damaged
+  
+  // For lost items
+  isLost          Boolean           @default(false)
+  lostReportedAt  DateTime?
+  lostTicketId    String?           // Auto-created ticket for lost equipment
+  
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([checkoutId])
+  @@index([assetId])
+  @@index([inventoryId])
+}
+
