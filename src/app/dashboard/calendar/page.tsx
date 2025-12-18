@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Calendar, dayjsLocalizer } from 'react-big-calendar'
+import { Calendar, dayjsLocalizer, SlotInfo } from 'react-big-calendar'
 import dayjs from 'dayjs'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
+import { Plus } from 'lucide-react'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 
 const localizer = dayjsLocalizer(dayjs)
@@ -31,6 +32,7 @@ export default function CalendarPage() {
             return
         }
         fetchEvents()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [session, router])
 
     async function fetchEvents() {
@@ -77,8 +79,27 @@ export default function CalendarPage() {
                 opacity: 0.8,
                 color: 'white',
                 border: '0px',
-                display: 'block'
+                display: 'block',
+                cursor: 'pointer'
             }
+        }
+    }
+
+    // Handle event click - navigate to detail
+    const handleSelectEvent = (event: CalendarEvent) => {
+        if (event.type === 'TICKET') {
+            router.push(`/dashboard/tickets/${event.id}`)
+        } else if (event.type === 'TASK') {
+            // For now, go to tasks page (could add task detail later)
+            router.push('/dashboard/tasks')
+        }
+    }
+
+    // Handle slot select - prompt to create task
+    const handleSelectSlot = (slotInfo: SlotInfo) => {
+        const date = dayjs(slotInfo.start).format('YYYY-MM-DD')
+        if (confirm(`Create a new task for ${dayjs(slotInfo.start).format('MMM D, YYYY')}?`)) {
+            router.push(`/dashboard/tasks?date=${date}`)
         }
     }
 
@@ -87,9 +108,16 @@ export default function CalendarPage() {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-bold text-slate-900">Schedule</h1>
-                    <p className="text-slate-500 mt-1">Timeline of tasks and tickets.</p>
+                    <p className="text-slate-500 mt-1">Timeline of tasks and tickets. Click date to add, click event to view.</p>
                 </div>
-                <div className="flex gap-4">
+                <div className="flex gap-4 items-center">
+                    <button
+                        onClick={() => router.push('/dashboard/tasks')}
+                        className="flex items-center rounded-xl bg-blue-600 px-4 py-2 text-white font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30"
+                    >
+                        <Plus className="mr-2 h-4 w-4" />
+                        New Task
+                    </button>
                     <div className="flex items-center text-sm text-slate-600">
                         <span className="w-3 h-3 rounded-full bg-amber-500 mr-2"></span>
                         Pending Task
@@ -106,15 +134,26 @@ export default function CalendarPage() {
             </div>
 
             <div className="flex-1 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-                <Calendar
-                    localizer={localizer}
-                    events={events}
-                    startAccessor="start"
-                    endAccessor="end"
-                    style={{ height: '100%' }}
-                    eventPropGetter={eventStyleGetter}
-                    views={['month', 'week', 'day', 'agenda']}
-                />
+                {loading ? (
+                    <div className="h-full flex items-center justify-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                    </div>
+                ) : (
+                    <Calendar
+                        localizer={localizer}
+                        events={events}
+                        startAccessor="start"
+                        endAccessor="end"
+                        style={{ height: '100%' }}
+                        eventPropGetter={eventStyleGetter}
+                        views={['month', 'week', 'day', 'agenda']}
+                        selectable
+                        onSelectEvent={handleSelectEvent}
+                        onSelectSlot={handleSelectSlot}
+                        popup
+                        tooltipAccessor={(event) => `${event.title} (${event.type})`}
+                    />
+                )}
             </div>
         </div>
     )
