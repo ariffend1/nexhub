@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -41,3 +42,79 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# ========================================
+# EXTRA SECURITY PROTECTION
+# ========================================
+
+# Sensitive credentials & secrets
+*.secret
+*.key
+*.pem
+*.p12
+*.pfx
+credentials/
+secrets/
+private/
+.secrets
+
+# Database files & backups
+*.sql
+*.dump
+*.backup
+*.db
+*.sqlite
+*.sqlite3
+db-backup/
+
+# Logs (all types)
+*.log
+logs/
+log/
+*.log.*
+
+# IDE & Editor specific
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS specific
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+.cache/
+
+# Documentation artifacts (from AI chat)
+.gemini/
+brain/
+artifacts/
+*.artifact
+
+# Local configuration (if any)
+config.local.js
+config.local.json
+*.local
+
+# SSL certificates
+*.crt
+*.cer
+*.der
+
+# API keys & tokens (extra protection)
+*apikey*
+*api-key*
+*token*
+*secret*
+
+# Test data & fixtures (if sensitive)
+test-data/
+fixtures/sensitive/
