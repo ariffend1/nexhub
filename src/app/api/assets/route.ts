@@ -8,13 +8,28 @@ export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url)
         const id = searchParams.get('id')
+        const serial = searchParams.get('serial')
 
+        // Lookup by ID
         if (id) {
             const asset = await prisma.asset.findUnique({
                 where: { id }
             })
             if (!asset) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
             return NextResponse.json(asset)
+        }
+
+        // Lookup by serial number (for QR scanning)
+        if (serial) {
+            const assets = await prisma.asset.findMany({
+                where: {
+                    OR: [
+                        { serialNumber: { contains: serial, mode: 'insensitive' } },
+                        { id: serial }
+                    ]
+                }
+            })
+            return NextResponse.json(assets)
         }
 
         const assets = await prisma.asset.findMany({
