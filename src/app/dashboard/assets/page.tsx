@@ -198,7 +198,11 @@ export default function AssetsPage() {
                             </td></tr>
                         ) : (
                             filteredAssets.map((asset) => (
-                                <tr key={asset.id} className="hover:bg-slate-50">
+                                <tr
+                                    key={asset.id}
+                                    className="hover:bg-slate-50 cursor-pointer"
+                                    onClick={() => router.push(`/dashboard/assets/${asset.id}`)}
+                                >
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-medium text-slate-900">{asset.name}</span>
@@ -218,7 +222,7 @@ export default function AssetsPage() {
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <div className="flex justify-end gap-2">
+                                        <div className="flex justify-end gap-2" onClick={e => e.stopPropagation()}>
                                             <button
                                                 onClick={() => setQrAsset(asset)}
                                                 className="text-slate-400 hover:text-slate-600"
