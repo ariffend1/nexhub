@@ -134,14 +134,84 @@ model Asset {
   vendor          String?
   warrantyExpiry  DateTime?
 
+  // Technical Specifications (Phase 5)
+  ipAddress       String?     // For network devices
+  macAddress      String?     // For network devices
+  hostname        String?     // Computer hostname
+  osVersion       String?     // Operating system
+  processor       String?     // CPU info
+  ramSize         String?     // RAM size (e.g., "16GB")
+  storageSize     String?     // Storage size (e.g., "512GB SSD")
+  customSpecs     String?     @db.Text // JSON for additional specs
+
+  // Assembly/BOM (Parent-Child relationship)
+  parentAssetId   String?
+  parentAsset     Asset?      @relation("AssetAssembly", fields: [parentAssetId], references: [id])
+  childAssets     Asset[]     @relation("AssetAssembly")
+
+  // Maintenance
+  lastMaintenanceDate DateTime?
+  nextMaintenanceDate DateTime?
+  maintenanceNotes    String?
+
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
   // Relations
   tickets         Ticket[]
+  relocationHistory RelocationHistory[]
+  maintenanceSchedules MaintenanceSchedule[]
 
   @@index([status])
   @@index([serialNumber])
+  @@index([parentAssetId])
+  @@index([location])
+}
+
+// Track asset relocations
+model RelocationHistory {
+  id            String   @id @default(cuid())
+  
+  assetId       String
+  asset         Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  
+  fromLocation  String
+  toLocation    String
+  reason        String?
+  
+  relocatedById String   // User who performed the relocation
+  relocatedAt   DateTime @default(now())
+
+  @@index([assetId])
+  @@index([relocatedAt])
+}
+
+// Scheduled maintenance for assets
+model MaintenanceSchedule {
+  id              String   @id @default(cuid())
+  
+  assetId         String
+  asset           Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  
+  title           String   // "Monthly Cleaning", "Annual Calibration"
+  description     String?
+  
+  // Schedule
+  frequency       String   // WEEKLY, MONTHLY, QUARTERLY, YEARLY, ONCE
+  scheduledDate   DateTime // Next scheduled date
+  lastPerformed   DateTime?
+  
+  // Status
+  isActive        Boolean  @default(true)
+  
+  // Notification
+  notifyDaysBefore Int     @default(7)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([assetId])
+  @@index([scheduledDate])
 }
 
 model Ticket {
