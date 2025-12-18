@@ -580,3 +580,36 @@ model CheckoutItem {
   @@index([inventoryId])
 }
 
+// ============================================
+// Holiday System (Phase 6)
+// ============================================
+
+model Holiday {
+  id          String   @id @default(cuid())
+  name        String
+  date        DateTime
+  year        Int
+  
+  // Holiday type
+  isNational  Boolean  @default(true)   // National holiday (libur nasional)
+  isCutiBersama Boolean @default(false) // Cuti bersama (optional, can be toggled)
+  isWeekend   Boolean  @default(false)  // Weekend marker
+  
+  // Regional info (optional)
+  region      String?                   // "Bali", "DKI Jakarta", etc. (null = all regions)
+  
+  // Source tracking
+  source      String   @default("api-harilibur") // Where this holiday came from
+  
+  // Admin can disable showing certain holidays
+  isEnabled   Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([date, name])
+  @@index([date])
+  @@index([year])
+}
+
+
