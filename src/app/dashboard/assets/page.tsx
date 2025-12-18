@@ -25,6 +25,9 @@ export default function AssetsPage() {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [editingAsset, setEditingAsset] = useState<Asset | null>(null)
     const [qrAsset, setQrAsset] = useState<Asset | null>(null)
+    const [searchTerm, setSearchTerm] = useState('')
+    const [filterStatus, setFilterStatus] = useState('ALL')
+    const [showFilterMenu, setShowFilterMenu] = useState(false)
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -52,9 +55,32 @@ export default function AssetsPage() {
 
     async function handleDelete(id: string) {
         if (!confirm('Are you sure you want to delete this asset?')) return
-        await fetch(`/api/assets?id=${id}`, { method: 'DELETE' })
-        fetchAssets()
+        try {
+            const res = await fetch(`/api/assets?id=${id}`, { method: 'DELETE' })
+            if (res.ok) {
+                setAssets(assets.filter(a => a.id !== id))
+            } else {
+                const error = await res.json()
+                alert(`Failed to delete: ${error.error || 'Unknown error'}`)
+            }
+        } catch (error) {
+            console.error('Failed to delete asset:', error)
+            alert('Failed to delete asset. Please try again.')
+        }
     }
+
+    // Filter assets by search term and status
+    const filteredAssets = assets.filter(asset => {
+        const matchesSearch = searchTerm === '' ||
+            asset.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            asset.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            asset.serialNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            asset.location.toLowerCase().includes(searchTerm.toLowerCase())
+
+        const matchesStatus = filterStatus === 'ALL' || asset.status === filterStatus
+
+        return matchesSearch && matchesStatus
+    })
 
     function handleEdit(asset: Asset) {
         setEditingAsset(asset)
@@ -121,13 +147,33 @@ export default function AssetsPage() {
                     <input
                         type="text"
                         placeholder="Search assets by name, brand, or serial..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                     />
                 </div>
-                <button className="flex items-center rounded-xl border border-slate-200 px-5 py-2.5 text-slate-700 font-medium hover:bg-slate-50 hover:border-slate-300 transition-all">
-                    <Filter className="mr-2 h-5 w-5 text-slate-500" />
-                    Filter
-                </button>
+                <div className="relative">
+                    <button
+                        onClick={() => setShowFilterMenu(!showFilterMenu)}
+                        className={`flex items-center rounded-xl border px-5 py-2.5 font-medium transition-all ${filterStatus !== 'ALL' ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}
+                    >
+                        <Filter className="mr-2 h-5 w-5" />
+                        {filterStatus === 'ALL' ? 'Filter' : filterStatus}
+                    </button>
+                    {showFilterMenu && (
+                        <div className="absolute right-0 top-full mt-2 w-48 rounded-xl bg-white border border-slate-200 shadow-lg z-10 py-1">
+                            {['ALL', 'AVAILABLE', 'IN_USE', 'MAINTENANCE', 'RETIRED'].map(status => (
+                                <button
+                                    key={status}
+                                    onClick={() => { setFilterStatus(status); setShowFilterMenu(false) }}
+                                    className={`w-full px-4 py-2 text-left text-sm hover:bg-slate-50 ${filterStatus === status ? 'bg-blue-50 text-blue-600 font-medium' : 'text-slate-700'}`}
+                                >
+                                    {status === 'ALL' ? 'All Status' : status.replace('_', ' ')}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Assets Table */}
@@ -146,10 +192,12 @@ export default function AssetsPage() {
                     <tbody className="bg-white divide-y divide-slate-200">
                         {loading ? (
                             <tr><td colSpan={6} className="px-6 py-4 text-center">Loading...</td></tr>
-                        ) : assets.length === 0 ? (
-                            <tr><td colSpan={6} className="px-6 py-4 text-center text-slate-500">No assets found</td></tr>
+                        ) : filteredAssets.length === 0 ? (
+                            <tr><td colSpan={6} className="px-6 py-4 text-center text-slate-500">
+                                {searchTerm || filterStatus !== 'ALL' ? 'No assets match your search/filter' : 'No assets found'}
+                            </td></tr>
                         ) : (
-                            assets.map((asset) => (
+                            filteredAssets.map((asset) => (
                                 <tr key={asset.id} className="hover:bg-slate-50">
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="flex flex-col">
