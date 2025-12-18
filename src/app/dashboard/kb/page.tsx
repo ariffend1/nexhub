@@ -31,6 +31,7 @@ export default function KnowledgeBasePage() {
             return
         }
         fetchArticles()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search, session, router])
 
     async function fetchArticles() {
@@ -88,9 +89,13 @@ export default function KnowledgeBasePage() {
                     </div>
                 ) : (
                     articles.map((article) => (
-                        <div key={article.id} className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow border border-slate-100 flex flex-col">
+                        <div
+                            key={article.id}
+                            onClick={() => router.push(`/dashboard/kb/${article.id}`)}
+                            className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-all border border-slate-100 flex flex-col cursor-pointer group"
+                        >
                             <div className="flex items-start justify-between mb-4">
-                                <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-wider">
+                                <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 group-hover:bg-blue-100 text-xs font-bold uppercase tracking-wider transition-colors">
                                     {article.category}
                                 </span>
                                 {article.isPublic ? (
@@ -105,7 +110,7 @@ export default function KnowledgeBasePage() {
                                     </span>
                                 )}
                             </div>
-                            <h3 className="text-xl font-bold text-slate-900 mb-2 line-clamp-2">{article.title}</h3>
+                            <h3 className="text-xl font-bold text-slate-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">{article.title}</h3>
                             <p className="text-slate-500 text-sm mb-6 line-clamp-3 flex-1">
                                 {article.content}
                             </p>

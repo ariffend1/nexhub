@@ -107,8 +107,42 @@ export default function TasksPage() {
 
     async function handleDelete(id: string) {
         if (!confirm('Are you sure you want to delete this task?')) return
-        await fetch(`/api/tasks?id=${id}`, { method: 'DELETE' })
-        fetchTasks()
+        try {
+            const res = await fetch(`/api/tasks?id=${id}`, { method: 'DELETE' })
+            if (res.ok) {
+                // Optimistic update - remove from UI immediately
+                setTasks(tasks.filter(t => t.id !== id))
+            } else {
+                const error = await res.json()
+                alert(`Failed to delete: ${error.error || 'Unknown error'}`)
+            }
+        } catch (error) {
+            console.error('Failed to delete task:', error)
+            alert('Failed to delete task. Please try again.')
+        }
+    }
+
+    async function handleQuickStatusChange(id: string, newStatus: string) {
+        try {
+            // Optimistic update
+            setTasks(tasks.map(t => t.id === id ? { ...t, status: newStatus } : t))
+
+            const res = await fetch('/api/tasks', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, status: newStatus })
+            })
+
+            if (!res.ok) {
+                // Revert on error
+                fetchTasks()
+                const error = await res.json()
+                alert(`Failed to update status: ${error.error || 'Unknown error'}`)
+            }
+        } catch (error) {
+            console.error('Failed to update status:', error)
+            fetchTasks() // Revert
+        }
     }
 
     function handleEdit(task: Task) {

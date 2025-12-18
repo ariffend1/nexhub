@@ -215,10 +215,11 @@ export default function InventoryPage() {
                                             >
                                                 <ArrowUp className="w-4 h-4" />
                                             </button>
-                                            {(session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN') && (
+                                            {(session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN') && (
                                                 <button
                                                     onClick={() => { setSelectedItem(item); setIsModalOpen(true) }}
                                                     className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                    title="Edit Item"
                                                 >
                                                     <Edit2 className="w-4 h-4" />
                                                 </button>
@@ -227,6 +228,7 @@ export default function InventoryPage() {
                                                 <button
                                                     onClick={() => handleDelete(item.id)}
                                                     className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                    title="Delete Item"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
