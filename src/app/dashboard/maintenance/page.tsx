@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Wrench, Calendar, AlertTriangle, CheckCircle, Plus, Clock } from 'lucide-react'
+import { Wrench, Calendar, AlertTriangle, CheckCircle } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -27,7 +27,7 @@ export default function MaintenancePage() {
     const router = useRouter()
     const [schedules, setSchedules] = useState<MaintenanceItem[]>([])
     const [loading, setLoading] = useState(true)
-    const [showCreateModal, setShowCreateModal] = useState(false)
+    const [error, setError] = useState<string | null>(null)
     const [daysFilter, setDaysFilter] = useState(30)
 
     useEffect(() => {
@@ -45,11 +45,20 @@ export default function MaintenancePage() {
 
     async function fetchSchedules() {
         try {
+            setLoading(true)
+            setError(null)
             const res = await fetch(`/api/maintenance?upcoming=true&days=${daysFilter}`)
             const data = await res.json()
-            setSchedules(data)
-        } catch {
-            console.error('Failed to fetch schedules')
+
+            if (Array.isArray(data)) {
+                setSchedules(data)
+            } else {
+                setSchedules([])
+                if (data.error) setError(data.error)
+            }
+        } catch (err) {
+            console.error('Failed to fetch schedules:', err)
+            setError('Failed to connect to the server')
         } finally {
             setLoading(false)
         }
@@ -237,6 +246,13 @@ export default function MaintenancePage() {
                     </div>
                 )}
             </div>
+            {/* Error Message */}
+            {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center gap-3">
+                    <AlertTriangle className="h-5 w-5" />
+                    <p>{error}</p>
+                </div>
+            )}
         </div>
     )
 }

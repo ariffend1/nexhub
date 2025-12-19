@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, QrCode, Package, Clock, CheckCircle, AlertTriangle, ArrowLeft, Search, Filter } from 'lucide-react'
+import { Plus, QrCode, Package, Clock, CheckCircle, AlertTriangle, Search } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -45,6 +45,7 @@ export default function EquipmentCheckoutPage() {
     const router = useRouter()
     const [checkouts, setCheckouts] = useState<Checkout[]>([])
     const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
     const [filterStatus, setFilterStatus] = useState('ALL')
     const [searchTerm, setSearchTerm] = useState('')
 
@@ -63,14 +64,23 @@ export default function EquipmentCheckoutPage() {
 
     async function fetchCheckouts() {
         try {
+            setLoading(true)
+            setError(null)
             const params = new URLSearchParams()
             if (filterStatus !== 'ALL') params.append('status', filterStatus)
 
             const res = await fetch(`/api/equipment-checkout?${params}`)
             const data = await res.json()
-            setCheckouts(data)
-        } catch {
-            console.error('Failed to fetch checkouts')
+
+            if (Array.isArray(data)) {
+                setCheckouts(data)
+            } else {
+                setCheckouts([])
+                if (data.error) setError(data.error)
+            }
+        } catch (err) {
+            console.error('Failed to fetch checkouts:', err)
+            setError('Failed to connect to the server')
         } finally {
             setLoading(false)
         }
@@ -179,6 +189,14 @@ export default function EquipmentCheckoutPage() {
                 </div>
             </div>
 
+            {/* Error Message */}
+            {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center gap-3">
+                    <AlertTriangle className="h-5 w-5" />
+                    <p>{error}</p>
+                </div>
+            )}
+
             {/* Search & Filter */}
             <div className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-100">
                 <div className="relative flex-1">
@@ -224,7 +242,7 @@ export default function EquipmentCheckoutPage() {
                                 <tr><td colSpan={7} className="px-6 py-8 text-center text-slate-500">Loading...</td></tr>
                             ) : filteredCheckouts.length === 0 ? (
                                 <tr><td colSpan={7} className="px-6 py-8 text-center text-slate-500">
-                                    No checkouts found. Click "New Checkout" to create one.
+                                    No checkouts found. Click &quot;New Checkout&quot; to create one.
                                 </td></tr>
                             ) : (
                                 filteredCheckouts.map((checkout) => {
