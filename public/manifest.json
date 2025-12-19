@@ -1,0 +1,68 @@
+{
+    "name": "NexHub - IT Operations Platform",
+    "short_name": "NexHub",
+    "description": "IT Operations Platform for asset tracking, tickets, and equipment checkout",
+    "start_url": "/dashboard",
+    "display": "standalone",
+    "background_color": "#0f172a",
+    "theme_color": "#3b82f6",
+    "orientation": "any",
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": [
+        "business",
+        "productivity",
+        "utilities"
+    ],
+    "screenshots": [],
+    "shortcuts": [
+        {
+            "name": "Equipment Checkout",
+            "short_name": "Checkout",
+            "description": "Scan and checkout equipment",
+            "url": "/dashboard/equipment-checkout/scan",
+            "icons": [
+                {
+                    "src": "/icons/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        },
+        {
+            "name": "New Ticket",
+            "short_name": "Ticket",
+            "description": "Create a new support ticket",
+            "url": "/dashboard/tickets?new=true",
+            "icons": [
+                {
+                    "src": "/icons/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        },
+        {
+            "name": "Maintenance",
+            "short_name": "Maintenance",
+            "description": "View maintenance schedules",
+            "url": "/dashboard/maintenance",
+            "icons": [
+                {
+                    "src": "/icons/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        }
+    ]
+}

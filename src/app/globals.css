@@ -134,3 +134,57 @@ html {
     display: none !important;
   }
 }
+
+/* PWA Animations */
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.2s ease-out;
+}
+
+/* Safe area for iPhone notch/home indicator */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Prevent pull-to-refresh on PWA */
+html, body {
+  overscroll-behavior-y: contain;
+}
+
+/* Touch action for better scrolling */
+.touch-pan-y {
+  touch-action: pan-y;
+}
+
+/* iOS standalone mode styles */
+@media all and (display-mode: standalone) {
+  .standalone-hide {
+    display: none !important;
+  }
+  
+  /* Remove scrollbar in standalone mode */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Smooth transitions for theme switching */
+* {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
+}

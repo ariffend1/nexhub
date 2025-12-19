@@ -1,6 +1,8 @@
 import { Sidebar } from '@/components/Sidebar'
 import { Header } from '@/components/Header'
 import MaintenanceGuard from '@/components/MaintenanceGuard'
+import MobileBottomNav from '@/components/MobileBottomNav'
+import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 
 export default function DashboardLayout({
     children,
@@ -9,19 +11,24 @@ export default function DashboardLayout({
 }) {
     return (
         <MaintenanceGuard>
+            <ServiceWorkerRegister />
             <div className="flex h-screen bg-slate-100 print:bg-white">
-                <div className="print:hidden">
+                {/* Sidebar - hidden on mobile */}
+                <div className="hidden md:block print:hidden">
                     <Sidebar />
                 </div>
                 <div className="flex-1 flex flex-col overflow-hidden">
                     <div className="print:hidden">
                         <Header />
                     </div>
-                    <main className="flex-1 overflow-y-auto p-8">
+                    <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-20 md:pb-8">
                         {children}
                     </main>
                 </div>
             </div>
+            {/* Mobile Bottom Navigation */}
+            <MobileBottomNav />
         </MaintenanceGuard>
     )
 }
+
