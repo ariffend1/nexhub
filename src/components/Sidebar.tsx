@@ -64,7 +64,7 @@ export function Sidebar() {
                     </div>
                     <div>
                         <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">NexHub</h1>
-                        <p className="text-xs text-slate-400">v5.1.0</p>
+                        <p className="text-xs text-slate-400">v5.2.0</p>
                     </div>
                 </Link>
                 <NotificationBell />
@@ -128,7 +128,7 @@ export function Sidebar() {
                 </div>
                 <div className="flex items-center justify-center gap-2">
                     <ThemeToggle />
-                    <span className="text-[10px] text-slate-600 font-mono">v5.1.0</span>
+                    <span className="text-[10px] text-slate-600 font-mono">v5.2.0</span>
                 </div>
             </div>
         </div >
