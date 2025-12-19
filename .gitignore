@@ -118,3 +118,6 @@ config.local.json
 # Test data & fixtures (if sensitive)
 test-data/
 fixtures/sensitive/
+
+.vercel
+.env*.local
