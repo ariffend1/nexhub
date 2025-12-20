@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+interface HolidayApiResponse {
+    date: string
+    name: string
+    is_national?: boolean
+}
+
 export async function POST() {
     console.log('Production Holiday Sync Triggered')
     const years = [2024, 2025]
@@ -10,47 +16,40 @@ export async function POST() {
         for (const year of years) {
             console.log(`Fetching holidays for year ${year}...`)
             const response = await fetch(`https://dayoffapi.vercel.app/api/v1/holidays?year=${year}`)
-            const data = await response.json()
+            const data: HolidayApiResponse[] = await response.json()
 
             if (!data || !Array.isArray(data)) {
                 results.push({ year, status: 'error', message: 'Invalid data format' })
                 continue
             }
 
-            let count = 0
-            for (const holiday of data) {
-                // Parse date without dayjs
+            // Delete existing holidays for this year first
+            await prisma.holiday.deleteMany({
+                where: { year }
+            })
+
+            // Create all holidays for this year
+            const holidays = data.map(holiday => {
                 const date = new Date(holiday.date)
                 date.setHours(0, 0, 0, 0)
-
                 const name = String(holiday.name || 'Unknown Holiday')
-                const isNational = holiday.is_national === true || holiday.is_national === 'true'
 
-                await prisma.holiday.upsert({
-                    where: {
-                        date_name: {
-                            date,
-                            name
-                        }
-                    },
-                    update: {
-                        year,
-                        isNational,
-                        isCutiBersama: name.toLowerCase().includes('cuti bersama'),
-                        source: 'dayoffapi'
-                    },
-                    create: {
-                        date,
-                        name,
-                        year,
-                        isNational,
-                        isCutiBersama: name.toLowerCase().includes('cuti bersama'),
-                        source: 'dayoffapi'
-                    }
-                })
-                count++
-            }
-            results.push({ year, status: 'success', count })
+                return {
+                    date,
+                    name,
+                    year,
+                    isNational: holiday.is_national === true,
+                    isCutiBersama: name.toLowerCase().includes('cuti bersama'),
+                    source: 'dayoffapi'
+                }
+            })
+
+            await prisma.holiday.createMany({
+                data: holidays,
+                skipDuplicates: true
+            })
+
+            results.push({ year, status: 'success', count: holidays.length })
         }
 
         return NextResponse.json({ success: true, results })
@@ -60,3 +59,4 @@ export async function POST() {
         return NextResponse.json({ success: false, error: errorMessage }, { status: 500 })
     }
 }
+
