@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import dayjs from 'dayjs'
 
 export async function POST() {
-    console.log('Production Holiday Sync Header Triggered')
+    console.log('Production Holiday Sync Triggered')
     const years = [2024, 2025]
-    const results = []
+    const results: { year: number; status: string; count?: number; message?: string }[] = []
 
     try {
         for (const year of years) {
@@ -18,38 +17,46 @@ export async function POST() {
                 continue
             }
 
+            let count = 0
             for (const holiday of data) {
-                const date = dayjs(holiday.date).startOf('day').toDate()
+                // Parse date without dayjs
+                const date = new Date(holiday.date)
+                date.setHours(0, 0, 0, 0)
+
+                const name = String(holiday.name || 'Unknown Holiday')
+                const isNational = holiday.is_national === true || holiday.is_national === 'true'
 
                 await prisma.holiday.upsert({
                     where: {
                         date_name: {
                             date,
-                            name: holiday.name
+                            name
                         }
                     },
                     update: {
                         year,
-                        isNational: holiday.is_national,
-                        isCutiBersama: holiday.name.toLowerCase().includes('cuti bersama'),
+                        isNational,
+                        isCutiBersama: name.toLowerCase().includes('cuti bersama'),
                         source: 'dayoffapi'
                     },
                     create: {
                         date,
-                        name: holiday.name,
+                        name,
                         year,
-                        isNational: holiday.is_national,
-                        isCutiBersama: holiday.name.toLowerCase().includes('cuti bersama'),
+                        isNational,
+                        isCutiBersama: name.toLowerCase().includes('cuti bersama'),
                         source: 'dayoffapi'
                     }
                 })
+                count++
             }
-            results.push({ year, status: 'success', count: data.length })
+            results.push({ year, status: 'success', count })
         }
 
         return NextResponse.json({ success: true, results })
-    } catch (error: any) {
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
         console.error('Production sync failed:', error)
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 })
+        return NextResponse.json({ success: false, error: errorMessage }, { status: 500 })
     }
 }
