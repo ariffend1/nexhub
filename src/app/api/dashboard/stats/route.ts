@@ -68,15 +68,27 @@ export async function GET() {
             safeCount(() => prisma.inventory.count()),
         ])
 
-        // Equipment Checkout stats - models might not exist yet, use 0 as fallback
-        const activeCheckouts = 0
-        const pendingApproval = 0
-        const overdueCheckouts = 0
-        const returnedToday = 0
+        // Equipment Checkout stats
+        const [
+            activeCheckouts,
+            pendingApproval,
+            overdueCheckouts,
+            returnedToday
+        ] = await Promise.all([
+            prisma.equipmentCheckout.count({ where: { status: 'CHECKED_OUT' } }),
+            prisma.equipmentCheckout.count({ where: { approvalStatus: 'PENDING' } }),
+            prisma.equipmentCheckout.count({ where: { status: 'OVERDUE' } }),
+            prisma.equipmentCheckout.count({ where: { status: 'RETURNED', updatedAt: { gte: today, lte: endOfDay } } }),
+        ])
 
-        // Maintenance stats - models might not exist yet, use 0 as fallback
-        const overdueMaintenance = 0
-        const upcomingMaintenance = 0
+        // Maintenance stats
+        const [
+            overdueMaintenance,
+            upcomingMaintenance
+        ] = await Promise.all([
+            prisma.maintenanceSchedule.count({ where: { scheduledDate: { lt: today }, lastPerformed: null } }),
+            prisma.maintenanceSchedule.count({ where: { scheduledDate: { gte: today, lte: dayjs().add(7, 'day').toDate() }, lastPerformed: null } }),
+        ])
 
         return NextResponse.json({
             tickets: {

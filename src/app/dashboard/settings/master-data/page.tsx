@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, Loader2, FolderPlus } from 'lucide-react'
+import { Plus, Trash2, Loader2, FolderPlus, Calendar } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -155,13 +155,22 @@ export default function MasterDataPage() {
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Master Data</h1>
                     <p className="text-slate-500 mt-1">Manage standardized data categories and items.</p>
                 </div>
-                <button
-                    onClick={() => setIsCreatingCategory(true)}
-                    className="flex items-center px-4 py-2 bg-slate-800 text-white rounded-xl text-sm font-medium hover:bg-slate-900 transition-all shadow-lg shadow-slate-500/20"
-                >
-                    <FolderPlus className="w-4 h-4 mr-2" />
-                    New Category
-                </button>
+                <div className="flex gap-3">
+                    <button
+                        onClick={() => router.push('/dashboard/settings/holidays')}
+                        className="flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-50 transition-all shadow-sm"
+                    >
+                        <Calendar className="w-4 h-4 mr-2 text-blue-600" />
+                        Public Holidays
+                    </button>
+                    <button
+                        onClick={() => setIsCreatingCategory(true)}
+                        className="flex items-center px-4 py-2 bg-slate-800 text-white rounded-xl text-sm font-medium hover:bg-slate-900 transition-all shadow-lg shadow-slate-500/20"
+                    >
+                        <FolderPlus className="w-4 h-4 mr-2" />
+                        New Category
+                    </button>
+                </div>
             </div>
 
             {/* New Category Input */}

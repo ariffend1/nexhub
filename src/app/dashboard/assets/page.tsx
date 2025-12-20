@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Filter, QrCode, X, Download, FileSpreadsheet } from 'lucide-react'
+import { Plus, Search, Filter, QrCode, X, Download, FileSpreadsheet, Upload } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { QRCodeCanvas } from 'qrcode.react'
@@ -129,6 +129,13 @@ export default function AssetsPage() {
                     >
                         <FileSpreadsheet className="mr-2 h-4 w-4" />
                         Export Excel
+                    </button>
+                    <button
+                        onClick={() => router.push('/dashboard/assets/import')}
+                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-colors shadow-sm font-medium"
+                    >
+                        <Upload className="mr-2 h-4 w-4" />
+                        Import Assets
                     </button>
                     <button
                         onClick={openAddModal}
