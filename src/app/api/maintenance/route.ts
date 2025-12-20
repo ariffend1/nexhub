@@ -28,9 +28,11 @@ export async function GET(request: Request) {
 
         if (upcoming) {
             where.scheduledDate = {
-                gte: new Date(),
+                // Include everything from the past (overdue) up to X days in the future
                 lte: dayjs().add(days, 'day').toDate()
             }
+            // Only show unperformed ones
+            where.lastPerformed = null
         }
 
         const schedules = await prisma.maintenanceSchedule.findMany({
