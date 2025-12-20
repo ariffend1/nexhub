@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+// DayOff API actual response format
 interface HolidayApiResponse {
-    date: string
-    name: string
-    is_national?: boolean
+    tanggal: string  // "2024-01-1" format
+    tanggal_display: string
+    keterangan: string
+    is_cuti: boolean
 }
 
 // GET: Test if API is reachable
@@ -53,17 +55,22 @@ export async function POST() {
             // Create all holidays for this year
             let count = 0
             for (const holiday of data) {
-                const date = new Date(holiday.date)
+                // Parse date - format is "2024-01-1" (may be missing leading zero)
+                const dateParts = holiday.tanggal.split('-')
+                const dateStr = `${dateParts[0]}-${dateParts[1].padStart(2, '0')}-${dateParts[2].padStart(2, '0')}`
+                const date = new Date(dateStr)
                 date.setHours(0, 0, 0, 0)
-                const name = String(holiday.name || 'Unknown Holiday')
+
+                const name = String(holiday.keterangan || 'Unknown Holiday')
+                const isCutiBersama = holiday.is_cuti === true
 
                 await prisma.holiday.create({
                     data: {
                         date,
                         name,
                         year,
-                        isNational: holiday.is_national === true,
-                        isCutiBersama: name.toLowerCase().includes('cuti bersama'),
+                        isNational: !isCutiBersama, // National holidays are NOT cuti bersama
+                        isCutiBersama,
                         source: 'dayoffapi'
                     }
                 })
