@@ -40,5 +40,5 @@ export default withAuth(
 )
 
 export const config = {
-    matcher: ['/dashboard/:path*', '/api/((?!scan|auth).*)'],
+    matcher: ['/dashboard/:path*', '/api/((?!scan|auth|holidays|admin/sync-holidays).*)'],
 }
