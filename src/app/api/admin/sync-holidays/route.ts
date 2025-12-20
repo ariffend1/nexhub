@@ -7,15 +7,37 @@ interface HolidayApiResponse {
     is_national?: boolean
 }
 
+// GET: Test if API is reachable
+export async function GET() {
+    try {
+        const count = await prisma.holiday.count()
+        return NextResponse.json({
+            status: 'ok',
+            holidayCount: count,
+            timestamp: new Date().toISOString()
+        })
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        return NextResponse.json({ status: 'error', error: errorMessage }, { status: 500 })
+    }
+}
+
+// POST: Sync holidays from external API
 export async function POST() {
-    console.log('Production Holiday Sync Triggered')
     const years = [2024, 2025]
     const results: { year: number; status: string; count?: number; message?: string }[] = []
 
     try {
         for (const year of years) {
-            console.log(`Fetching holidays for year ${year}...`)
-            const response = await fetch(`https://dayoffapi.vercel.app/api/v1/holidays?year=${year}`)
+            // Fetch from external API
+            const apiUrl = `https://dayoffapi.vercel.app/api?year=${year}`
+            const response = await fetch(apiUrl)
+
+            if (!response.ok) {
+                results.push({ year, status: 'error', message: `Fetch failed: ${response.status}` })
+                continue
+            }
+
             const data: HolidayApiResponse[] = await response.json()
 
             if (!data || !Array.isArray(data)) {
@@ -29,34 +51,37 @@ export async function POST() {
             })
 
             // Create all holidays for this year
-            const holidays = data.map(holiday => {
+            let count = 0
+            for (const holiday of data) {
                 const date = new Date(holiday.date)
                 date.setHours(0, 0, 0, 0)
                 const name = String(holiday.name || 'Unknown Holiday')
 
-                return {
-                    date,
-                    name,
-                    year,
-                    isNational: holiday.is_national === true,
-                    isCutiBersama: name.toLowerCase().includes('cuti bersama'),
-                    source: 'dayoffapi'
-                }
-            })
+                await prisma.holiday.create({
+                    data: {
+                        date,
+                        name,
+                        year,
+                        isNational: holiday.is_national === true,
+                        isCutiBersama: name.toLowerCase().includes('cuti bersama'),
+                        source: 'dayoffapi'
+                    }
+                })
+                count++
+            }
 
-            await prisma.holiday.createMany({
-                data: holidays,
-                skipDuplicates: true
-            })
-
-            results.push({ year, status: 'success', count: holidays.length })
+            results.push({ year, status: 'success', count })
         }
 
         return NextResponse.json({ success: true, results })
     } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        const errorStack = error instanceof Error ? error.stack : undefined
         console.error('Production sync failed:', error)
-        return NextResponse.json({ success: false, error: errorMessage }, { status: 500 })
+        return NextResponse.json({
+            success: false,
+            error: errorMessage,
+            stack: errorStack
+        }, { status: 500 })
     }
 }
-
