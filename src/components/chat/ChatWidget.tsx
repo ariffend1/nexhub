@@ -12,7 +12,8 @@ import {
     Clock,
     ArrowLeft,
     Loader2,
-    AlertCircle
+    AlertCircle,
+    Ticket
 } from 'lucide-react'
 
 interface ChatMessage {
@@ -231,6 +232,31 @@ export function ChatWidget() {
             }
         } catch (error) {
             console.error('Failed to reject close:', error)
+        }
+    }
+
+    async function convertToTicket() {
+        if (!activeSession) return
+        if (!confirm('Convert this chat to a ticket? The chat will be closed.')) return
+
+        try {
+            const res = await fetch(`/api/chat/sessions/${activeSession.id}/convert`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ priority: 'MEDIUM', assignToSelf: true })
+            })
+            if (res.ok) {
+                const data = await res.json()
+                alert(`Ticket created: #${data.ticketCode}`)
+                setActiveSession(null)
+                fetchSessions()
+            } else {
+                const error = await res.json()
+                alert(error.error || 'Failed to convert')
+            }
+        } catch (error) {
+            console.error('Failed to convert to ticket:', error)
+            alert('Failed to convert chat to ticket')
         }
     }
 
@@ -489,16 +515,27 @@ export function ChatWidget() {
 
                     {/* Input Area */}
                     <div className="p-4 border-t border-slate-200 bg-slate-50">
-                        {/* Close Button for Active Session */}
-                        {activeSession && activeSession.status !== 'CLOSED' && activeSession.status !== 'CLOSE_REQUESTED' && (
-                            <div className="flex justify-center mb-3">
-                                <button
-                                    onClick={requestClose}
-                                    className="text-xs text-slate-500 hover:text-red-600 transition-colors"
-                                >
-                                    <Clock className="w-3 h-3 inline mr-1" />
-                                    Request Close Chat
-                                </button>
+                        {/* Action Buttons for Active Session */}
+                        {activeSession && activeSession.status !== 'CLOSED' && (
+                            <div className="flex justify-center gap-4 mb-3">
+                                {isSupport && (
+                                    <button
+                                        onClick={convertToTicket}
+                                        className="text-xs text-blue-600 hover:text-blue-800 transition-colors flex items-center"
+                                    >
+                                        <Ticket className="w-3 h-3 mr-1" />
+                                        Convert to Ticket
+                                    </button>
+                                )}
+                                {activeSession.status !== 'CLOSE_REQUESTED' && (
+                                    <button
+                                        onClick={requestClose}
+                                        className="text-xs text-slate-500 hover:text-red-600 transition-colors flex items-center"
+                                    >
+                                        <Clock className="w-3 h-3 mr-1" />
+                                        Request Close
+                                    </button>
+                                )}
                             </div>
                         )}
 
