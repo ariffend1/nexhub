@@ -697,3 +697,58 @@ model MenuPermission {
   @@unique([menuKey, role])
   @@index([role])
 }
+
+// ============================================
+// Chat System (Phase 7)
+// ============================================
+
+enum ChatStatus {
+  OPEN            // New chat, no handler yet
+  IN_PROGRESS     // Handler assigned, active
+  CLOSE_REQUESTED // One party requested close, waiting confirmation
+  CLOSED          // Both agreed or timeout
+}
+
+model ChatSession {
+  id               String      @id @default(cuid())
+  employeeId       String      // Who started the chat
+  handlerId        String?     // Technician/Manager handling this chat
+  status           ChatStatus  @default(OPEN)
+  closeRequestedBy String?     // User ID who requested close
+  closeRequestedAt DateTime?   // When close was requested (for 6-hour timeout)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  messages         ChatMessage[]
+
+  @@index([employeeId])
+  @@index([handlerId])
+  @@index([status])
+}
+
+model ChatMessage {
+  id          String      @id @default(cuid())
+  sessionId   String
+  session     ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  senderId    String
+  senderName  String      // Denormalized for display
+  senderRole  String      // Denormalized for display (EMPLOYEE, TECHNICIAN, etc.)
+  content     String
+  isSystem    Boolean     @default(false) // For system messages like "Handler assigned"
+  createdAt   DateTime    @default(now())
+
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model TeamMessage {
+  id         String   @id @default(cuid())
+  senderId   String
+  senderName String   // Denormalized for display
+  senderRole String   // Denormalized for display
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+

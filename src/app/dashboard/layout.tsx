@@ -3,6 +3,7 @@ import { Header } from '@/components/Header'
 import MaintenanceGuard from '@/components/MaintenanceGuard'
 import MobileBottomNav from '@/components/MobileBottomNav'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
+import { ChatWidget } from '@/components/chat/ChatWidget'
 
 export default function DashboardLayout({
     children,
@@ -28,7 +29,10 @@ export default function DashboardLayout({
             </div>
             {/* Mobile Bottom Navigation */}
             <MobileBottomNav />
+            {/* Chat Widget */}
+            <ChatWidget />
         </MaintenanceGuard>
     )
 }
+
 
