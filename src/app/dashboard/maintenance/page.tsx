@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Wrench, Calendar, AlertTriangle, CheckCircle } from 'lucide-react'
+import { Wrench, Calendar, AlertTriangle, CheckCircle, Plus } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { AddMaintenanceModal } from '@/components/AddMaintenanceModal'
 
 interface MaintenanceItem {
     id: string
@@ -29,6 +30,7 @@ export default function MaintenancePage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [daysFilter, setDaysFilter] = useState(30)
+    const [showAddModal, setShowAddModal] = useState(false)
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -92,6 +94,13 @@ export default function MaintenancePage() {
                     <p className="text-slate-500 mt-1">Track and manage scheduled maintenance for all assets.</p>
                 </div>
                 <div className="flex gap-3">
+                    <button
+                        onClick={() => setShowAddModal(true)}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-colors"
+                    >
+                        <Plus className="w-4 h-4" />
+                        New Schedule
+                    </button>
                     <select
                         value={daysFilter}
                         onChange={(e) => setDaysFilter(parseInt(e.target.value))}
@@ -253,6 +262,13 @@ export default function MaintenancePage() {
                     <p>{error}</p>
                 </div>
             )}
+
+            {/* Add Maintenance Modal */}
+            <AddMaintenanceModal
+                isOpen={showAddModal}
+                onClose={() => setShowAddModal(false)}
+                onSuccess={() => fetchSchedules()}
+            />
         </div>
     )
 }
