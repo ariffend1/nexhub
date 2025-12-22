@@ -26,7 +26,7 @@ export async function GET() {
 
 // POST: Sync holidays from external API
 export async function POST() {
-    const years = [2024, 2025]
+    const years = [2024, 2025, 2026]
     const results: { year: number; status: string; count?: number; message?: string }[] = []
 
     try {
