@@ -682,4 +682,18 @@ model Holiday {
   @@index([year])
 }
 
+// ============================================
+// Menu Permission System (Phase 6)
+// ============================================
 
+model MenuPermission {
+  id          String   @id @default(cuid())
+  menuKey     String   // "dashboard", "assets", "tickets", etc.
+  role        Role     // ADMIN, MANAGER, TECHNICIAN, EMPLOYEE
+  isEnabled   Boolean  @default(true)
+  canDelegate Boolean  @default(false) // Whether this role can toggle for lower roles
+  updatedAt   DateTime @updatedAt
+
+  @@unique([menuKey, role])
+  @@index([role])
+}

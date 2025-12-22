@@ -9,19 +9,19 @@ import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
 
 const navigation = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart2 },
-    { name: 'Calendar', href: '/dashboard/calendar', icon: Calendar },
-    { name: 'Assets', href: '/dashboard/assets', icon: Box },
-    { name: 'Tickets', href: '/dashboard/tickets', icon: Ticket },
-    { name: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare },
-    { name: 'Equipment Checkout', href: '/dashboard/equipment-checkout', icon: QrCode },
-    { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench },
-    { name: 'Knowledge Base', href: '/dashboard/kb', icon: Book },
-    { name: 'Inventory', href: '/dashboard/inventory', icon: Package },
-    { name: 'Purchase Requests', href: '/dashboard/purchase-requests', icon: ShoppingCart },
-    { name: 'Master Data', href: '/dashboard/settings/master-data', icon: Database },
-    { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
+    { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart2, key: 'analytics' },
+    { name: 'Calendar', href: '/dashboard/calendar', icon: Calendar, key: 'calendar' },
+    { name: 'Assets', href: '/dashboard/assets', icon: Box, key: 'assets' },
+    { name: 'Tickets', href: '/dashboard/tickets', icon: Ticket, key: 'tickets' },
+    { name: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare, key: 'tasks' },
+    { name: 'Equipment Checkout', href: '/dashboard/equipment-checkout', icon: QrCode, key: 'equipment-checkout' },
+    { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench, key: 'maintenance' },
+    { name: 'Knowledge Base', href: '/dashboard/kb', icon: Book, key: 'kb' },
+    { name: 'Inventory', href: '/dashboard/inventory', icon: Package, key: 'inventory' },
+    { name: 'Purchase Requests', href: '/dashboard/purchase-requests', icon: ShoppingCart, key: 'purchase-requests' },
+    { name: 'Master Data', href: '/dashboard/settings/master-data', icon: Database, key: 'master-data' },
+    { name: 'Settings', href: '/dashboard/settings', icon: Settings, key: 'settings' },
 ]
 
 export function Sidebar() {
@@ -29,6 +29,7 @@ export function Sidebar() {
     const { data: session, update } = useSession()
     const user = session?.user
     const [features, setFeatures] = useState<Record<string, boolean>>({})
+    const [menuPermissions, setMenuPermissions] = useState<Record<string, boolean>>({})
 
     // Force session refresh on mount to ensure fresh user data
     useEffect(() => {
@@ -36,12 +37,23 @@ export function Sidebar() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    // Fetch global feature toggles
     useEffect(() => {
         fetch('/api/settings/toggle')
             .then(res => res.json())
             .then(data => setFeatures(data))
             .catch(err => console.error('Failed to fetch features', err))
     }, [])
+
+    // Fetch menu permissions for current user's role
+    useEffect(() => {
+        if (user?.role && user.role !== 'SUPER_ADMIN') {
+            fetch(`/api/settings/toggle?role=${user.role}`)
+                .then(res => res.json())
+                .then(data => setMenuPermissions(data))
+                .catch(err => console.error('Failed to fetch menu permissions', err))
+        }
+    }, [user?.role])
 
     // Get initials from name
     const getInitials = (name: string) => {
@@ -51,6 +63,14 @@ export function Sidebar() {
             .join('')
             .toUpperCase()
             .substring(0, 2)
+    }
+
+    // Check if menu is enabled based on permissions
+    const isMenuEnabled = (menuKey: string) => {
+        // SUPER_ADMIN always has full access
+        if (user?.role === 'SUPER_ADMIN') return true
+        // Use stored permission, default to enabled if not set
+        return menuPermissions[menuKey] ?? true
     }
 
     return (
@@ -74,20 +94,34 @@ export function Sidebar() {
                     // Feature Flag Checks
                     if (item.name === 'Inventory' && features['ENABLE_INVENTORY'] === false) return false
                     if (item.name === 'Purchase Requests' && features['ENABLE_PURCHASE_REQUESTS'] === false) return false
-                    // Note: User Management is a sub-feature of Settings, handled within Settings page, but we can also hide Master Data if needed.
-                    // For now, we only hide top-level items.
 
+                    // Role-based visibility (hard-coded legacy rules)
                     if (user?.role === 'EMPLOYEE') {
-                        // Employee only sees Dashboard, Tickets, Settings
                         return ['Dashboard', 'Tickets', 'Settings'].includes(item.name)
                     }
                     if (user?.role === 'TECHNICIAN') {
-                        // Technician hides Master Data and Purchase Requests
                         return !['Master Data', 'Purchase Requests'].includes(item.name)
                     }
                     return true
                 }).map((item) => {
                     const isActive = pathname === item.href
+                    const isEnabled = isMenuEnabled(item.key)
+
+                    // Disabled menu (greyed out)
+                    if (!isEnabled) {
+                        return (
+                            <div
+                                key={item.name}
+                                className="group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 cursor-not-allowed opacity-50"
+                                title="Menu ini tidak tersedia untuk role Anda"
+                            >
+                                <item.icon className="mr-3 h-5 w-5 flex-shrink-0 text-slate-600" />
+                                {item.name}
+                            </div>
+                        )
+                    }
+
+                    // Enabled menu (normal)
                     return (
                         <Link
                             key={item.name}
@@ -134,4 +168,3 @@ export function Sidebar() {
         </div >
     )
 }
-

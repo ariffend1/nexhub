@@ -640,12 +640,31 @@ function SystemSettings() {
 }
 
 function FeatureControl() {
+    const { data: session } = useSession()
     const [features, setFeatures] = useState<Record<string, boolean>>({})
+    const [menuPermissions, setMenuPermissions] = useState<Record<string, boolean>>({})
+    const [selectedRole, setSelectedRole] = useState<string>('ADMIN')
     const [isLoading, setIsLoading] = useState(true)
+
+    const userRole = session?.user?.role || 'EMPLOYEE'
+
+    // Roles that current user can manage
+    const manageableRoles = userRole === 'SUPER_ADMIN'
+        ? ['ADMIN', 'MANAGER', 'TECHNICIAN', 'EMPLOYEE']
+        : userRole === 'ADMIN'
+            ? ['MANAGER', 'TECHNICIAN', 'EMPLOYEE']
+            : []
 
     useEffect(() => {
         fetchFeatures()
     }, [])
+
+    useEffect(() => {
+        if (selectedRole) {
+            fetchMenuPermissions(selectedRole)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedRole])
 
     async function fetchFeatures() {
         try {
@@ -659,20 +678,40 @@ function FeatureControl() {
         }
     }
 
-    async function toggleFeature(key: string, currentValue: boolean) {
-        // Optimistic update
-        setFeatures(prev => ({ ...prev, [key]: !currentValue }))
+    async function fetchMenuPermissions(role: string) {
+        try {
+            const res = await fetch(`/api/settings/toggle?role=${role}`)
+            const data = await res.json()
+            setMenuPermissions(data)
+        } catch {
+            console.error('Failed to fetch menu permissions')
+        }
+    }
 
+    async function toggleFeature(key: string, currentValue: boolean) {
+        setFeatures(prev => ({ ...prev, [key]: !currentValue }))
         try {
             await fetch('/api/settings/toggle', {
                 method: 'POST',
                 body: JSON.stringify({ key, enabled: !currentValue })
             })
         } catch {
-            console.error('Failed to toggle feature')
-            // Revert on error
             setFeatures(prev => ({ ...prev, [key]: currentValue }))
             alert('Failed to update feature toggle')
+        }
+    }
+
+    async function toggleMenuPermission(menuKey: string, currentValue: boolean) {
+        setMenuPermissions(prev => ({ ...prev, [menuKey]: !currentValue }))
+        try {
+            await fetch('/api/settings/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ menuKey, role: selectedRole, isEnabled: !currentValue })
+            })
+        } catch {
+            setMenuPermissions(prev => ({ ...prev, [menuKey]: currentValue }))
+            alert('Failed to update menu permission')
         }
     }
 
@@ -686,48 +725,135 @@ function FeatureControl() {
         { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
     ]
 
+    const menuList = [
+        { key: 'dashboard', label: 'Dashboard', icon: '📊' },
+        { key: 'analytics', label: 'Analytics', icon: '📈' },
+        { key: 'calendar', label: 'Calendar', icon: '📅' },
+        { key: 'assets', label: 'Assets', icon: '📦' },
+        { key: 'tickets', label: 'Tickets', icon: '🎫' },
+        { key: 'tasks', label: 'Tasks', icon: '✅' },
+        { key: 'equipment-checkout', label: 'Equipment Checkout', icon: '📲' },
+        { key: 'maintenance', label: 'Maintenance', icon: '🔧' },
+        { key: 'kb', label: 'Knowledge Base', icon: '📚' },
+        { key: 'inventory', label: 'Inventory', icon: '📦' },
+        { key: 'purchase-requests', label: 'Purchase Requests', icon: '🛒' },
+        { key: 'master-data', label: 'Master Data', icon: '🗄️' },
+        { key: 'settings', label: 'Settings', icon: '⚙️' },
+    ]
+
     if (isLoading) return <div>Loading features...</div>
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
-            <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 bg-purple-100 text-purple-600 rounded-lg">
-                    <Cpu className="w-6 h-6" />
+        <div className="space-y-6">
+            {/* Global Feature Toggles */}
+            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="p-2 bg-purple-100 text-purple-600 rounded-lg">
+                        <Cpu className="w-6 h-6" />
+                    </div>
+                    <div>
+                        <h2 className="text-xl font-bold text-slate-900">Feature Control Board</h2>
+                        <p className="text-sm text-slate-500">Master switches to enable or disable system capabilities instantly.</p>
+                    </div>
                 </div>
-                <div>
-                    <h2 className="text-xl font-bold text-slate-900">Feature Control Board</h2>
-                    <p className="text-sm text-slate-500">Master switches to enable or disable system capabilities instantly.</p>
-                </div>
-            </div>
 
-            <div className="grid gap-4">
-                {featureList.map((feature) => {
-                    // Special case for Maintenance Mode: Default false, others Default true
-                    const activeState = feature.key === 'MAINTENANCE_MODE'
-                        ? (features['MAINTENANCE_MODE'] || false)
-                        : (features[feature.key] ?? true)
+                <div className="grid gap-4">
+                    {featureList.map((feature) => {
+                        const activeState = feature.key === 'MAINTENANCE_MODE'
+                            ? (features['MAINTENANCE_MODE'] || false)
+                            : (features[feature.key] ?? true)
 
-                    return (
-                        <div key={feature.key} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-purple-200 transition-colors">
-                            <div>
-                                <h3 className="font-bold text-slate-900">{feature.label}</h3>
-                                <p className="text-sm text-slate-500">{feature.description}</p>
+                        return (
+                            <div key={feature.key} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-purple-200 transition-colors">
+                                <div>
+                                    <h3 className="font-bold text-slate-900">{feature.label}</h3>
+                                    <p className="text-sm text-slate-500">{feature.description}</p>
+                                </div>
+                                <button
+                                    onClick={() => toggleFeature(feature.key, activeState)}
+                                    className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${activeState ? 'bg-purple-600' : 'bg-slate-300'}`}
+                                >
+                                    <span
+                                        className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${activeState ? 'translate-x-6' : 'translate-x-1'}`}
+                                    />
+                                </button>
                             </div>
-                            <button
-                                onClick={() => toggleFeature(feature.key, activeState)}
-                                className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${activeState ? 'bg-purple-600' : 'bg-slate-300'}`}
-                            >
-                                <span
-                                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${activeState ? 'translate-x-6' : 'translate-x-1'}`}
-                                />
-                            </button>
-                        </div>
-                    )
-                })}
+                        )
+                    })}
+                </div>
             </div>
+
+            {/* Role-Based Menu Permissions */}
+            {manageableRoles.length > 0 && (
+                <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                                <Shield className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h2 className="text-xl font-bold text-slate-900">Menu Permissions</h2>
+                                <p className="text-sm text-slate-500">Control which menus are visible for each role.</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-slate-600">View as:</span>
+                            <select
+                                value={selectedRole}
+                                onChange={(e) => setSelectedRole(e.target.value)}
+                                className="border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                {manageableRoles.map((role) => (
+                                    <option key={role} value={role}>{role}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {menuList.map((menu) => {
+                            const isEnabled = menuPermissions[menu.key] ?? true
+
+                            return (
+                                <div
+                                    key={menu.key}
+                                    className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${isEnabled
+                                            ? 'bg-slate-50 border-slate-200 hover:border-blue-200'
+                                            : 'bg-red-50 border-red-200'
+                                        }`}
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-xl">{menu.icon}</span>
+                                        <span className={`font-medium ${isEnabled ? 'text-slate-900' : 'text-red-600'}`}>
+                                            {menu.label}
+                                        </span>
+                                    </div>
+                                    <button
+                                        onClick={() => toggleMenuPermission(menu.key, isEnabled)}
+                                        className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${isEnabled ? 'bg-blue-600' : 'bg-slate-300'
+                                            }`}
+                                    >
+                                        <span
+                                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isEnabled ? 'translate-x-5' : 'translate-x-1'
+                                                }`}
+                                        />
+                                    </button>
+                                </div>
+                            )
+                        })}
+                    </div>
+
+                    <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                        <p className="text-sm text-blue-700">
+                            <strong>Note:</strong> Menu yang di-disable akan tampil greyed out dan tidak bisa diklik oleh role <strong>{selectedRole}</strong>.
+                        </p>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
+
 
 function CompanyBranding() {
     const [settings, setSettings] = useState({
