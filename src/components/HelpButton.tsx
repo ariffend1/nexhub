@@ -161,6 +161,60 @@ const HELP_CONTENT: Record<string, HelpContent> = {
             'Artikel publik bisa dilihat semua user',
             'Gunakan markdown untuk formatting'
         ]
+    },
+    'chat': {
+        title: 'Chat Management',
+        description: 'Monitor dan kelola semua chat support. Lihat SLA, statistik, dan history chat.',
+        steps: [
+            'Filter chat berdasarkan status (All/Open/In Progress/Closed)',
+            'Cari chat berdasarkan nama employee atau handler',
+            'Klik icon mata untuk melihat isi percakapan',
+            'Export data ke Excel untuk reporting'
+        ],
+        tips: [
+            'SLA warning menunjukkan chat yang hampir breach',
+            'Avg Response Time menunjukkan performa tim secara keseluruhan'
+        ]
+    },
+    'purchase-requests': {
+        title: 'Purchase Requests',
+        description: 'Kelola permintaan pembelian spare parts dan peralatan IT.',
+        steps: [
+            'Buat PR baru dengan klik "New Request"',
+            'Isi detail item, quantity, dan justifikasi',
+            'Tunggu approval dari Manager/Admin',
+            'Track status PR sampai diterima'
+        ],
+        tips: [
+            'PR di atas nominal tertentu perlu approval berlapis',
+            'Lampirkan quotation untuk mempercepat approval'
+        ]
+    },
+    'calendar': {
+        title: 'Calendar',
+        description: 'Lihat jadwal maintenance, deadline tiket, dan event penting lainnya.',
+        steps: [
+            'Navigasi bulan dengan arrow kiri/kanan',
+            'Klik tanggal untuk melihat detail event',
+            'Event berwarna sesuai jenis (maintenance, deadline, meeting)'
+        ],
+        tips: [
+            'Hari libur nasional ditampilkan otomatis',
+            'Maintenance terjadwal muncul sebagai event'
+        ]
+    },
+    'analytics': {
+        title: 'Analytics',
+        description: 'Dashboard analitik untuk melihat performa dan trend.',
+        steps: [
+            'Pilih periode waktu untuk analisis',
+            'Lihat grafik trend tiket, asset, dan maintenance',
+            'Export data untuk reporting'
+        ],
+        tips: [
+            'Gunakan filter untuk fokus pada data tertentu',
+            'Bandingkan periode untuk melihat improvement'
+        ]
     }
 }
 
