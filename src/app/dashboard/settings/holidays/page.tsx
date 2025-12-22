@@ -5,6 +5,7 @@ import { Calendar, ChevronLeft, ChevronRight, Info, ArrowLeft, Plus, Trash2, Edi
 import { useRouter } from 'next/navigation'
 import dayjs from 'dayjs'
 import 'dayjs/locale/id'
+import { HelpButton } from '@/components/HelpButton'
 
 dayjs.locale('id')
 
@@ -143,18 +144,19 @@ export default function HolidaysPage() {
                     >
                         <ArrowLeft className="w-6 h-6 text-slate-600" />
                     </button>
-                    <div>
+                    <div className="flex items-center gap-2">
                         <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Public Holidays</h1>
-                        <p className="text-slate-500">Manage holidays and office-specific days off.</p>
+                        <HelpButton pageKey="holidays" />
                     </div>
+                    <p className="text-slate-500">Manage holidays and office-specific days off.</p>
                 </div>
 
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => setShowDisabled(!showDisabled)}
                         className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${showDisabled
-                                ? 'bg-slate-200 text-slate-700'
-                                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                            ? 'bg-slate-200 text-slate-700'
+                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                             }`}
                     >
                         {showDisabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -295,10 +297,10 @@ export default function HolidaysPage() {
                             >
                                 <div className="flex items-center gap-4">
                                     <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center ${holiday.isCutiBersama
-                                            ? 'bg-amber-100 text-amber-700'
-                                            : holiday.source === 'manual'
-                                                ? 'bg-emerald-100 text-emerald-700'
-                                                : 'bg-slate-100 text-slate-600'
+                                        ? 'bg-amber-100 text-amber-700'
+                                        : holiday.source === 'manual'
+                                            ? 'bg-emerald-100 text-emerald-700'
+                                            : 'bg-slate-100 text-slate-600'
                                         }`}>
                                         <span className="text-[10px] font-bold uppercase">{dayjs(holiday.date).format('MMM')}</span>
                                         <span className="text-lg font-bold leading-tight">{dayjs(holiday.date).format('DD')}</span>
@@ -322,8 +324,8 @@ export default function HolidaysPage() {
                                     <button
                                         onClick={() => handleToggle(holiday)}
                                         className={`p-2 rounded-lg transition-colors ${holiday.isEnabled
-                                                ? 'hover:bg-amber-100 text-amber-600'
-                                                : 'hover:bg-emerald-100 text-emerald-600'
+                                            ? 'hover:bg-amber-100 text-amber-600'
+                                            : 'hover:bg-emerald-100 text-emerald-600'
                                             }`}
                                         title={holiday.isEnabled ? 'Disable' : 'Enable'}
                                     >

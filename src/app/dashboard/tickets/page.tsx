@@ -18,6 +18,7 @@ import { generatePDFReport } from '@/utils/pdfGenerator'
 import AttachmentUpload from '@/components/AttachmentUpload'
 import SlaBadge from '@/components/SlaBadge'
 import { exportToExcel, ExportConfigs, formatDateForExport } from '@/lib/excel-export'
+import { HelpButton } from '@/components/HelpButton'
 
 interface Ticket {
     id: string
@@ -406,10 +407,11 @@ export default function TicketsPage() {
     return (
         <div className="space-y-8 animate-in fade-in duration-500 h-[calc(100vh-100px)] flex flex-col">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 flex-shrink-0">
-                <div>
+                <div className="flex items-center gap-2">
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Tickets Board</h1>
-                    <p className="text-slate-500">Manage support requests by status.</p>
+                    <HelpButton pageKey="tickets" />
                 </div>
+                <p className="text-slate-500">Manage support requests by status.</p>
                 <div className="flex gap-3">
                     <button
                         onClick={() => {

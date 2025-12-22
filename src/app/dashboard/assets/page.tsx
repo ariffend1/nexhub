@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { QRCodeCanvas } from 'qrcode.react'
 import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
+import { HelpButton } from '@/components/HelpButton'
 
 interface Asset {
     id: string
@@ -108,10 +109,11 @@ export default function AssetsPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <div>
+                <div className="flex items-center gap-2">
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Assets Management</h1>
-                    <p className="text-slate-500 mt-1">Manage hardware and software inventory.</p>
+                    <HelpButton pageKey="assets" />
                 </div>
+                <p className="text-slate-500 mt-1">Manage hardware and software inventory.</p>
                 <div className="flex gap-3">
                     <button
                         onClick={() => {
