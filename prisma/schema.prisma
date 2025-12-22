@@ -712,10 +712,17 @@ enum ChatStatus {
 model ChatSession {
   id               String      @id @default(cuid())
   employeeId       String      // Who started the chat
+  employeeName     String      @default("Unknown") // Denormalized for listing
   handlerId        String?     // Technician/Manager handling this chat
+  handlerName      String?     // Denormalized for listing
   status           ChatStatus  @default(OPEN)
   closeRequestedBy String?     // User ID who requested close
   closeRequestedAt DateTime?   // When close was requested (for 6-hour timeout)
+  
+  // SLA Tracking
+  firstResponseAt  DateTime?   // When handler first responded (for SLA)
+  closedAt         DateTime?   // When chat was closed
+  
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
 
@@ -724,6 +731,7 @@ model ChatSession {
   @@index([employeeId])
   @@index([handlerId])
   @@index([status])
+  @@index([createdAt])
 }
 
 model ChatMessage {

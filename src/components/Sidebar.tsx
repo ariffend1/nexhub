@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book, Package, ShoppingCart, Database, QrCode, Wrench } from 'lucide-react'
+import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book, Package, ShoppingCart, Database, QrCode, Wrench, MessageCircle } from 'lucide-react'
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
 import NotificationBell from './NotificationBell'
@@ -15,6 +15,7 @@ const navigation = [
     { name: 'Assets', href: '/dashboard/assets', icon: Box, key: 'assets' },
     { name: 'Tickets', href: '/dashboard/tickets', icon: Ticket, key: 'tickets' },
     { name: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare, key: 'tasks' },
+    { name: 'Chat Management', href: '/dashboard/chat', icon: MessageCircle, key: 'chat' },
     { name: 'Equipment Checkout', href: '/dashboard/equipment-checkout', icon: QrCode, key: 'equipment-checkout' },
     { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench, key: 'maintenance' },
     { name: 'Knowledge Base', href: '/dashboard/kb', icon: Book, key: 'kb' },

@@ -111,6 +111,7 @@ export async function POST(request: Request) {
         const chatSession = await prisma.chatSession.create({
             data: {
                 employeeId: session.user.id,
+                employeeName: session.user.name || 'Unknown',
                 status: 'OPEN',
                 messages: {
                     create: {
