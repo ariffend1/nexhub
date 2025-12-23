@@ -146,13 +146,24 @@ export async function POST(request: Request) {
             }
         })
 
-        // Notify Assignee if present
-        if (assigneeId) {
+        // Auto-assign if no assignee specified
+        let finalAssigneeId = assigneeId
+        if (!assigneeId) {
+            const { autoAssignTicket } = await import('@/lib/autoAssign')
+            const autoAssignedId = await autoAssignTicket(ticket.id)
+            if (autoAssignedId) {
+                finalAssigneeId = autoAssignedId
+                console.log(`Ticket ${ticketNumber} auto-assigned to technician ${autoAssignedId}`)
+            }
+        }
+
+        // Notify Assignee (manual or auto-assigned)
+        if (finalAssigneeId) {
             await prisma.notification.create({
                 data: {
-                    userId: assigneeId,
-                    title: 'New Ticket Assigned',
-                    message: `You have been assigned to ticket: ${ticket.title}`,
+                    userId: finalAssigneeId,
+                    title: assigneeId ? 'New Ticket Assigned' : 'New Ticket Auto-Assigned',
+                    message: `You have been ${assigneeId ? 'assigned' : 'auto-assigned'} to ticket: ${ticket.title}`,
                     link: `/dashboard/tickets?id=${ticket.id}`
                 }
             })

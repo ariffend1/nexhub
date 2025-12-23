@@ -19,6 +19,7 @@ import AttachmentUpload from '@/components/AttachmentUpload'
 import SlaBadge from '@/components/SlaBadge'
 import { exportToExcel, ExportConfigs, formatDateForExport } from '@/lib/excel-export'
 import { HelpButton } from '@/components/HelpButton'
+import TicketTemplates from '@/components/TicketTemplates'
 
 interface Ticket {
     id: string
@@ -55,6 +56,7 @@ export default function TicketsPage() {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [editingTicket, setEditingTicket] = useState<Ticket | null>(null)
     const [isTicketCreationEnabled, setIsTicketCreationEnabled] = useState(true)
+    const [isTemplatesEnabled, setIsTemplatesEnabled] = useState(false)
 
     // Part Request State - Hidden for Simplification
     /*
@@ -88,6 +90,9 @@ export default function TicketsPage() {
             const data = await res.json()
             if (data.ENABLE_TICKET_CREATION !== undefined) {
                 setIsTicketCreationEnabled(data.ENABLE_TICKET_CREATION)
+            }
+            if (data.ENABLE_TICKET_TEMPLATES !== undefined) {
+                setIsTemplatesEnabled(data.ENABLE_TICKET_TEMPLATES)
             }
         } catch {
             console.error('Failed to fetch settings')
@@ -593,6 +598,29 @@ export default function TicketsPage() {
                                     fetchTickets()
                                 }} className="space-y-5">
                                 <div className="space-y-4">
+                                    {/* Templates Section */}
+                                    {!editingTicket?.id && isTemplatesEnabled && (
+                                        <div className="mb-6">
+                                            <h3 className="text-sm font-medium text-slate-700 mb-3">Quick Templates</h3>
+                                            <TicketTemplates onSelect={(template) => {
+                                                setEditingTicket(prev => prev ? ({
+                                                    ...prev,
+                                                    title: template.title,
+                                                    description: template.description,
+                                                    priority: template.priority
+                                                }) : null)
+                                            }} />
+                                            <div className="relative my-6">
+                                                <div className="absolute inset-0 flex items-center">
+                                                    <span className="w-full border-t border-slate-200" />
+                                                </div>
+                                                <div className="relative flex justify-center text-xs uppercase">
+                                                    <span className="bg-white px-2 text-slate-500">Or Create Manually</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
                                     <div>
                                         <label className="block text-sm font-medium text-slate-700 mb-1.5">Issue Title</label>
                                         <input

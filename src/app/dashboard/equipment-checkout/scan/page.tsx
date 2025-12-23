@@ -1,9 +1,16 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { ArrowLeft, Camera, QrCode, Package, CheckCircle, AlertCircle, X } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, Camera, QrCode, Package, CheckCircle, AlertCircle, X, Keyboard } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
+
+// Dynamic import for QR Scanner (avoid SSR issues)
+const QRScanner = dynamic(() => import('@/components/QRScanner'), {
+    ssr: false,
+    loading: () => <div className="h-[300px] bg-slate-100 rounded-2xl animate-pulse" />
+})
 
 interface ScannedAsset {
     id: string
@@ -15,13 +22,14 @@ interface ScannedAsset {
 }
 
 export default function ScanPage() {
-    const { data: session } = useSession()
+    const _session = useSession() // For future auth checks
     const router = useRouter()
     const [manualInput, setManualInput] = useState('')
     const [scannedAsset, setScannedAsset] = useState<ScannedAsset | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
     const [selectedAssets, setSelectedAssets] = useState<ScannedAsset[]>([])
+    const [scanMode, setScanMode] = useState<'camera' | 'manual'>('camera')
 
     async function lookupAsset(serialOrId: string) {
         setLoading(true)
@@ -109,33 +117,74 @@ export default function ScanPage() {
 
             {/* Scanner Area */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <div className="text-center mb-6">
-                    <div className="inline-flex p-4 bg-purple-50 rounded-2xl mb-4">
-                        <QrCode className="w-16 h-16 text-purple-600" />
-                    </div>
-                    <p className="text-slate-600">
-                        Camera scanning coming soon!<br />
-                        For now, enter the serial number manually below.
-                    </p>
+                {/* Mode Toggle Tabs */}
+                <div className="flex gap-2 mb-6">
+                    <button
+                        onClick={() => setScanMode('camera')}
+                        className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium transition-all ${scanMode === 'camera'
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }`}
+                    >
+                        <Camera className="w-5 h-5" />
+                        Camera Scan
+                    </button>
+                    <button
+                        onClick={() => setScanMode('manual')}
+                        className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium transition-all ${scanMode === 'manual'
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }`}
+                    >
+                        <Keyboard className="w-5 h-5" />
+                        Manual Input
+                    </button>
                 </div>
 
-                {/* Manual Input */}
-                <form onSubmit={handleManualSubmit} className="flex gap-3">
-                    <input
-                        type="text"
-                        value={manualInput}
-                        onChange={(e) => setManualInput(e.target.value)}
-                        placeholder="Enter serial number or asset ID..."
-                        className="flex-1 rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none"
-                    />
-                    <button
-                        type="submit"
-                        disabled={loading || !manualInput.trim()}
-                        className="px-6 py-3 bg-purple-600 text-white font-medium rounded-xl hover:bg-purple-700 disabled:opacity-50 transition-all"
-                    >
-                        {loading ? 'Looking up...' : 'Lookup'}
-                    </button>
-                </form>
+                {/* Camera Scanner Mode */}
+                {scanMode === 'camera' && (
+                    <div className="flex justify-center">
+                        <QRScanner
+                            onScan={(result) => {
+                                setManualInput(result)
+                                lookupAsset(result)
+                            }}
+                            onError={(err) => setError(err)}
+                            width={320}
+                            height={320}
+                        />
+                    </div>
+                )}
+
+                {/* Manual Input Mode */}
+                {scanMode === 'manual' && (
+                    <>
+                        <div className="text-center mb-6">
+                            <div className="inline-flex p-4 bg-purple-50 rounded-2xl mb-4">
+                                <QrCode className="w-12 h-12 text-purple-600" />
+                            </div>
+                            <p className="text-slate-600">
+                                Enter the asset serial number or ID below
+                            </p>
+                        </div>
+                        <form onSubmit={handleManualSubmit} className="flex gap-3">
+                            <input
+                                type="text"
+                                value={manualInput}
+                                onChange={(e) => setManualInput(e.target.value)}
+                                placeholder="Enter serial number or asset ID..."
+                                className="flex-1 rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none border"
+                            />
+                            <button
+                                type="submit"
+                                disabled={loading || !manualInput.trim()}
+                                className="px-6 py-3 bg-purple-600 text-white font-medium rounded-xl hover:bg-purple-700 disabled:opacity-50 transition-all"
+                            >
+                                {loading ? 'Looking up...' : 'Lookup'}
+                            </button>
+                        </form>
+                    </>
+                )}
 
                 {/* Error Message */}
                 {error && (
@@ -158,8 +207,8 @@ export default function ScanPage() {
                                     <p className="text-sm text-slate-500">{scannedAsset.brand} • {scannedAsset.type}</p>
                                     <p className="text-xs font-mono text-slate-400 mt-1">{scannedAsset.serialNumber}</p>
                                     <span className={`inline-block mt-2 px-2 py-0.5 text-xs rounded font-medium ${scannedAsset.status === 'AVAILABLE' ? 'bg-green-100 text-green-700' :
-                                            scannedAsset.status === 'IN_USE' ? 'bg-purple-100 text-purple-700' :
-                                                'bg-slate-100 text-slate-700'
+                                        scannedAsset.status === 'IN_USE' ? 'bg-purple-100 text-purple-700' :
+                                            'bg-slate-100 text-slate-700'
                                         }`}>
                                         {scannedAsset.status}
                                     </span>

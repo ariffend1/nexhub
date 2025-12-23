@@ -80,6 +80,16 @@ export async function PATCH(
                     }
                 })
 
+                // Notify technician of approval
+                await prisma.notification.create({
+                    data: {
+                        userId: checkout.technicianId,
+                        title: 'Equipment Checkout Approved',
+                        message: `Your equipment request ${checkout.checkoutNumber} has been approved`,
+                        link: `/dashboard/equipment-checkout/${checkout.id}`
+                    }
+                })
+
                 return NextResponse.json(updated)
             }
 
@@ -97,6 +107,16 @@ export async function PATCH(
                         approverId: session.user.id as string,
                         approvedAt: new Date(),
                         rejectionReason: data.reason || 'Rejected by manager'
+                    }
+                })
+
+                // Notify technician of rejection
+                await prisma.notification.create({
+                    data: {
+                        userId: checkout.technicianId,
+                        title: 'Equipment Checkout Rejected',
+                        message: `Your equipment request ${checkout.checkoutNumber} was rejected: ${data.reason || 'No reason provided'}`,
+                        link: `/dashboard/equipment-checkout/${checkout.id}`
                     }
                 })
 
@@ -172,6 +192,22 @@ export async function PATCH(
                         photoOnReturn: data.photoUrl || null
                     }
                 })
+
+                // Notify managers about the return
+                const managers = await prisma.user.findMany({
+                    where: { role: { in: ['MANAGER', 'SUPER_ADMIN'] }, isBlocked: false },
+                    select: { id: true }
+                })
+                for (const manager of managers) {
+                    await prisma.notification.create({
+                        data: {
+                            userId: manager.id,
+                            title: 'Equipment Returned',
+                            message: `Checkout ${checkout.checkoutNumber} has been fully returned`,
+                            link: `/dashboard/equipment-checkout/${checkout.id}`
+                        }
+                    })
+                }
 
                 return NextResponse.json(updated)
             }

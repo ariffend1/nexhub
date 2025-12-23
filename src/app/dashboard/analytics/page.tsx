@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import dynamic from 'next/dynamic'
-import { Activity, Server, Ticket, Loader2 } from 'lucide-react'
+import { Activity, Server, Ticket, Loader2, Trophy } from 'lucide-react'
 
 // Lazy load Recharts components (saves ~200KB initial bundle)
 const PieChart = dynamic(() => import('recharts').then(mod => mod.PieChart), { ssr: false })
@@ -20,11 +20,21 @@ const Legend = dynamic(() => import('recharts').then(mod => mod.Legend), { ssr: 
 const ResponsiveContainer = dynamic(() => import('recharts').then(mod => mod.ResponsiveContainer), { ssr: false })
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8']
+const PRIORITY_COLORS: Record<string, string> = {
+    'CRITICAL': '#ef4444',
+    'HIGH': '#f97316',
+    'MEDIUM': '#3b82f6',
+    'LOW': '#22c55e'
+}
 
 interface AnalyticsData {
     ticketStatus: { name: string; value: number }[]
     assetStatus: { name: string; value: number }[]
     ticketTrend: { date: string; count: number }[]
+    // New enhanced data
+    ticketTrends?: { name: string; tickets: number; resolved: number }[]
+    priorityDistribution?: { name: string; value: number }[]
+    techPerformance?: { name: string; resolved: number }[]
 }
 
 export default function AnalyticsPage() {
@@ -37,9 +47,22 @@ export default function AnalyticsPage() {
 
     async function fetchAnalytics() {
         try {
-            const res = await fetch('/api/analytics')
-            const json = await res.json()
-            setData(json)
+            // Try new enhanced analytics API first
+            const [oldRes, newRes] = await Promise.all([
+                fetch('/api/analytics'),
+                fetch('/api/dashboard/analytics')
+            ])
+
+            const oldJson = await oldRes.json()
+            const newJson = newRes.ok ? await newRes.json() : {}
+
+            // Merge old and new data
+            setData({
+                ...oldJson,
+                ticketTrends: newJson.ticketTrends,
+                priorityDistribution: newJson.priorityDistribution,
+                techPerformance: newJson.techPerformance
+            })
         } catch {
             console.error('Failed to fetch analytics')
         } finally {
@@ -185,6 +208,96 @@ export default function AnalyticsPage() {
                         </ResponsiveContainer>
                     </div>
                 </div>
+
+                {/* Technician Performance */}
+                {data.techPerformance && data.techPerformance.length > 0 && (
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 md:col-span-2">
+                        <div className="flex items-center mb-6">
+                            <div className="p-2 bg-yellow-50 rounded-lg mr-3">
+                                <Trophy className="w-5 h-5 text-yellow-600" />
+                            </div>
+                            <h3 className="text-lg font-bold text-slate-900">Technician Performance (Tickets Resolved)</h3>
+                        </div>
+                        <div className="h-72">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart
+                                    data={data.techPerformance}
+                                    layout="vertical"
+                                    margin={{ top: 5, right: 30, left: 80, bottom: 5 }}
+                                >
+                                    <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
+                                    <XAxis type="number" allowDecimals={false} />
+                                    <YAxis type="category" dataKey="name" width={75} tick={{ fontSize: 12 }} />
+                                    <Tooltip
+                                        contentStyle={{
+                                            backgroundColor: 'white',
+                                            border: '1px solid #e2e8f0',
+                                            borderRadius: '8px'
+                                        }}
+                                    />
+                                    <Bar
+                                        dataKey="resolved"
+                                        fill="#8b5cf6"
+                                        radius={[0, 4, 4, 0]}
+                                        name="Tickets Resolved"
+                                    />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                )}
+
+                {/* Priority Distribution (Enhanced) */}
+                {data.priorityDistribution && data.priorityDistribution.length > 0 && (
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 md:col-span-2">
+                        <div className="flex items-center mb-6">
+                            <div className="p-2 bg-red-50 rounded-lg mr-3">
+                                <Ticket className="w-5 h-5 text-red-600" />
+                            </div>
+                            <h3 className="text-lg font-bold text-slate-900">Active Tickets by Priority</h3>
+                        </div>
+                        <div className="flex items-center gap-8">
+                            <div className="w-1/2 h-64">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie
+                                            data={data.priorityDistribution}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={60}
+                                            outerRadius={90}
+                                            fill="#8884d8"
+                                            paddingAngle={3}
+                                            dataKey="value"
+                                        >
+                                            {data.priorityDistribution.map((entry, index) => (
+                                                <Cell
+                                                    key={`cell-${index}`}
+                                                    fill={PRIORITY_COLORS[entry.name] || COLORS[index % COLORS.length]}
+                                                />
+                                            ))}
+                                        </Pie>
+                                        <Tooltip />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                            </div>
+                            <div className="flex-1 space-y-3">
+                                {data.priorityDistribution.map((item, index) => (
+                                    <div key={index} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                        <div className="flex items-center gap-3">
+                                            <div
+                                                className="w-4 h-4 rounded-full"
+                                                style={{ backgroundColor: PRIORITY_COLORS[item.name] || COLORS[index % COLORS.length] }}
+                                            />
+                                            <span className="font-medium text-slate-700">{item.name}</span>
+                                        </div>
+                                        <span className="font-bold text-slate-900 text-lg">{item.value}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     )

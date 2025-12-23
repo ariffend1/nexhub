@@ -724,6 +724,9 @@ function FeatureControl() {
         { key: 'ENABLE_OPNAME_PRINT', label: 'Print Opname', description: 'Allow Managers to print Stock Opname reports.' },
         { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
         { key: 'ENABLE_CHAT_SYSTEM', label: 'Chat System', description: 'Enable in-app chat for helpdesk support.' },
+        { key: 'ENABLE_TICKET_TEMPLATES', label: 'Ticket Templates', description: 'Show quick templates in Ticket creation modal.' },
+        { key: 'ENABLE_NOTIFICATIONS', label: 'Notification Center', description: 'Enable system-wide notification center and history.' },
+        { key: 'ENABLE_AUTO_ASSIGN', label: 'Auto-Assignment', description: 'Auto-assign tickets to least busy technician.' },
     ]
 
     const menuList = [
@@ -1095,7 +1098,9 @@ function SLASettings() {
         workHoursStart: 8,
         workHoursEnd: 17,
         warningThreshold: 75,
-        escalationThreshold: 90
+        escalationThreshold: 90,
+        enableAutoAssign: false,
+        autoAssignMaxLoad: 10
     })
     const [isLoading, setIsLoading] = useState(true)
     const [isSaving, setIsSaving] = useState(false)
@@ -1115,7 +1120,9 @@ function SLASettings() {
                         workHoursStart: data.workHoursStart || 8,
                         workHoursEnd: data.workHoursEnd || 17,
                         warningThreshold: data.warningThreshold || 75,
-                        escalationThreshold: data.escalationThreshold || 90
+                        escalationThreshold: data.escalationThreshold || 90,
+                        enableAutoAssign: data.enableAutoAssign !== false,
+                        autoAssignMaxLoad: data.autoAssignMaxLoad || 10
                     })
                 }
             } catch {

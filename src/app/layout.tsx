@@ -41,6 +41,8 @@ export const viewport: Viewport = {
 import { Providers } from "@/components/Providers";
 import MaintenanceCheck from "@/components/MaintenanceCheck";
 import ChatSystem from "@/components/ChatSystem";
+import PWARegister from "@/components/PWARegister";
+import CommandPalette from "@/components/CommandPalette";
 
 export default function RootLayout({
   children,
@@ -57,6 +59,8 @@ export default function RootLayout({
       </head>
       <body className={inter.className} suppressHydrationWarning>
         <Providers>
+          <PWARegister />
+          <CommandPalette />
           <MaintenanceCheck>{children}</MaintenanceCheck>
           <ChatSystem />
         </Providers>

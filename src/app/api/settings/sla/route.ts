@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
-// SLA setting keys
+// SLA setting keys (includes auto-assignment settings)
 const SLA_KEYS = [
     'SLA_HIGH',
     'SLA_MEDIUM',
@@ -12,7 +12,9 @@ const SLA_KEYS = [
     'WORK_HOURS_START',
     'WORK_HOURS_END',
     'SLA_WARNING_THRESHOLD',
-    'SLA_ESCALATION_THRESHOLD'
+    'SLA_ESCALATION_THRESHOLD',
+    'ENABLE_AUTO_ASSIGN',
+    'AUTO_ASSIGN_MAX_LOAD'
 ]
 
 export async function GET() {
@@ -26,7 +28,7 @@ export async function GET() {
             where: { key: { in: SLA_KEYS } }
         })
 
-        const result: Record<string, number | string> = {
+        const result: Record<string, number | string | boolean> = {
             slaHigh: 2,
             slaMedium: 4,
             slaLow: 24,
@@ -34,7 +36,9 @@ export async function GET() {
             workHoursStart: 8,
             workHoursEnd: 17,
             warningThreshold: 75,
-            escalationThreshold: 90
+            escalationThreshold: 90,
+            enableAutoAssign: false,
+            autoAssignMaxLoad: 10
         }
 
         settings.forEach(s => {
@@ -62,6 +66,12 @@ export async function GET() {
                     break
                 case 'SLA_ESCALATION_THRESHOLD':
                     result.escalationThreshold = parseInt(s.value) || 90
+                    break
+                case 'ENABLE_AUTO_ASSIGN':
+                    result.enableAutoAssign = s.value === 'true'
+                    break
+                case 'AUTO_ASSIGN_MAX_LOAD':
+                    result.autoAssignMaxLoad = parseInt(s.value) || 10
                     break
             }
         })
@@ -91,7 +101,9 @@ export async function POST(request: NextRequest) {
             workHoursStart,
             workHoursEnd,
             warningThreshold,
-            escalationThreshold
+            escalationThreshold,
+            enableAutoAssign,
+            autoAssignMaxLoad
         } = body
 
         // Upsert all settings
@@ -103,7 +115,9 @@ export async function POST(request: NextRequest) {
             { key: 'WORK_HOURS_START', value: String(workHoursStart || 8) },
             { key: 'WORK_HOURS_END', value: String(workHoursEnd || 17) },
             { key: 'SLA_WARNING_THRESHOLD', value: String(warningThreshold || 75) },
-            { key: 'SLA_ESCALATION_THRESHOLD', value: String(escalationThreshold || 90) }
+            { key: 'SLA_ESCALATION_THRESHOLD', value: String(escalationThreshold || 90) },
+            { key: 'ENABLE_AUTO_ASSIGN', value: String(enableAutoAssign !== false) },
+            { key: 'AUTO_ASSIGN_MAX_LOAD', value: String(autoAssignMaxLoad || 10) }
         ]
 
         for (const { key, value } of updates) {
