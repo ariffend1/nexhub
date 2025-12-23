@@ -723,6 +723,7 @@ function FeatureControl() {
         { key: 'ENABLE_USER_MANAGEMENT', label: 'User Management', description: 'Allow Managers to access User Management.' },
         { key: 'ENABLE_OPNAME_PRINT', label: 'Print Opname', description: 'Allow Managers to print Stock Opname reports.' },
         { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
+        { key: 'ENABLE_CHAT_SYSTEM', label: 'Chat System', description: 'Enable in-app chat for helpdesk support.' },
     ]
 
     const menuList = [
@@ -818,8 +819,8 @@ function FeatureControl() {
                                 <div
                                     key={menu.key}
                                     className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${isEnabled
-                                            ? 'bg-slate-50 border-slate-200 hover:border-blue-200'
-                                            : 'bg-red-50 border-red-200'
+                                        ? 'bg-slate-50 border-slate-200 hover:border-blue-200'
+                                        : 'bg-red-50 border-red-200'
                                         }`}
                                 >
                                     <div className="flex items-center gap-3">
