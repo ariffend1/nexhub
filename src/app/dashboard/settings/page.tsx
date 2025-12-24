@@ -722,6 +722,8 @@ function FeatureControl() {
         { key: 'ENABLE_PURCHASE_REQUESTS', label: 'Purchase Requests', description: 'Show Purchase Request menu and features.' },
         { key: 'ENABLE_USER_MANAGEMENT', label: 'User Management', description: 'Allow Managers to access User Management.' },
         { key: 'ENABLE_OPNAME_PRINT', label: 'Print Opname', description: 'Allow Managers to print Stock Opname reports.' },
+        { key: 'ENABLE_EXPORT', label: 'Export Data', description: 'Allow users to export data to Excel/CSV files.' },
+        { key: 'ENABLE_PRINT', label: 'Print Reports', description: 'Allow users to print reports and documents.' },
         { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
         { key: 'ENABLE_CHAT_SYSTEM', label: 'Chat System', description: 'Enable in-app chat for helpdesk support.' },
         { key: 'ENABLE_TICKET_TEMPLATES', label: 'Ticket Templates', description: 'Show quick templates in Ticket creation modal.' },

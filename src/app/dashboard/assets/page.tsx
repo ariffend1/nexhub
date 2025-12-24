@@ -29,6 +29,7 @@ export default function AssetsPage() {
     const [searchTerm, setSearchTerm] = useState('')
     const [filterStatus, setFilterStatus] = useState('ALL')
     const [showFilterMenu, setShowFilterMenu] = useState(false)
+    const [exportEnabled, setExportEnabled] = useState(true)
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -45,8 +46,19 @@ export default function AssetsPage() {
         if (status === 'authenticated' && session?.user?.role !== 'EMPLOYEE') {
             fetchAssets()
             fetchMasterData()
+            fetchExportSetting()
         }
     }, [status, session])
+
+    async function fetchExportSetting() {
+        try {
+            const res = await fetch('/api/settings/toggle')
+            const data = await res.json()
+            setExportEnabled(data['ENABLE_EXPORT'] !== false)
+        } catch {
+            console.error('Failed to fetch export setting')
+        }
+    }
 
     async function fetchMasterData() {
         try {
@@ -141,23 +153,25 @@ export default function AssetsPage() {
                 </div>
                 <p className="text-slate-500 mt-1">Manage hardware and software inventory.</p>
                 <div className="flex gap-3">
-                    <button
-                        onClick={() => {
-                            const exportData = assets.map(a => ({
-                                name: a.name,
-                                brand: a.brand,
-                                type: a.type,
-                                serialNumber: a.serialNumber,
-                                location: a.location,
-                                status: a.status,
-                            }))
-                            exportToExcel(exportData, ExportConfigs.assets)
-                        }}
-                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
-                    >
-                        <FileSpreadsheet className="mr-2 h-4 w-4" />
-                        Export Excel
-                    </button>
+                    {exportEnabled && (
+                        <button
+                            onClick={() => {
+                                const exportData = assets.map(a => ({
+                                    name: a.name,
+                                    brand: a.brand,
+                                    type: a.type,
+                                    serialNumber: a.serialNumber,
+                                    location: a.location,
+                                    status: a.status,
+                                }))
+                                exportToExcel(exportData, ExportConfigs.assets)
+                            }}
+                            className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
+                        >
+                            <FileSpreadsheet className="mr-2 h-4 w-4" />
+                            Export Excel
+                        </button>
+                    )}
                     <button
                         onClick={() => router.push('/dashboard/assets/import')}
                         className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-colors shadow-sm font-medium"

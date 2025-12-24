@@ -27,6 +27,7 @@ export default function InventoryPage() {
     const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null)
     const [searchTerm, setSearchTerm] = useState('')
     const [adjustType, setAdjustType] = useState<'IN' | 'OUT'>('IN')
+    const [exportEnabled, setExportEnabled] = useState(true)
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -40,7 +41,18 @@ export default function InventoryPage() {
     useEffect(() => {
         fetchInventory()
         fetchLocations()
+        fetchExportSetting()
     }, [])
+
+    async function fetchExportSetting() {
+        try {
+            const res = await fetch('/api/settings/toggle')
+            const data = await res.json()
+            setExportEnabled(data['ENABLE_EXPORT'] !== false)
+        } catch {
+            console.error('Failed to fetch export setting')
+        }
+    }
 
     async function fetchLocations() {
         try {
@@ -117,24 +129,26 @@ export default function InventoryPage() {
                     <p className="text-slate-500 mt-1">Track consumables, spare parts, and stock levels.</p>
                 </div>
                 <div className="flex gap-3">
-                    <button
-                        onClick={() => {
-                            const exportData = items.map(i => ({
-                                sku: i.sku,
-                                name: i.name,
-                                description: i.description || '',
-                                quantity: i.quantity,
-                                minStock: i.minStock,
-                                unit: i.unit,
-                                location: i.location || '',
-                            }))
-                            exportToExcel(exportData, ExportConfigs.inventory)
-                        }}
-                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
-                    >
-                        <FileSpreadsheet className="mr-2 h-4 w-4" />
-                        Export Excel
-                    </button>
+                    {exportEnabled && (
+                        <button
+                            onClick={() => {
+                                const exportData = items.map(i => ({
+                                    sku: i.sku,
+                                    name: i.name,
+                                    description: i.description || '',
+                                    quantity: i.quantity,
+                                    minStock: i.minStock,
+                                    unit: i.unit,
+                                    location: i.location || '',
+                                }))
+                                exportToExcel(exportData, ExportConfigs.inventory)
+                            }}
+                            className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
+                        >
+                            <FileSpreadsheet className="mr-2 h-4 w-4" />
+                            Export Excel
+                        </button>
+                    )}
                     <button
                         onClick={() => router.push('/dashboard/inventory/opname')}
                         className="flex items-center rounded-xl bg-white border border-slate-200 px-5 py-2.5 text-slate-700 font-medium hover:bg-slate-50 hover:text-blue-600 transition-all shadow-sm"
