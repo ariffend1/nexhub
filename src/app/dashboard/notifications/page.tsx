@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Bell, CheckCheck, Trash2, Clock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { HelpButton } from '@/components/HelpButton'
 
 interface Notification {
     id: string
@@ -113,10 +114,13 @@ export default function NotificationsPage() {
         <div className="max-w-4xl mx-auto space-y-6 pb-12">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                        <Bell className="w-6 h-6 text-blue-600" />
-                        Notifications
-                    </h1>
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                            <Bell className="w-6 h-6 text-blue-600" />
+                            Notifications
+                        </h1>
+                        <HelpButton pageKey="dashboard" />
+                    </div>
                     <p className="text-slate-500">Stay updated with system activities.</p>
                 </div>
 

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Plus, CheckSquare, Calendar, User, Trash2, X, MoreHorizontal, LayoutGrid, List } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { HelpButton } from '@/components/HelpButton'
 
 interface ChecklistItem {
     id: string
@@ -193,7 +194,10 @@ export default function TasksPage() {
         <div className="h-[calc(100vh-2rem)] flex flex-col">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900">Tasks Board</h1>
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-3xl font-bold text-slate-900">Tasks Board</h1>
+                        <HelpButton pageKey="tasks" />
+                    </div>
                     <p className="text-slate-500">Manage projects and tasks</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">

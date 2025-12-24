@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { Plus, RefreshCw } from 'lucide-react'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
+import { HelpButton } from '@/components/HelpButton'
 
 const localizer = dayjsLocalizer(dayjs)
 
@@ -184,7 +185,10 @@ export default function CalendarPage() {
         <div className="h-[calc(100vh-100px)] flex flex-col space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900">Schedule</h1>
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-3xl font-bold text-slate-900">Schedule</h1>
+                        <HelpButton pageKey="calendar" />
+                    </div>
                     <p className="text-slate-500 mt-1">Timeline of tasks, tickets, and Indonesian holidays.</p>
                 </div>
                 <div className="flex gap-4 items-center flex-wrap">

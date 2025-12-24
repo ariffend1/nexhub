@@ -5,6 +5,7 @@ import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ArrowUp, X, Clipbo
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
+import { HelpButton } from '@/components/HelpButton'
 
 interface InventoryItem {
     id: string
@@ -124,10 +125,11 @@ export default function InventoryPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <div>
+                <div className="flex items-center gap-2">
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Inventory Management</h1>
-                    <p className="text-slate-500 mt-1">Track consumables, spare parts, and stock levels.</p>
+                    <HelpButton pageKey="inventory" />
                 </div>
+                <p className="text-slate-500 mt-1">Track consumables, spare parts, and stock levels.</p>
                 <div className="flex gap-3">
                     {exportEnabled && (
                         <button

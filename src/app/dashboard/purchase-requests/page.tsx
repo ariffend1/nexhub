@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Search, Filter, CheckCircle, XCircle, Clock, ShoppingCart, X, Loader2 } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { HelpButton } from '@/components/HelpButton'
 
 interface PurchaseRequest {
     id: string
@@ -120,7 +121,10 @@ export default function PurchaseRequestsPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Purchase Requests</h1>
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Purchase Requests</h1>
+                        <HelpButton pageKey="purchase-requests" />
+                    </div>
                     <p className="text-slate-500 mt-1">Manage procurement for out-of-stock items.</p>
                 </div>
                 <button
