@@ -56,25 +56,104 @@ body {
 
 /* Dark mode overrides for common components */
 .dark .bg-white {
-  background-color: var(--card) !important;
+  background-color: #1e293b !important;
+  /* slate-800 - softer than pure dark */
 }
 
 .dark .bg-slate-50 {
-  background-color: var(--muted) !important;
+  background-color: #0f172a !important;
+  /* slate-900 */
 }
 
+.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+/* Text colors for dark mode */
 .dark .text-slate-900 {
-  color: var(--foreground) !important;
+  color: #f1f5f9 !important;
+  /* slate-100 - bright and readable */
 }
 
-.dark .text-slate-500,
+.dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
 .dark .text-slate-600 {
-  color: var(--muted-foreground) !important;
+  color: #94a3b8 !important;
+  /* slate-400 */
 }
 
+.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+.dark .text-slate-400 {
+  color: #64748b !important;
+}
+
+/* Border colors */
 .dark .border-slate-200,
 .dark .border-slate-100 {
-  border-color: var(--border) !important;
+  border-color: #334155 !important;
+  /* slate-700 */
+}
+
+.dark .divide-slate-100> :not([hidden])~ :not([hidden]),
+.dark .divide-slate-200> :not([hidden])~ :not([hidden]) {
+  border-color: #334155 !important;
+}
+
+/* Specific color backgrounds */
+.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.15) !important;
+}
+
+.dark .bg-green-50 {
+  background-color: rgba(34, 197, 94, 0.15) !important;
+}
+
+.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+}
+
+.dark .bg-orange-50 {
+  background-color: rgba(249, 115, 22, 0.15) !important;
+}
+
+.dark .bg-purple-50 {
+  background-color: rgba(168, 85, 247, 0.15) !important;
+}
+
+.dark .bg-yellow-50 {
+  background-color: rgba(234, 179, 8, 0.15) !important;
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Softer shadows in dark mode */
+.dark .shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Input fields */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
 }
 
 /* Mobile Responsive Utilities */
@@ -141,6 +220,7 @@ html {
     transform: translateY(100%);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -161,7 +241,8 @@ html {
 }
 
 /* Prevent pull-to-refresh on PWA */
-html, body {
+html,
+body {
   overscroll-behavior-y: contain;
 }
 
@@ -175,7 +256,7 @@ html, body {
   .standalone-hide {
     display: none !important;
   }
-  
+
   /* Remove scrollbar in standalone mode */
   ::-webkit-scrollbar {
     display: none;
@@ -184,7 +265,7 @@ html, body {
 
 /* Smooth transitions for theme switching */
 * {
-  transition-property: background-color, border-color, color;
-  transition-duration: 0.15s;
-  transition-timing-function: ease;
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 0.25s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }

@@ -105,6 +105,16 @@ model User {
   // Equipment Checkout Relations
   checkoutsAsTechnician EquipmentCheckout[] @relation("CheckoutTechnician")
   checkoutsAsApprover   EquipmentCheckout[] @relation("CheckoutApprover")
+
+  // Asset Assignment Relations
+  assignedAssets    AssignedAsset[] @relation("UserAssignedAssets")
+  assignedApproved  AssignedAsset[] @relation("UserAssignmentApprover")
+
+  // Phase 10 & 11: Request Relations
+  replacementRequestsRequested ReplacementRequest[] @relation("ReplacementRequester")
+  replacementRequestsApproved  ReplacementRequest[] @relation("ReplacementApprover")
+  stockRequestsRequested       StockRequest[]       @relation("StockRequester")
+  stockRequestsApproved        StockRequest[]       @relation("StockApprover")
 }
 
 model AuditLog {
@@ -153,6 +163,9 @@ model Asset {
   lastMaintenanceDate DateTime?
   nextMaintenanceDate DateTime?
   maintenanceNotes    String?
+  
+  // Phase 9: Asset Assignment (Permanent/Long-term)
+  assignments       AssignedAsset[]
 
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
@@ -162,10 +175,62 @@ model Asset {
   relocationHistory RelocationHistory[]
   maintenanceSchedules MaintenanceSchedule[]
 
+  // Phase 10: Replacement Request Relations
+  replacementRequestsOld ReplacementRequest[] @relation("ReplacementOldAsset")
+  replacementRequestsNew ReplacementRequest[] @relation("ReplacementNewAsset")
+
   @@index([status])
   @@index([serialNumber])
   @@index([parentAssetId])
   @@index([location])
+}
+
+enum AssignmentStatus {
+  PENDING_APPROVAL
+  ACTIVE
+  RETURNED
+  REJECTED
+}
+
+model AssignedAsset {
+  id              String           @id @default(cuid())
+  
+  assetId         String
+  asset           Asset            @relation(fields: [assetId], references: [id])
+  
+  // Flexible Assignment: Can be linked to a User OR just a name
+  userId          String?          // Optional: Only if user has account
+  user            User?            @relation("UserAssignedAssets", fields: [userId], references: [id])
+  
+  assigneeName    String           // Required: Name of the person/entity (e.g. "Pak Budi", "Vendor X")
+  
+  // Usage details
+  purpose         String?          // e.g., "Work Laptop", "Designer PC"
+  location        String?          // e.g., "Home Office", "Desk 404"
+  
+  // Status & Approval
+  status          AssignmentStatus @default(PENDING_APPROVAL)
+  
+  assignedById    String?          // Technician/Admin who initiated
+  approvedById    String?          // Manager who approved
+  approvedBy      User?            @relation("UserAssignmentApprover", fields: [approvedById], references: [id])
+  
+  // Dates
+  requestedAt     DateTime         @default(now())
+  approvedAt      DateTime?
+  startedAt       DateTime?        // When physically given
+  returnedAt      DateTime?        // When returned/ended
+
+  // Return info
+  returnCondition String?
+  returnNotes     String?
+  
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([assetId])
+  @@index([status])
 }
 
 // Track asset relocations
@@ -253,6 +318,9 @@ model Ticket {
   // Phase 4 Relations
   partRequests    PartRequest[]
   purchaseRequests PurchaseRequest[]
+
+  // Phase 10: Replacement Request
+  replacementRequests ReplacementRequest[]
 
   @@index([status])
   @@index([priority])
@@ -395,6 +463,7 @@ model Inventory {
   stockOpnameItems StockOpnameItem[]
   transactions  InventoryTransaction[]
   adjustments   StockAdjustmentRequest[]
+  stockRequests StockRequest[]
 }
 
 model PartRequest {
@@ -760,3 +829,133 @@ model TeamMessage {
   @@index([createdAt])
 }
 
+// ============================================
+// Phase 10: Replacement Request System
+// ============================================
+
+enum ReplacementStatus {
+  PENDING       // Menunggu approval manager
+  APPROVED      // Disetujui, menunggu pengganti
+  REJECTED      // Ditolak
+  COMPLETED     // Selesai, aset sudah diganti
+}
+
+enum ReplacementReason {
+  BROKEN        // Rusak total
+  WORN_OUT      // Aus/sudah usang
+  OBSOLETE      // Sudah ketinggalan (perlu upgrade)
+  UPGRADE       // Upgrade spec
+  OTHER         // Alasan lain
+}
+
+model ReplacementRequest {
+  id              String            @id @default(cuid())
+  requestNumber   String            @unique  // REP-001
+  
+  // Sumber permintaan (opsional dari tiket)
+  ticketId        String?
+  ticket          Ticket?           @relation(fields: [ticketId], references: [id])
+  
+  // Aset yang mau diganti
+  assetId         String
+  asset           Asset             @relation("ReplacementOldAsset", fields: [assetId], references: [id])
+  
+  // Detail permintaan
+  reason          ReplacementReason
+  reasonDetails   String?           // Penjelasan tambahan
+  urgency         String            @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  
+  // Aset pengganti (diisi setelah selesai)
+  newAssetId      String?
+  newAsset        Asset?            @relation("ReplacementNewAsset", fields: [newAssetId], references: [id])
+  
+  // Workflow
+  status          ReplacementStatus @default(PENDING)
+  
+  requestedById   String
+  requestedBy     User              @relation("ReplacementRequester", fields: [requestedById], references: [id])
+  
+  approvedById    String?
+  approvedBy      User?             @relation("ReplacementApprover", fields: [approvedById], references: [id])
+  
+  // Timestamps
+  requestedAt     DateTime          @default(now())
+  approvedAt      DateTime?
+  completedAt     DateTime?
+  
+  rejectionReason String?
+  notes           String?
+  
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([assetId])
+  @@index([ticketId])
+  @@index([status])
+  @@index([requestedById])
+}
+
+// ============================================
+// Phase 11: Stock Request System
+// ============================================
+
+enum StockRequestStatus {
+  PENDING       // Menunggu approval
+  APPROVED      // Disetujui
+  REJECTED      // Ditolak
+  ORDERED       // Sudah dipesan ke supplier
+  RECEIVED      // Sudah diterima
+}
+
+enum StockRequestType {
+  RESTOCK       // Item sudah ada, minta tambah stok
+  NEW_ITEM      // Item baru yang belum ada di inventory
+}
+
+model StockRequest {
+  id              String              @id @default(cuid())
+  requestNumber   String              @unique  // STK-001
+  
+  type            StockRequestType
+  
+  // Untuk RESTOCK: link ke inventory item yang ada
+  inventoryId     String?
+  inventory       Inventory?          @relation(fields: [inventoryId], references: [id])
+  
+  // Detail item (untuk NEW_ITEM atau deskripsi restock)
+  itemName        String
+  itemDescription String?
+  category        String?
+  quantity        Int                 // Jumlah yang diminta
+  estimatedPrice  Decimal?            @db.Decimal(15, 2)
+  
+  // Justifikasi
+  reason          String              // Kenapa butuh item ini
+  urgency         String              @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  
+  // Workflow
+  status          StockRequestStatus  @default(PENDING)
+  
+  requestedById   String
+  requestedBy     User                @relation("StockRequester", fields: [requestedById], references: [id])
+  
+  approvedById    String?
+  approvedBy      User?               @relation("StockApprover", fields: [approvedById], references: [id])
+  
+  // Timestamps
+  requestedAt     DateTime            @default(now())
+  approvedAt      DateTime?
+  orderedAt       DateTime?           // Kapan dipesan
+  receivedAt      DateTime?           // Kapan diterima
+  
+  rejectionReason String?
+  notes           String?
+  
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([inventoryId])
+  @@index([status])
+  @@index([type])
+  @@index([requestedById])
+}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book, Package, ShoppingCart, Database, QrCode, Wrench, MessageCircle } from 'lucide-react'
+import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book, Package, ShoppingCart, Database, QrCode, Wrench, MessageCircle, RefreshCw, Archive } from 'lucide-react'
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
 import NotificationBell from './NotificationBell'
@@ -20,6 +20,8 @@ const navigation = [
     { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench, key: 'maintenance' },
     { name: 'Knowledge Base', href: '/dashboard/kb', icon: Book, key: 'kb' },
     { name: 'Inventory', href: '/dashboard/inventory', icon: Package, key: 'inventory' },
+    { name: 'Stock Requests', href: '/dashboard/stock-requests', icon: Archive, key: 'stock-requests' },
+    { name: 'Replacement Requests', href: '/dashboard/replacement-requests', icon: RefreshCw, key: 'replacement-requests' },
     { name: 'Purchase Requests', href: '/dashboard/purchase-requests', icon: ShoppingCart, key: 'purchase-requests' },
     { name: 'Master Data', href: '/dashboard/settings/master-data', icon: Database, key: 'master-data' },
     { name: 'Settings', href: '/dashboard/settings', icon: Settings, key: 'settings' },

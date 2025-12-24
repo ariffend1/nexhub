@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Edit, Save, X, MapPin, Calendar, Wrench, Package, Network, HardDrive, AlertTriangle, ChevronRight } from 'lucide-react'
+import { ArrowLeft, Edit, Save, X, MapPin, Wrench, Package, Network, ChevronRight, UserPlus, Check, XCircle, RotateCcw } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 import { QRCodeSVG } from 'qrcode.react'
@@ -28,6 +28,20 @@ interface ChildAsset {
     serialNumber: string
     type: string
     status: string
+}
+
+interface Assignment {
+    id: string
+    assigneeName: string
+    purpose?: string
+    location?: string
+    status: 'PENDING_APPROVAL' | 'ACTIVE' | 'RETURNED' | 'REJECTED'
+    user?: { id: string; name: string; email: string }
+    approvedBy?: { id: string; name: string }
+    requestedAt: string
+    approvedAt?: string
+    startedAt?: string
+    returnedAt?: string
 }
 
 interface Asset {
@@ -59,6 +73,7 @@ interface Asset {
     relocationHistory: RelocationHistory[]
     maintenanceSchedules: MaintenanceSchedule[]
     tickets: { id: string; ticketNumber: string; title: string; status: string }[]
+    assignments?: Assignment[]
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -78,7 +93,14 @@ export default function AssetDetailPage() {
     const [editing, setEditing] = useState(false)
     const [editData, setEditData] = useState<Partial<Asset>>({})
     const [saving, setSaving] = useState(false)
-    const [activeTab, setActiveTab] = useState<'specs' | 'history' | 'maintenance' | 'assembly'>('specs')
+    const [activeTab, setActiveTab] = useState<'specs' | 'history' | 'maintenance' | 'assembly' | 'assignment'>('specs')
+    const [showAssignForm, setShowAssignForm] = useState(false)
+    const [assigneeName, setAssigneeName] = useState('')
+    const [assignPurpose, setAssignPurpose] = useState('')
+    const [assignLocation, setAssignLocation] = useState('')
+    const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+    const [submittingAssign, setSubmittingAssign] = useState(false)
+    const [assignments, setAssignments] = useState<Assignment[]>([])
 
     useEffect(() => {
         if (params.id) {
@@ -97,11 +119,84 @@ export default function AssetDetailPage() {
             const data = await res.json()
             setAsset(data)
             setEditData(data)
+            // Fetch assignments for this asset
+            fetchAssignments()
         } catch (err) {
             console.error('Failed to fetch asset:', err)
             router.push('/dashboard/assets')
         } finally {
             setLoading(false)
+        }
+    }
+
+    async function fetchAssignments() {
+        try {
+            const res = await fetch(`/api/assets/assign?assetId=${params.id}`)
+            if (res.ok) {
+                const data = await res.json()
+                setAssignments(data)
+            }
+        } catch (err) {
+            console.error('Failed to fetch assignments:', err)
+        }
+    }
+
+    async function handleAssignSubmit() {
+        if (!asset || !assigneeName.trim()) {
+            alert('Assignee name is required')
+            return
+        }
+        setSubmittingAssign(true)
+        try {
+            const res = await fetch('/api/assets/assign', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    assetId: asset.id,
+                    userId: selectedUserId,
+                    assigneeName: assigneeName.trim(),
+                    purpose: assignPurpose.trim() || null,
+                    location: assignLocation.trim() || null
+                })
+            })
+            if (res.ok) {
+                alert('Assignment request submitted!')
+                setShowAssignForm(false)
+                setAssigneeName('')
+                setAssignPurpose('')
+                setAssignLocation('')
+                setSelectedUserId(null)
+                fetchAssignments()
+            } else {
+                const err = await res.json()
+                alert(err.error || 'Failed to submit assignment')
+            }
+        } catch (err) {
+            console.error('Submit failed:', err)
+            alert('Failed to submit assignment')
+        } finally {
+            setSubmittingAssign(false)
+        }
+    }
+
+    async function handleAssignmentAction(assignmentId: string, action: 'APPROVE' | 'REJECT' | 'RETURN') {
+        try {
+            const res = await fetch(`/api/assets/assign/${assignmentId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action })
+            })
+            if (res.ok) {
+                alert(`Assignment ${action.toLowerCase()}ed!`)
+                fetchAssignments()
+                fetchAsset()
+            } else {
+                const err = await res.json()
+                alert(err.error || 'Action failed')
+            }
+        } catch (err) {
+            console.error('Action failed:', err)
+            alert('Action failed')
         }
     }
 
@@ -164,7 +259,10 @@ export default function AssetDetailPage() {
         )
     }
 
-    const canEdit = session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN'
+    const canEdit = session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN' || session?.user?.role === 'ADMIN'
+    const canAssign = canEdit // Technician+ can assign
+    const canApprove = session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN'
+    const currentAssignment = assignments.find(a => a.status === 'ACTIVE')
 
     return (
         <div className="max-w-6xl mx-auto space-y-6">
@@ -260,7 +358,8 @@ export default function AssetDetailPage() {
                                 { id: 'specs', label: 'Technical Specs', icon: Network },
                                 { id: 'history', label: 'Relocation', icon: MapPin },
                                 { id: 'maintenance', label: 'Maintenance', icon: Wrench },
-                                { id: 'assembly', label: 'Assembly', icon: Package }
+                                { id: 'assembly', label: 'Assembly', icon: Package },
+                                { id: 'assignment', label: 'Assignment', icon: UserPlus }
                             ].map(tab => (
                                 <button
                                     key={tab.id}
@@ -385,6 +484,150 @@ export default function AssetDetailPage() {
                                                             <p className="text-xs text-slate-500">{child.type}</p>
                                                         </div>
                                                         <span className={`px-2 py-0.5 text-xs rounded ${STATUS_COLORS[child.status]}`}>{child.status}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'assignment' && (
+                                <div className="space-y-4">
+                                    {/* Current Assignment */}
+                                    {currentAssignment && (
+                                        <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                                            <p className="text-xs text-blue-600 font-medium mb-1">CURRENTLY ASSIGNED TO:</p>
+                                            <p className="text-lg font-bold text-blue-900">{currentAssignment.assigneeName}</p>
+                                            {currentAssignment.purpose && <p className="text-sm text-blue-700">{currentAssignment.purpose}</p>}
+                                            {currentAssignment.location && <p className="text-xs text-blue-500">{currentAssignment.location}</p>}
+                                            <p className="text-xs text-blue-400 mt-2">Since {new Date(currentAssignment.startedAt || currentAssignment.approvedAt || currentAssignment.requestedAt).toLocaleDateString('id-ID')}</p>
+                                            {canApprove && (
+                                                <button
+                                                    onClick={() => handleAssignmentAction(currentAssignment.id, 'RETURN')}
+                                                    className="mt-3 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 text-sm"
+                                                >
+                                                    <RotateCcw className="w-4 h-4 inline mr-1" /> Process Return
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Assign Form (only if no current assignment) */}
+                                    {!currentAssignment && canAssign && (
+                                        <div className="space-y-4">
+                                            {!showAssignForm ? (
+                                                <button
+                                                    onClick={() => setShowAssignForm(true)}
+                                                    className="w-full py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-medium"
+                                                >
+                                                    <UserPlus className="w-4 h-4 inline mr-2" /> Assign to User
+                                                </button>
+                                            ) : (
+                                                <div className="p-4 bg-slate-50 rounded-xl space-y-3">
+                                                    <h4 className="font-bold text-slate-900">New Assignment</h4>
+                                                    <div>
+                                                        <label className="block text-sm text-slate-600 mb-1">Assignee Name *</label>
+                                                        <input
+                                                            value={assigneeName}
+                                                            onChange={(e) => setAssigneeName(e.target.value)}
+                                                            placeholder="e.g., Budi Santoso or Pos Satpam"
+                                                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm text-slate-600 mb-1">Purpose</label>
+                                                        <input
+                                                            value={assignPurpose}
+                                                            onChange={(e) => setAssignPurpose(e.target.value)}
+                                                            placeholder="e.g., Work Laptop, Monitor CCTV"
+                                                            className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm text-slate-600 mb-1">Location</label>
+                                                        <input
+                                                            value={assignLocation}
+                                                            onChange={(e) => setAssignLocation(e.target.value)}
+                                                            placeholder="e.g., Meja HRD No. 5"
+                                                            className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                                                        />
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            onClick={() => setShowAssignForm(false)}
+                                                            className="flex-1 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                        <button
+                                                            onClick={handleAssignSubmit}
+                                                            disabled={submittingAssign || !assigneeName.trim()}
+                                                            className="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                                                        >
+                                                            {submittingAssign ? 'Submitting...' : 'Submit Request'}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Pending Approvals */}
+                                    {assignments.filter(a => a.status === 'PENDING_APPROVAL').length > 0 && (
+                                        <div>
+                                            <p className="text-sm font-medium text-orange-600 mb-2">Pending Approval</p>
+                                            <div className="space-y-2">
+                                                {assignments.filter(a => a.status === 'PENDING_APPROVAL').map(a => (
+                                                    <div key={a.id} className="p-3 bg-orange-50 border border-orange-200 rounded-xl">
+                                                        <p className="font-medium text-slate-900">{a.assigneeName}</p>
+                                                        <p className="text-xs text-slate-500">{new Date(a.requestedAt).toLocaleDateString('id-ID')}</p>
+                                                        {canApprove && (
+                                                            <div className="flex gap-2 mt-2">
+                                                                <button
+                                                                    onClick={() => handleAssignmentAction(a.id, 'APPROVE')}
+                                                                    className="flex-1 py-1.5 bg-green-500 text-white text-sm rounded-lg hover:bg-green-600"
+                                                                >
+                                                                    <Check className="w-3 h-3 inline mr-1" /> Approve
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => handleAssignmentAction(a.id, 'REJECT')}
+                                                                    className="flex-1 py-1.5 bg-red-500 text-white text-sm rounded-lg hover:bg-red-600"
+                                                                >
+                                                                    <XCircle className="w-3 h-3 inline mr-1" /> Reject
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Assignment History */}
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-700 mb-2">Assignment History</p>
+                                        {assignments.filter(a => a.status !== 'PENDING_APPROVAL').length === 0 ? (
+                                            <p className="text-center text-slate-500 py-4">No assignment history</p>
+                                        ) : (
+                                            <div className="space-y-2">
+                                                {assignments.filter(a => a.status !== 'PENDING_APPROVAL').map(a => (
+                                                    <div key={a.id} className={`p-3 rounded-xl flex items-center justify-between ${a.status === 'ACTIVE' ? 'bg-blue-50' :
+                                                        a.status === 'RETURNED' ? 'bg-slate-50' : 'bg-red-50'
+                                                        }`}>
+                                                        <div>
+                                                            <p className="font-medium text-slate-900">{a.assigneeName}</p>
+                                                            <p className="text-xs text-slate-500">
+                                                                {new Date(a.requestedAt).toLocaleDateString('id-ID')}
+                                                                {a.returnedAt && ` → ${new Date(a.returnedAt).toLocaleDateString('id-ID')}`}
+                                                            </p>
+                                                        </div>
+                                                        <span className={`px-2 py-0.5 text-xs rounded ${a.status === 'ACTIVE' ? 'bg-blue-100 text-blue-700' :
+                                                            a.status === 'RETURNED' ? 'bg-slate-100 text-slate-600' :
+                                                                'bg-red-100 text-red-700'
+                                                            }`}>
+                                                            {a.status}
+                                                        </span>
                                                     </div>
                                                 ))}
                                             </div>
