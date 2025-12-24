@@ -128,6 +128,7 @@ export async function POST(request: NextRequest) {
                     title: 'Permintaan Penggantian Baru',
                     message: `${session.user.name} mengajukan penggantian aset "${asset.name}" (${requestNumber})`,
                     type: 'TICKET_NEW' as const,
+                    link: '/dashboard/replacement-requests'
                 }))
             })
         }

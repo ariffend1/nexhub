@@ -113,6 +113,7 @@ export async function POST(request: NextRequest) {
                     title: 'Permintaan Stok Baru',
                     message: `${session.user.name} mengajukan permintaan ${type === 'RESTOCK' ? 'restock' : 'item baru'}: "${itemName}" (${requestNumber})`,
                     type: 'STOCK_ALERT' as const,
+                    link: '/dashboard/stock-requests'
                 }))
             })
         }
