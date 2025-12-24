@@ -81,14 +81,14 @@ export async function DELETE(request: Request) {
                     const count = await prisma.asset.count({ where: { brand: name } })
                     if (count > 0) {
                         return NextResponse.json({
-                            error: `Tidak bisa hapus kategori: '${name}' digunakan oleh ${count} aset.`
+                            error: `Tidak bisa hapus: '${name}' digunakan oleh ${count} aset.`
                         }, { status: 400 })
                     }
                 } else if (cat === 'ASSET_TYPE') {
                     const count = await prisma.asset.count({ where: { type: name } })
                     if (count > 0) {
                         return NextResponse.json({
-                            error: `Tidak bisa hapus kategori: '${name}' digunakan oleh ${count} aset.`
+                            error: `Tidak bisa hapus: '${name}' digunakan oleh ${count} aset.`
                         }, { status: 400 })
                     }
                 } else if (cat === 'LOCATION') {
@@ -96,7 +96,15 @@ export async function DELETE(request: Request) {
                     const invCount = await prisma.inventory.count({ where: { location: name } })
                     if (assetCount > 0 || invCount > 0) {
                         return NextResponse.json({
-                            error: `Tidak bisa hapus kategori: '${name}' digunakan oleh ${assetCount} aset dan ${invCount} inventory.`
+                            error: `Tidak bisa hapus: '${name}' digunakan oleh ${assetCount} aset dan ${invCount} inventory.`
+                        }, { status: 400 })
+                    }
+                } else if (cat === 'CATEGORY') {
+                    // Check if category is used by StockRequest
+                    const stockCount = await prisma.stockRequest.count({ where: { category: name } })
+                    if (stockCount > 0) {
+                        return NextResponse.json({
+                            error: `Tidak bisa hapus: '${name}' digunakan oleh ${stockCount} permintaan stok.`
                         }, { status: 400 })
                     }
                 }
