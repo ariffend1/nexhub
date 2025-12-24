@@ -124,7 +124,7 @@ export default function MasterDataPage() {
     }
 
     async function handleDelete(id: string) {
-        if (!confirm('Are you sure you want to delete this item?')) return
+        if (!confirm('Hapus item ini?')) return
 
         try {
             const res = await fetch(`/api/master-data?id=${id}`, {
@@ -139,12 +139,40 @@ export default function MasterDataPage() {
                 if (res.status === 400 && data.error) {
                     setError(data.error)
                 } else {
-                    setError('Failed to delete item. Please try again.')
+                    setError('Gagal menghapus item.')
                 }
             }
         } catch {
             console.error('Failed to delete item')
-            setError('Connection failed. Please check your network.')
+            setError('Koneksi gagal.')
+        }
+    }
+
+    async function handleDeleteCategory(cat: string) {
+        if (!confirm(`Hapus kategori "${cat.replace(/_/g, ' ')}" dan semua item di dalamnya?`)) return
+
+        try {
+            const res = await fetch(`/api/master-data?category=${cat}`, {
+                method: 'DELETE'
+            })
+
+            if (res.ok) {
+                setError('')
+                // Remove from local state
+                const newCategories = categories.filter(c => c !== cat)
+                setCategories(newCategories)
+                // Switch to another tab if this was active
+                if (activeTab === cat) {
+                    setActiveTab(newCategories[0] || '')
+                    setItems([])
+                }
+            } else {
+                const data = await res.json()
+                setError(data.error || 'Gagal menghapus kategori.')
+            }
+        } catch {
+            console.error('Failed to delete category')
+            setError('Koneksi gagal.')
         }
     }
 
@@ -214,16 +242,24 @@ export default function MasterDataPage() {
                     <div className="px-4 py-2 text-sm text-slate-500 italic">No categories found. Create one to start.</div>
                 )}
                 {categories.map((cat) => (
-                    <button
-                        key={cat}
-                        onClick={() => setActiveTab(cat)}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === cat
-                            ? 'bg-white text-blue-600 shadow-sm'
-                            : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'
-                            }`}
-                    >
-                        {cat.replace(/_/g, ' ')}
-                    </button>
+                    <div key={cat} className="flex items-center gap-1">
+                        <button
+                            onClick={() => setActiveTab(cat)}
+                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === cat
+                                ? 'bg-white text-blue-600 shadow-sm'
+                                : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'
+                                }`}
+                        >
+                            {cat.replace(/_/g, ' ')}
+                        </button>
+                        <button
+                            onClick={(e) => { e.stopPropagation(); handleDeleteCategory(cat) }}
+                            className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-all"
+                            title={`Hapus kategori ${cat.replace(/_/g, ' ')}`}
+                        >
+                            <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                    </div>
                 ))}
             </div>
 

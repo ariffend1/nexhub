@@ -65,46 +65,88 @@ export async function DELETE(request: Request) {
 
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
+    const category = searchParams.get('category') // For deleting entire category
 
+    // Delete entire category
+    if (category) {
+        try {
+            // Check dependencies first
+            const items = await prisma.masterData.findMany({ where: { category: category.toUpperCase() } })
+
+            for (const item of items) {
+                const { name, category: cat } = item
+
+                // Check Asset Dependencies
+                if (cat === 'BRAND') {
+                    const count = await prisma.asset.count({ where: { brand: name } })
+                    if (count > 0) {
+                        return NextResponse.json({
+                            error: `Tidak bisa hapus kategori: '${name}' digunakan oleh ${count} aset.`
+                        }, { status: 400 })
+                    }
+                } else if (cat === 'ASSET_TYPE') {
+                    const count = await prisma.asset.count({ where: { type: name } })
+                    if (count > 0) {
+                        return NextResponse.json({
+                            error: `Tidak bisa hapus kategori: '${name}' digunakan oleh ${count} aset.`
+                        }, { status: 400 })
+                    }
+                } else if (cat === 'LOCATION') {
+                    const assetCount = await prisma.asset.count({ where: { location: name } })
+                    const invCount = await prisma.inventory.count({ where: { location: name } })
+                    if (assetCount > 0 || invCount > 0) {
+                        return NextResponse.json({
+                            error: `Tidak bisa hapus kategori: '${name}' digunakan oleh ${assetCount} aset dan ${invCount} inventory.`
+                        }, { status: 400 })
+                    }
+                }
+            }
+
+            // Safe to delete all items in this category
+            const result = await prisma.masterData.deleteMany({ where: { category: category.toUpperCase() } })
+            return NextResponse.json({ success: true, deleted: result.count })
+        } catch {
+            console.error('Failed to delete category:')
+            return NextResponse.json({ error: 'Gagal menghapus kategori' }, { status: 500 })
+        }
+    }
+
+    // Delete single item by ID
     if (!id) {
-        return NextResponse.json({ error: 'ID is required' }, { status: 400 })
+        return NextResponse.json({ error: 'ID atau category diperlukan' }, { status: 400 })
     }
 
     try {
         // 1. Get the item to check its name and category
         const item = await prisma.masterData.findUnique({ where: { id } })
         if (!item) {
-            return NextResponse.json({ error: 'Item not found' }, { status: 404 })
+            return NextResponse.json({ error: 'Item tidak ditemukan' }, { status: 404 })
         }
 
-        const { name, category } = item
+        const { name, category: cat } = item
 
         // 2. Check Asset Dependencies
-        // Assets use Master Data for: brand, type, location
-        // We need to check if any asset uses this 'name' in the corresponding field
-
         let assetCount = 0
-        if (category === 'BRAND') {
+        if (cat === 'BRAND') {
             assetCount = await prisma.asset.count({ where: { brand: name } })
-        } else if (category === 'ASSET_TYPE') {
+        } else if (cat === 'ASSET_TYPE') {
             assetCount = await prisma.asset.count({ where: { type: name } })
-        } else if (category === 'LOCATION') {
+        } else if (cat === 'LOCATION') {
             assetCount = await prisma.asset.count({ where: { location: name } })
         }
 
         if (assetCount > 0) {
             return NextResponse.json({
-                error: `Cannot delete '${name}': Used by ${assetCount} assets.`
+                error: `Tidak bisa hapus '${name}': Digunakan oleh ${assetCount} aset.`
             }, { status: 400 })
         }
 
         // 3. Check Inventory Dependencies
-        // Inventory uses Master Data for: location
-        if (category === 'LOCATION') {
+        if (cat === 'LOCATION') {
             const inventoryCount = await prisma.inventory.count({ where: { location: name } })
             if (inventoryCount > 0) {
                 return NextResponse.json({
-                    error: `Cannot delete '${name}': Used by ${inventoryCount} inventory items.`
+                    error: `Tidak bisa hapus '${name}': Digunakan oleh ${inventoryCount} inventory.`
                 }, { status: 400 })
             }
         }
@@ -114,6 +156,7 @@ export async function DELETE(request: Request) {
         return NextResponse.json({ success: true })
     } catch {
         console.error('Failed to delete master data:')
-        return NextResponse.json({ error: 'Failed to delete data' }, { status: 500 })
+        return NextResponse.json({ error: 'Gagal menghapus data' }, { status: 500 })
     }
 }
+
