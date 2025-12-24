@@ -48,7 +48,7 @@ export default function LoginPage() {
                     </div>
                     <h1 className="text-5xl font-bold text-white mb-6 tracking-tight">NexHub</h1>
                     <p className="text-xl text-blue-200 font-light leading-relaxed">
-                        Next Generation IT Operations Platform.
+                        Modern Operations Platform.
                         <br />
                         Secure. Efficient. Future-ready.
                     </p>
