@@ -55,6 +55,7 @@ export default function StockRequestsPage() {
     useEffect(() => {
         fetchRequests()
         fetchInventory()
+        fetchCategories()
     }, [])
 
     async function fetchRequests() {
@@ -83,6 +84,19 @@ export default function StockRequestsPage() {
             }
         } catch {
             console.error('Gagal memuat inventory')
+        }
+    }
+
+    // Master data for category dropdown
+    const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
+
+    async function fetchCategories() {
+        try {
+            const res = await fetch('/api/master-data?type=CATEGORY')
+            const data = await res.json()
+            setCategories(Array.isArray(data) ? data : [])
+        } catch {
+            console.error('Gagal memuat kategori')
         }
     }
 
@@ -395,7 +409,10 @@ export default function StockRequestsPage() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Kategori</label>
-                                    <input name="category" className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none" placeholder="e.g. Hardware" />
+                                    <select name="category" className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                                        <option value="">-- Pilih Kategori --</option>
+                                        {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                                    </select>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Urgensi</label>

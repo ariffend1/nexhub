@@ -34,9 +34,23 @@ export default function InventoryPage() {
         }
     }, [session, status, router])
 
+    // Master data for location dropdown
+    const [locations, setLocations] = useState<{ id: string; name: string }[]>([])
+
     useEffect(() => {
         fetchInventory()
+        fetchLocations()
     }, [])
+
+    async function fetchLocations() {
+        try {
+            const res = await fetch('/api/master-data?type=LOCATION')
+            const data = await res.json()
+            setLocations(Array.isArray(data) ? data : [])
+        } catch {
+            console.error('Failed to fetch locations')
+        }
+    }
 
     async function fetchInventory() {
         try {
@@ -365,7 +379,10 @@ export default function InventoryPage() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
-                                    <input name="location" defaultValue={selectedItem?.location} className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none" />
+                                    <select name="location" defaultValue={selectedItem?.location || ''} className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                                        <option value="">-- Pilih Lokasi --</option>
+                                        {locations.map(l => <option key={l.id} value={l.name}>{l.name}</option>)}
+                                    </select>
                                 </div>
                             </div>
                             <div>

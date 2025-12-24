@@ -36,11 +36,37 @@ export default function AssetsPage() {
         }
     }, [session, status, router])
 
+    // Master data for dropdowns
+    const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
+    const [types, setTypes] = useState<{ id: string; name: string }[]>([])
+    const [locations, setLocations] = useState<{ id: string; name: string }[]>([])
+
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role !== 'EMPLOYEE') {
             fetchAssets()
+            fetchMasterData()
         }
     }, [status, session])
+
+    async function fetchMasterData() {
+        try {
+            const [brandsRes, typesRes, locationsRes] = await Promise.all([
+                fetch('/api/master-data?type=BRAND'),
+                fetch('/api/master-data?type=ASSET_TYPE'),
+                fetch('/api/master-data?type=LOCATION')
+            ])
+            const [brandsData, typesData, locationsData] = await Promise.all([
+                brandsRes.json(),
+                typesRes.json(),
+                locationsRes.json()
+            ])
+            setBrands(Array.isArray(brandsData) ? brandsData : [])
+            setTypes(Array.isArray(typesData) ? typesData : [])
+            setLocations(Array.isArray(locationsData) ? locationsData : [])
+        } catch (error) {
+            console.error('Failed to fetch master data:', error)
+        }
+    }
 
     async function fetchAssets() {
         try {
@@ -331,23 +357,27 @@ export default function AssetsPage() {
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1.5">Brand</label>
-                                    <input
+                                    <select
                                         name="brand"
-                                        defaultValue={editingAsset?.brand}
-                                        placeholder="Apple, Dell..."
+                                        defaultValue={editingAsset?.brand || ''}
                                         className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
-                                    />
+                                    >
+                                        <option value="">-- Pilih Brand --</option>
+                                        {brands.map(b => <option key={b.id} value={b.name}>{b.name}</option>)}
+                                    </select>
                                 </div>
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1.5">Type</label>
-                                    <input
+                                    <select
                                         name="type"
-                                        defaultValue={editingAsset?.type}
-                                        placeholder="Laptop, Server..."
+                                        defaultValue={editingAsset?.type || ''}
                                         required
                                         className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
-                                    />
+                                    >
+                                        <option value="">-- Pilih Type --</option>
+                                        {types.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
+                                    </select>
                                 </div>
 
                                 <div className="col-span-2">
@@ -363,13 +393,15 @@ export default function AssetsPage() {
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1.5">Location</label>
-                                    <input
+                                    <select
                                         name="location"
-                                        defaultValue={editingAsset?.location}
-                                        placeholder="Office 101"
+                                        defaultValue={editingAsset?.location || ''}
                                         required
                                         className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
-                                    />
+                                    >
+                                        <option value="">-- Pilih Lokasi --</option>
+                                        {locations.map(l => <option key={l.id} value={l.name}>{l.name}</option>)}
+                                    </select>
                                 </div>
 
                                 <div>
