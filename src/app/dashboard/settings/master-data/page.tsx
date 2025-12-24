@@ -263,12 +263,12 @@ export default function MasterDataPage() {
                             </div>
                         ) : (
                             items.map((item) => (
-                                <div key={item.id} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl hover:border-blue-200 hover:shadow-sm transition-all group">
+                                <div key={item.id} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl hover:border-blue-200 hover:shadow-sm transition-all">
                                     <span className="font-medium text-slate-700">{item.name}</span>
                                     <button
                                         onClick={() => handleDelete(item.id)}
-                                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
-                                        title="Delete"
+                                        className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                                        title="Hapus"
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
