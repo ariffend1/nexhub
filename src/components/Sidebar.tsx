@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation'
 import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Calendar, BarChart2, Book, Package, ShoppingCart, Database, QrCode, Wrench, MessageCircle, RefreshCw, Archive } from 'lucide-react'
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
-import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
+
 
 const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
@@ -78,7 +78,7 @@ export function Sidebar() {
 
     return (
         <div className="flex h-full w-64 flex-col bg-slate-900 text-white shadow-xl">
-            <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800 bg-slate-900/50">
+            <div className="flex h-16 items-center px-4 border-b border-slate-800 bg-slate-900/50">
                 <Link href="/dashboard" className="flex items-center gap-2 group">
                     <div className="relative">
                         <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all group-hover:scale-105">
@@ -90,7 +90,6 @@ export function Sidebar() {
                         <p className="text-xs text-slate-400">v4.3.0</p>
                     </div>
                 </Link>
-                <NotificationBell />
             </div>
             <nav className="flex-1 space-y-1 px-3 py-4">
                 {navigation.filter(item => {

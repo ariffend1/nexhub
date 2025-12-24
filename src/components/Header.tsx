@@ -1,6 +1,7 @@
 'use client'
 
 import { Search } from 'lucide-react'
+import NotificationBell from './NotificationBell'
 
 export function Header() {
     return (
@@ -17,11 +18,12 @@ export function Header() {
                 </div>
             </div>
 
-            {/* Right: Empty - notification moved to sidebar */}
+            {/* Right: Notification Bell */}
             <div className="flex items-center gap-4">
-                {/* Notification is in Sidebar */}
+                <NotificationBell />
             </div>
         </header>
     )
 }
+
 
