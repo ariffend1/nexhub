@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Filter, QrCode, X, Download, FileSpreadsheet, Upload } from 'lucide-react'
+import { Plus, Search, Filter, QrCode, X, Download, FileSpreadsheet, Upload, Calendar } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { QRCodeCanvas } from 'qrcode.react'
@@ -16,6 +16,8 @@ interface Asset {
     serialNumber: string
     location: string
     status: string
+    createdAt: string
+    purchaseDate?: string
 }
 
 export default function AssetsPage() {
@@ -30,6 +32,9 @@ export default function AssetsPage() {
     const [filterStatus, setFilterStatus] = useState('ALL')
     const [showFilterMenu, setShowFilterMenu] = useState(false)
     const [exportEnabled, setExportEnabled] = useState(true)
+    const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+    const [startDate, setStartDate] = useState('')
+    const [endDate, setEndDate] = useState('')
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -155,17 +160,7 @@ export default function AssetsPage() {
                 <div className="flex gap-3">
                     {exportEnabled && (
                         <button
-                            onClick={() => {
-                                const exportData = assets.map(a => ({
-                                    name: a.name,
-                                    brand: a.brand,
-                                    type: a.type,
-                                    serialNumber: a.serialNumber,
-                                    location: a.location,
-                                    status: a.status,
-                                }))
-                                exportToExcel(exportData, ExportConfigs.assets)
-                            }}
+                            onClick={() => setIsExportModalOpen(true)}
                             className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
                         >
                             <FileSpreadsheet className="mr-2 h-4 w-4" />
@@ -452,6 +447,95 @@ export default function AssetsPage() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Export Filter Modal */}
+            {isExportModalOpen && (
+                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                                <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
+                                Export Options
+                            </h3>
+                            <button onClick={() => setIsExportModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5 flex items-center gap-2">
+                                        <Calendar className="w-4 h-4 text-slate-400" />
+                                        Start Date (Optional)
+                                    </label>
+                                    <input
+                                        type="date"
+                                        value={startDate}
+                                        onChange={(e) => setStartDate(e.target.value)}
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5 flex items-center gap-2">
+                                        <Calendar className="w-4 h-4 text-slate-400" />
+                                        End Date (Optional)
+                                    </label>
+                                    <input
+                                        type="date"
+                                        value={endDate}
+                                        onChange={(e) => setEndDate(e.target.value)}
+                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="bg-blue-50 p-3 rounded-lg text-xs text-blue-700 flex gap-2">
+                                <span className="font-bold">Info:</span>
+                                Unfiltered export includes {assets.length} items. Applying dates will filter by creation time.
+                            </div>
+
+                            <div className="pt-2 flex justify-end gap-3">
+                                <button
+                                    onClick={() => setIsExportModalOpen(false)}
+                                    className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        let filtered = assets
+                                        if (startDate) {
+                                            filtered = filtered.filter(a => new Date(a.createdAt) >= new Date(startDate))
+                                        }
+                                        if (endDate) {
+                                            // Add 1 day to include the end date fully
+                                            const end = new Date(endDate)
+                                            end.setDate(end.getDate() + 1)
+                                            filtered = filtered.filter(a => new Date(a.createdAt) < end)
+                                        }
+
+                                        const exportData = filtered.map(a => ({
+                                            name: a.name,
+                                            brand: a.brand,
+                                            type: a.type,
+                                            serialNumber: a.serialNumber,
+                                            location: a.location,
+                                            status: a.status,
+                                            created_at: new Date(a.createdAt).toLocaleDateString()
+                                        }))
+                                        exportToExcel(exportData, ExportConfigs.assets)
+                                        setIsExportModalOpen(false)
+                                    }}
+                                    className="px-5 py-2.5 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/30 flex items-center"
+                                >
+                                    <Download className="w-4 h-4 mr-2" />
+                                    Download
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}

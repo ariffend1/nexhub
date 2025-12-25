@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { Ticket, Box, AlertTriangle, CheckCircle, Activity, BarChart3, Trophy, Plus, ClipboardList, CheckSquare, Clock, ShoppingCart } from 'lucide-react'
+import { DashboardRefresh } from '@/components/DashboardRefresh'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
@@ -329,11 +330,14 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                         {role === 'ROOT' || role === 'SUPER_ADMIN' ? 'Root Access Granted' : 'Administrator Access'} • {new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                     </p>
                 </div>
-                <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-slate-200 shadow-sm">
-                    <div className={`w-3 h-3 rounded-full ${stats.systemHealth.dbStatus ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
-                    <span className="text-sm font-medium text-slate-600">
-                        System Latency: <span className="text-slate-900">{stats.systemHealth.latency}ms</span>
-                    </span>
+                <div className="flex items-center gap-3">
+                    <DashboardRefresh />
+                    <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-slate-200 shadow-sm">
+                        <div className={`w-3 h-3 rounded-full ${stats.systemHealth.dbStatus ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
+                        <span className="text-sm font-medium text-slate-600">
+                            System Latency: <span className="text-slate-900">{stats.systemHealth.latency}ms</span>
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -551,9 +555,12 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
 function ManagerDashboard({ stats }: { stats: ManagerStats }) {
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
-            <div>
-                <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard Manajer</h1>
-                <p className="text-slate-500 mt-1">Ringkasan operasional dan performa tim IT.</p>
+            <div className="flex justify-between items-start">
+                <div>
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard Manajer</h1>
+                    <p className="text-slate-500 mt-1">Ringkasan operasional dan performa tim IT.</p>
+                </div>
+                <DashboardRefresh />
             </div>
 
             {/* Stats Grid */}
@@ -726,9 +733,12 @@ function ManagerDashboard({ stats }: { stats: ManagerStats }) {
 function TechnicianDashboard({ data }: { data: TechnicianData }) {
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
-            <div>
-                <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard Teknisi</h1>
-                <p className="text-slate-500 mt-1">Tugas dan Tiket Anda hari ini</p>
+            <div className="flex justify-between items-start">
+                <div>
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard Teknisi</h1>
+                    <p className="text-slate-500 mt-1">Tugas dan Tiket Anda hari ini</p>
+                </div>
+                <DashboardRefresh />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -819,10 +829,13 @@ function EmployeeDashboard({ data }: { data: EmployeeData }) {
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Halo, Apa kabar?</h1>
                     <p className="text-slate-500 mt-1">Laporkan masalah IT atau cek status tiket Anda.</p>
                 </div>
-                <Link href="/dashboard/tickets" className="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 flex items-center shadow-lg shadow-blue-500/30 transition-all hover:-translate-y-0.5">
-                    <Plus className="w-5 h-5 mr-2" />
-                    Buat Tiket Baru
-                </Link>
+                <div className="flex items-center gap-3">
+                    <DashboardRefresh />
+                    <Link href="/dashboard/tickets" className="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 flex items-center shadow-lg shadow-blue-500/30 transition-all hover:-translate-y-0.5">
+                        <Plus className="w-5 h-5 mr-2" />
+                        Buat Tiket Baru
+                    </Link>
+                </div>
             </div>
 
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">

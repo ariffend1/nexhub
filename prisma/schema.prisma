@@ -79,6 +79,10 @@ model User {
   phone         String?   // Contact phone number
   lastLoginAt   DateTime? // Security: Track last login
   
+  // v5.0 Chat Integration
+  phoneNumber   String?   @unique // For WA integration
+  telegramId    String?   @unique // For Telegram integration
+  
   resetToken       String?   @unique
   resetTokenExpiry DateTime?
   profilePhoto     String?   // URL to profile photo

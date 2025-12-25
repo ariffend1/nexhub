@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ArrowUp, X, ClipboardCheck, FileSpreadsheet } from 'lucide-react'
+import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ArrowUp, X, ClipboardCheck, FileSpreadsheet, Calendar, Download } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
@@ -16,6 +16,7 @@ interface InventoryItem {
     minStock: number
     unit: string
     location?: string
+    createdAt: string
 }
 
 export default function InventoryPage() {
@@ -29,6 +30,9 @@ export default function InventoryPage() {
     const [searchTerm, setSearchTerm] = useState('')
     const [adjustType, setAdjustType] = useState<'IN' | 'OUT'>('IN')
     const [exportEnabled, setExportEnabled] = useState(true)
+    const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+    const [startDate, setStartDate] = useState('')
+    const [endDate, setEndDate] = useState('')
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -133,18 +137,7 @@ export default function InventoryPage() {
                 <div className="flex gap-3">
                     {exportEnabled && (
                         <button
-                            onClick={() => {
-                                const exportData = items.map(i => ({
-                                    sku: i.sku,
-                                    name: i.name,
-                                    description: i.description || '',
-                                    quantity: i.quantity,
-                                    minStock: i.minStock,
-                                    unit: i.unit,
-                                    location: i.location || '',
-                                }))
-                                exportToExcel(exportData, ExportConfigs.inventory)
-                            }}
+                            onClick={() => setIsExportModalOpen(true)}
                             className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
                         >
                             <FileSpreadsheet className="mr-2 h-4 w-4" />
@@ -414,6 +407,97 @@ export default function InventoryPage() {
                     </div>
                 </div>
             )}
-        </div>
+
+            {/* Export Filter Modal */}
+            {
+                isExportModalOpen && (
+                    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+                            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                                    <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
+                                    Export Options
+                                </h3>
+                                <button onClick={() => setIsExportModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <div className="p-6 space-y-4">
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5 flex items-center gap-2">
+                                            <Calendar className="w-4 h-4 text-slate-400" />
+                                            Start Date (Optional)
+                                        </label>
+                                        <input
+                                            type="date"
+                                            value={startDate}
+                                            onChange={(e) => setStartDate(e.target.value)}
+                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5 flex items-center gap-2">
+                                            <Calendar className="w-4 h-4 text-slate-400" />
+                                            End Date (Optional)
+                                        </label>
+                                        <input
+                                            type="date"
+                                            value={endDate}
+                                            onChange={(e) => setEndDate(e.target.value)}
+                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="bg-blue-50 p-3 rounded-lg text-xs text-blue-700 flex gap-2">
+                                    <span className="font-bold">Info:</span>
+                                    Unfiltered export includes {items.length} items. Applying dates will filter by creation time.
+                                </div>
+
+                                <div className="pt-2 flex justify-end gap-3">
+                                    <button
+                                        onClick={() => setIsExportModalOpen(false)}
+                                        className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            let filtered = items
+                                            if (startDate) {
+                                                filtered = filtered.filter(i => new Date(i.createdAt) >= new Date(startDate))
+                                            }
+                                            if (endDate) {
+                                                const end = new Date(endDate)
+                                                end.setDate(end.getDate() + 1)
+                                                filtered = filtered.filter(i => new Date(i.createdAt) < end)
+                                            }
+
+                                            const exportData = filtered.map(i => ({
+                                                sku: i.sku,
+                                                name: i.name,
+                                                description: i.description || '',
+                                                quantity: i.quantity,
+                                                minStock: i.minStock,
+                                                unit: i.unit,
+                                                location: i.location || '',
+                                                created_at: new Date(i.createdAt).toLocaleDateString()
+                                            }))
+                                            exportToExcel(exportData, ExportConfigs.inventory)
+                                            setIsExportModalOpen(false)
+                                        }}
+                                        className="px-5 py-2.5 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/30 flex items-center"
+                                    >
+                                        <Download className="w-4 h-4 mr-2" />
+                                        Download
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        </div >
     )
 }

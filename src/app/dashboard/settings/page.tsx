@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Shield, Activity, Save, Plus, Database, Cpu, Building, Lock, Clock } from 'lucide-react'
+import { User, Shield, Activity, Save, Plus, Database, Cpu, Building, Lock, Clock, MessageSquare } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 
 interface UserData {
@@ -111,6 +111,16 @@ export default function SettingsPage() {
                                     SLA Settings
                                 </button>
                             )}
+                            {(session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                <button
+                                    onClick={() => setActiveTab('chatbot')}
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'chatbot' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                        }`}
+                                >
+                                    <MessageSquare className="w-5 h-5 mr-3" />
+                                    Chat Integration
+                                </button>
+                            )}
                         </nav>
                     </div>
                 </div>
@@ -124,6 +134,7 @@ export default function SettingsPage() {
                     {activeTab === 'branding' && session?.user?.role === 'SUPER_ADMIN' && <CompanyBranding />}
                     {activeTab === 'features' && session?.user?.role === 'SUPER_ADMIN' && <FeatureControl />}
                     {activeTab === 'sla' && (session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <SLASettings />}
+                    {activeTab === 'chatbot' && (session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <ChatIntegrationSettings />}
                 </div>
             </div>
         </div>
@@ -1338,6 +1349,177 @@ function SLASettings() {
                     <Save className="w-4 h-4 mr-2" />
                     {isSaving ? 'Saving...' : 'Save SLA Settings'}
                 </button>
+            </div>
+        </div>
+    )
+}
+
+// Chat Integration Settings Component
+function ChatIntegrationSettings() {
+    const [telegramEnabled, setTelegramEnabled] = useState(false)
+    const [whatsappEnabled, setWhatsappEnabled] = useState(false)
+    const [telegramToken, setTelegramToken] = useState('')
+    const [loading, setLoading] = useState(true)
+    const [saving, setSaving] = useState(false)
+
+    useEffect(() => {
+        fetchSettings()
+    }, [])
+
+    async function fetchSettings() {
+        try {
+            const res = await fetch('/api/settings/chat-integration')
+            if (res.ok) {
+                const data = await res.json()
+                setTelegramEnabled(data.TELEGRAM_ENABLED === 'true')
+                setWhatsappEnabled(data.WHATSAPP_ENABLED === 'true')
+                setTelegramToken(data.TELEGRAM_BOT_TOKEN || '')
+            }
+        } catch (err) {
+            console.error('Failed to fetch chat settings', err)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    async function handleToggle(key: string, value: boolean) {
+        setSaving(true)
+        try {
+            await fetch('/api/settings/chat-integration', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key, value: value ? 'true' : 'false' })
+            })
+            if (key === 'TELEGRAM_ENABLED') setTelegramEnabled(value)
+            if (key === 'WHATSAPP_ENABLED') setWhatsappEnabled(value)
+        } catch (err) {
+            console.error('Failed to toggle setting', err)
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    async function handleSaveToken() {
+        setSaving(true)
+        try {
+            await fetch('/api/settings/chat-integration', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: 'TELEGRAM_BOT_TOKEN', value: telegramToken })
+            })
+            alert('Token saved!')
+        } catch (err) {
+            console.error('Failed to save token', err)
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const webhookUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/chat/webhook/telegram` : ''
+
+    if (loading) {
+        return <div className="p-6 text-center text-slate-500">Loading...</div>
+    }
+
+    return (
+        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+            <div>
+                <h2 className="text-lg font-semibold text-slate-900 mb-2">Chat Integration Settings</h2>
+                <p className="text-sm text-slate-500">Kelola integrasi chat bot untuk Telegram dan WhatsApp.</p>
+            </div>
+
+            {/* Telegram Section */}
+            <div className="border border-slate-200 rounded-lg p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                            <MessageSquare className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <h3 className="font-medium text-slate-900">Telegram Bot</h3>
+                            <p className="text-xs text-slate-500">Terima tiket via Telegram Bot</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => handleToggle('TELEGRAM_ENABLED', !telegramEnabled)}
+                        disabled={saving}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${telegramEnabled ? 'bg-blue-600' : 'bg-slate-200'}`}
+                    >
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${telegramEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+                </div>
+
+                {telegramEnabled && (
+                    <div className="space-y-3 pt-3 border-t border-slate-100">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Bot Token</label>
+                            <div className="flex gap-2">
+                                <input
+                                    type="password"
+                                    value={telegramToken}
+                                    onChange={(e) => setTelegramToken(e.target.value)}
+                                    placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+                                    className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                                />
+                                <button
+                                    onClick={handleSaveToken}
+                                    disabled={saving}
+                                    className="px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    <Save className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Webhook URL</label>
+                            <div className="flex gap-2">
+                                <input
+                                    type="text"
+                                    value={webhookUrl}
+                                    readOnly
+                                    className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-50 text-slate-600"
+                                />
+                                <button
+                                    onClick={() => navigator.clipboard.writeText(webhookUrl)}
+                                    className="px-3 py-2 bg-slate-100 text-slate-700 text-sm rounded-lg hover:bg-slate-200"
+                                >
+                                    Copy
+                                </button>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-1">Set URL ini di Telegram BotFather: /setwebhook</p>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* WhatsApp Section */}
+            <div className="border border-slate-200 rounded-lg p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                            <MessageSquare className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <h3 className="font-medium text-slate-900">WhatsApp Bot</h3>
+                            <p className="text-xs text-slate-500">Terima tiket via WhatsApp (Coming Soon)</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => handleToggle('WHATSAPP_ENABLED', !whatsappEnabled)}
+                        disabled={saving}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${whatsappEnabled ? 'bg-green-600' : 'bg-slate-200'}`}
+                    >
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${whatsappEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+                </div>
+
+                {whatsappEnabled && (
+                    <div className="pt-3 border-t border-slate-100">
+                        <p className="text-sm text-amber-600 bg-amber-50 px-3 py-2 rounded-lg">
+                            ⚠️ Fitur WhatsApp memerlukan server Node.js terpisah dengan library Baileys. Setup akan diinformasikan setelah active.
+                        </p>
+                    </div>
+                )}
             </div>
         </div>
     )

@@ -6,6 +6,7 @@ import { LayoutDashboard, Box, Ticket, CheckSquare, LogOut, User, Settings, Cale
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
 import ThemeToggle from './ThemeToggle'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 
 const navigation = [
@@ -30,6 +31,7 @@ const navigation = [
 export function Sidebar() {
     const pathname = usePathname()
     const { data: session, update } = useSession()
+    const { t } = useLanguage()
     const user = session?.user
     const [features, setFeatures] = useState<Record<string, boolean>>({})
     const [menuPermissions, setMenuPermissions] = useState<Record<string, boolean>>({})
@@ -118,7 +120,7 @@ export function Sidebar() {
                                 title="Menu ini tidak tersedia untuk role Anda"
                             >
                                 <item.icon className="mr-3 h-5 w-5 flex-shrink-0 text-slate-600" />
-                                {item.name}
+                                {t(`menu.${item.key}`)}
                             </div>
                         )
                     }
@@ -134,7 +136,7 @@ export function Sidebar() {
                                 }`}
                         >
                             <item.icon className={`mr-3 h-5 w-5 flex-shrink-0 transition-colors ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-white'}`} />
-                            {item.name}
+                            {t(`menu.${item.key}`)}
                         </Link>
                     )
                 })}

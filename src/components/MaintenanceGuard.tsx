@@ -2,12 +2,16 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
-import { AlertTriangle } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 export default function MaintenanceGuard({ children }: { children: React.ReactNode }) {
     const { data: session } = useSession()
+    const router = useRouter()
     const [isMaintenance, setIsMaintenance] = useState(false)
     const [checking, setChecking] = useState(true)
+
+    // Roles allowed to access dashboard during maintenance
+    const BYPASS_ROLES = ['ROOT', 'SUPER_ADMIN', 'ADMIN', 'MANAGER']
 
     const checkMaintenance = useCallback(async () => {
         try {
@@ -22,34 +26,34 @@ export default function MaintenanceGuard({ children }: { children: React.ReactNo
     }, [])
 
     useEffect(() => {
-         
         checkMaintenance()
         // Poll every minute to check status changes
         const interval = setInterval(checkMaintenance, 60000)
         return () => clearInterval(interval)
     }, [checkMaintenance])
 
-    if (checking) return <>{children}</> // Don't block while checking initially to avoid flash
+    useEffect(() => {
+        if (!checking && isMaintenance) {
+            const role = session?.user?.role
+            // If user has no role (not loaded yet) or not in bypass list, redirect
+            // We wait for session to be available? 'session' might be undefined during loading.
+            // If session is undefined but we are in dashboard (protected), we rely on middleware/layout for auth.
+            // But if we have a session and role is not allowed, redirect.
 
-    if (isMaintenance && session?.user?.role !== 'MANAGER') {
-        return (
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-                <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center border border-slate-100">
-                    <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <AlertTriangle className="w-10 h-10 text-yellow-600" />
-                    </div>
-                    <h1 className="text-2xl font-bold text-slate-900 mb-2">Under Maintenance</h1>
-                    <p className="text-slate-500 mb-6">
-                        The system is currently undergoing scheduled maintenance. Please check back later.
-                    </p>
-                    <div className="text-xs text-slate-400">
-                        Contact support if this persists.
-                    </div>
-                </div>
-            </div>
-        )
+            if (session?.user && role && !BYPASS_ROLES.includes(role)) {
+                router.push('/maintenance')
+            }
+        }
+    }, [checking, isMaintenance, session, router])
+
+    // If maintenance is active and user should be blocked, hide content to prevent interaction
+    const userRole = session?.user?.role
+    const shouldBlock = !checking && isMaintenance && session?.user && !BYPASS_ROLES.includes(userRole || '')
+
+    if (shouldBlock) {
+        return null // Hide content while redirecting
     }
 
+    // While checking or if allowed, render children
     return <>{children}</>
 }
-
