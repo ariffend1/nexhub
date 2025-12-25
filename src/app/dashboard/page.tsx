@@ -650,6 +650,184 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                     </Link>
                 </div>
             </div>
+
+            {/* Operations Overview - New Module Stats */}
+            <div>
+                <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                    <Activity className="w-5 h-5 mr-2 text-blue-500" />
+                    Operations Overview
+                </h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    {/* Inventory */}
+                    <Link href="/dashboard/inventory" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-purple-600 mb-2">
+                            <Box className="w-5 h-5" />
+                            <span className="font-bold text-sm">Inventory</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.inventoryStats.totalItems}</div>
+                        <div className="flex gap-2 mt-2">
+                            {stats.inventoryStats.lowStock > 0 && (
+                                <span className="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">
+                                    {stats.inventoryStats.lowStock} Low
+                                </span>
+                            )}
+                            {stats.inventoryStats.outOfStock > 0 && (
+                                <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
+                                    {stats.inventoryStats.outOfStock} Empty
+                                </span>
+                            )}
+                        </div>
+                    </Link>
+
+                    {/* Chat Sessions */}
+                    <Link href="/dashboard/chat" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-blue-600 mb-2">
+                            <MessageSquare className="w-5 h-5" />
+                            <span className="font-bold text-sm">Chat</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.chatStats.activeSessions}</div>
+                        {stats.chatStats.waitingForHandler > 0 && (
+                            <span className="text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded font-medium">
+                                {stats.chatStats.waitingForHandler} Waiting
+                            </span>
+                        )}
+                    </Link>
+
+                    {/* Stock Requests */}
+                    <Link href="/dashboard/stock-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-orange-600 mb-2">
+                            <ShoppingCart className="w-5 h-5" />
+                            <span className="font-bold text-sm">Stock Req</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.requestStats.stockPending}</div>
+                        <span className="text-[10px] text-slate-500">Pending</span>
+                    </Link>
+
+                    {/* Replacement Requests */}
+                    <Link href="/dashboard/replacement-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-amber-600 mb-2">
+                            <AlertTriangle className="w-5 h-5" />
+                            <span className="font-bold text-sm">Replace Req</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.requestStats.replacementPending}</div>
+                        <span className="text-[10px] text-slate-500">Pending</span>
+                    </Link>
+
+                    {/* Equipment Checkouts */}
+                    <Link href="/dashboard/equipment-checkout" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-teal-600 mb-2">
+                            <ClipboardList className="w-5 h-5" />
+                            <span className="font-bold text-sm">Checkouts</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.checkoutStats.active}</div>
+                        {stats.checkoutStats.overdue > 0 && (
+                            <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
+                                {stats.checkoutStats.overdue} Overdue
+                            </span>
+                        )}
+                    </Link>
+
+                    {/* Tasks */}
+                    <Link href="/dashboard/tasks" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-green-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-green-600 mb-2">
+                            <CheckSquare className="w-5 h-5" />
+                            <span className="font-bold text-sm">Tasks</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.taskStats.active}</div>
+                        {stats.taskStats.overdue > 0 && (
+                            <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
+                                {stats.taskStats.overdue} Overdue
+                            </span>
+                        )}
+                    </Link>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Quick Actions Grid */}
+                <div className="lg:col-span-2">
+                    <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                        <Zap className="w-5 h-5 mr-2 text-yellow-500" />
+                        Quick Actions
+                    </h2>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <Link href="/dashboard/settings?tab=admin" className="p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-500 hover:shadow-md transition-all group flex flex-col items-center text-center gap-3">
+                            <div className="p-3 bg-blue-50 text-blue-600 rounded-lg group-hover:scale-110 transition-transform">
+                                <Users className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-slate-900">User Management</h3>
+                                <p className="text-xs text-slate-500 mt-1">Add, edit, or remove users</p>
+                            </div>
+                        </Link>
+
+                        <Link href="/dashboard/settings?tab=audit" className="p-4 bg-white border border-slate-200 rounded-xl hover:border-purple-500 hover:shadow-md transition-all group flex flex-col items-center text-center gap-3">
+                            <div className="p-3 bg-purple-50 text-purple-600 rounded-lg group-hover:scale-110 transition-transform">
+                                <FileText className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-slate-900">Audit Logs</h3>
+                                <p className="text-xs text-slate-500 mt-1">View system security logs</p>
+                            </div>
+                        </Link>
+
+                        <Link href="/dashboard/settings?tab=system" className="p-4 bg-white border border-slate-200 rounded-xl hover:border-slate-500 hover:shadow-md transition-all group flex flex-col items-center text-center gap-3">
+                            <div className="p-3 bg-slate-50 text-slate-600 rounded-lg group-hover:scale-110 transition-transform">
+                                <Server className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-slate-900">System Settings</h3>
+                                <p className="text-xs text-slate-500 mt-1">Maintenance & Config</p>
+                            </div>
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Security Watch */}
+                <div>
+                    <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                        <Shield className="w-5 h-5 mr-2 text-slate-500" />
+                        Security Watch
+                    </h2>
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="divide-y divide-slate-100">
+                            {stats.recentAuditLogs.length === 0 ? (
+                                <div className="p-6 text-center text-slate-500 text-sm">No recent security events.</div>
+                            ) : (
+                                stats.recentAuditLogs.slice(0, 5).map((log) => (
+                                    <div key={log.id} className="p-4 hover:bg-slate-50 transition-colors">
+                                        <div className="flex items-start gap-3">
+                                            <div className={`mt-0.5 p-1.5 rounded-full ${log.action.includes('DELETE') ? 'bg-red-100 text-red-600' :
+                                                log.action.includes('UPDATE') ? 'bg-blue-100 text-blue-600' :
+                                                    'bg-green-100 text-green-600'
+                                                }`}>
+                                                <Activity className="w-3 h-3" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-bold text-slate-900">{log.action}</p>
+                                                <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{log.details}</p>
+                                                <div className="flex items-center gap-2 mt-2">
+                                                    <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                                                        {log.user?.name || 'Unknown'}
+                                                    </span>
+                                                    <span className="text-[10px] text-slate-400">
+                                                        {new Date(log.createdAt).toLocaleTimeString()}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                        <div className="p-3 bg-slate-50 border-t border-slate-100 text-center">
+                            <Link href="/dashboard/settings?tab=audit" className="text-xs font-bold text-blue-600 hover:text-blue-700">
+                                View All Logs
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     )
 }
