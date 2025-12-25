@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { Ticket, Box, AlertTriangle, CheckCircle, Activity, BarChart3, Trophy, Plus, ClipboardList, CheckSquare, Clock, ShoppingCart, MessageSquare } from 'lucide-react'
+import { Ticket, BarChart3, Trophy, Clock } from 'lucide-react'
 import { DashboardRefresh } from '@/components/DashboardRefresh'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -230,6 +230,15 @@ interface AdminStats {
         active: number
         overdue: number
     }
+    trendAnalytics: {
+        date: string
+        created: number
+        resolved: number
+    }[]
+    integrationStatus: {
+        telegram: boolean
+        whatsapp: boolean
+    }
 }
 
 async function getAdminStats(): Promise<AdminStats> {
@@ -303,9 +312,9 @@ async function getAdminStats(): Promise<AdminStats> {
 
     // 9. Request Stats
     const requestStats = {
-        stockPending: await prisma.stockRequest.count({ where: { status: 'PENDING' } }),
-        replacementPending: await prisma.replacementRequest.count({ where: { status: 'PENDING' } }),
-        purchasePending: await prisma.purchaseRequest.count({ where: { status: 'PENDING' } })
+        stockPending: await (prisma as any).stockRequest.count({ where: { status: 'PENDING' } }),
+        replacementPending: await (prisma as any).replacementRequest.count({ where: { status: 'PENDING' } }),
+        purchasePending: await (prisma as any).purchaseRequest.count({ where: { status: 'PENDING' } })
     }
 
     // 10. Checkout Stats
@@ -319,6 +328,48 @@ async function getAdminStats(): Promise<AdminStats> {
     const taskStats = {
         active: await prisma.task.count({ where: { status: { not: 'DONE' } } }),
         overdue: await prisma.task.count({ where: { status: { not: 'DONE' }, dueDate: { lt: new Date() } } })
+    }
+
+    // 12. Trend Analytics (Last 7 Days)
+    const last7Days = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date()
+        d.setDate(d.getDate() - (6 - i))
+        d.setHours(0, 0, 0, 0)
+        return d
+    })
+
+    const trendAnalytics = await Promise.all(last7Days.map(async (date) => {
+        const nextDay = new Date(date)
+        nextDay.setDate(nextDay.getDate() + 1)
+
+        const created = await prisma.ticket.count({
+            where: { createdAt: { gte: date, lt: nextDay } }
+        })
+        const resolved = await prisma.ticket.count({
+            where: { status: 'CLOSED', updatedAt: { gte: date, lt: nextDay } }
+        })
+
+        return {
+            date: date.toLocaleDateString('id-ID', { weekday: 'short' }),
+            created,
+            resolved
+        }
+    }))
+
+    // 13. Integration Status
+    // Using a more resilient query as SystemSettings keys might vary
+    let settings: any[] = []
+    try {
+        settings = await (prisma as any).systemSettings.findMany()
+    } catch (e) {
+        console.warn('SystemSettings not found or query failed', e)
+    }
+
+    const getVal = (key: string) => settings.find(s => s.key === key)?.value === 'true'
+
+    const integrationStatus = {
+        telegram: getVal('telegram_enabled'),
+        whatsapp: getVal('whatsapp_enabled')
     }
 
     return {
@@ -336,7 +387,9 @@ async function getAdminStats(): Promise<AdminStats> {
         chatStats,
         requestStats,
         checkoutStats,
-        taskStats
+        taskStats,
+        trendAnalytics,
+        integrationStatus
     }
 }
 
@@ -368,7 +421,12 @@ export default async function DashboardPage() {
 
 // --- Admin Dashboard View ---
 
-import { Shield, ShieldAlert, Zap, DollarSign, Users, Settings, Lock, FileText, Server, Cpu, Database } from 'lucide-react'
+import {
+    Shield, ShieldAlert, Zap, DollarSign, Users, FileText, Server, Cpu,
+    Database, MessageSquare, History, Globe, Activity, Plus, Box,
+    ShoppingCart, AlertTriangle, ClipboardList, CheckSquare, CheckCircle
+} from 'lucide-react'
+import { TicketTrendChart } from '@/components/TicketTrendChart'
 
 function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
     const formatBytes = (bytes: number) => {
@@ -392,11 +450,25 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
+                    {/* Integration Status Badges */}
+                    <div className="hidden xl:flex items-center gap-2 mr-2">
+                        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border shadow-sm ${stats.integrationStatus.telegram ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60'}`}>
+                            <Globe className="w-4 h-4" />
+                            <span className="text-[10px] font-bold uppercase tracking-wider">Telegram</span>
+                            <div className={`w-1.5 h-1.5 rounded-full ${stats.integrationStatus.telegram ? 'bg-blue-500 animate-pulse' : 'bg-slate-300'}`} />
+                        </div>
+                        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border shadow-sm ${stats.integrationStatus.whatsapp ? 'bg-green-500 border-green-200 text-green-700' : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60'}`}>
+                            <MessageSquare className="w-4 h-4" />
+                            <span className="text-[10px] font-bold uppercase tracking-wider">WhatsApp</span>
+                            <div className={`w-1.5 h-1.5 rounded-full ${stats.integrationStatus.whatsapp ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
+                        </div>
+                    </div>
+
                     <DashboardRefresh />
                     <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-slate-200 shadow-sm">
                         <div className={`w-3 h-3 rounded-full ${stats.systemHealth.dbStatus ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
                         <span className="text-sm font-medium text-slate-600">
-                            System Latency: <span className="text-slate-900">{stats.systemHealth.latency}ms</span>
+                            Latency: <span className="text-slate-900">{stats.systemHealth.latency}ms</span>
                         </span>
                     </div>
                 </div>
@@ -512,193 +584,70 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                 </div>
             </div>
 
-            {/* Operations Overview - New Module Stats */}
-            <div>
-                <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
-                    <Activity className="w-5 h-5 mr-2 text-blue-500" />
-                    Operations Overview
-                </h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    {/* Inventory */}
-                    <Link href="/dashboard/inventory" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition-all group">
-                        <div className="flex items-center gap-2 text-purple-600 mb-2">
-                            <Box className="w-5 h-5" />
-                            <span className="font-bold text-sm">Inventory</span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-slate-900">{stats.inventoryStats.totalItems}</div>
-                        <div className="flex gap-2 mt-2">
-                            {stats.inventoryStats.lowStock > 0 && (
-                                <span className="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">
-                                    {stats.inventoryStats.lowStock} Low
-                                </span>
-                            )}
-                            {stats.inventoryStats.outOfStock > 0 && (
-                                <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
-                                    {stats.inventoryStats.outOfStock} Empty
-                                </span>
-                            )}
-                        </div>
-                    </Link>
-
-                    {/* Chat Sessions */}
-                    <Link href="/dashboard/chat" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all group">
-                        <div className="flex items-center gap-2 text-blue-600 mb-2">
-                            <MessageSquare className="w-5 h-5" />
-                            <span className="font-bold text-sm">Chat</span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-slate-900">{stats.chatStats.activeSessions}</div>
-                        {stats.chatStats.waitingForHandler > 0 && (
-                            <span className="text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded font-medium">
-                                {stats.chatStats.waitingForHandler} Waiting
-                            </span>
-                        )}
-                    </Link>
-
-                    {/* Stock Requests */}
-                    <Link href="/dashboard/stock-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-md transition-all group">
-                        <div className="flex items-center gap-2 text-orange-600 mb-2">
-                            <ShoppingCart className="w-5 h-5" />
-                            <span className="font-bold text-sm">Stock Req</span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-slate-900">{stats.requestStats.stockPending}</div>
-                        <span className="text-[10px] text-slate-500">Pending</span>
-                    </Link>
-
-                    {/* Replacement Requests */}
-                    <Link href="/dashboard/replacement-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all group">
-                        <div className="flex items-center gap-2 text-amber-600 mb-2">
-                            <AlertTriangle className="w-5 h-5" />
-                            <span className="font-bold text-sm">Replace Req</span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-slate-900">{stats.requestStats.replacementPending}</div>
-                        <span className="text-[10px] text-slate-500">Pending</span>
-                    </Link>
-
-                    {/* Equipment Checkouts */}
-                    <Link href="/dashboard/equipment-checkout" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group">
-                        <div className="flex items-center gap-2 text-teal-600 mb-2">
-                            <ClipboardList className="w-5 h-5" />
-                            <span className="font-bold text-sm">Checkouts</span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-slate-900">{stats.checkoutStats.active}</div>
-                        {stats.checkoutStats.overdue > 0 && (
-                            <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
-                                {stats.checkoutStats.overdue} Overdue
-                            </span>
-                        )}
-                    </Link>
-
-                    {/* Tasks */}
-                    <Link href="/dashboard/tasks" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-green-400 hover:shadow-md transition-all group">
-                        <div className="flex items-center gap-2 text-green-600 mb-2">
-                            <CheckSquare className="w-5 h-5" />
-                            <span className="font-bold text-sm">Tasks</span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-slate-900">{stats.taskStats.active}</div>
-                        {stats.taskStats.overdue > 0 && (
-                            <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
-                                {stats.taskStats.overdue} Overdue
-                            </span>
-                        )}
-                    </Link>
-                </div>
-            </div>
-
+            {/* Dashboard Power-Up Section (Trends & Activity) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Quick Actions Grid */}
-                <div className="lg:col-span-2">
-                    <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
-                        <Zap className="w-5 h-5 mr-2 text-yellow-500" />
-                        Quick Actions
-                    </h2>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        <Link href="/dashboard/settings?tab=admin" className="p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-500 hover:shadow-md transition-all group flex flex-col items-center text-center gap-3">
-                            <div className="p-3 bg-blue-50 text-blue-600 rounded-lg group-hover:scale-110 transition-transform">
-                                <Users className="w-6 h-6" />
+                {/* Ticket Volume Trends */}
+                <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                    <div className="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <Zap className="w-5 h-5 text-amber-500" />
+                                Ticket Volume Trends
+                            </h2>
+                            <p className="text-xs text-slate-500">Weekly operational performance & resolved capacity</p>
+                        </div>
+                        <div className="flex gap-4">
+                            <div className="flex items-center gap-1.5">
+                                <div className="w-3 h-3 rounded-full bg-blue-500" />
+                                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-tighter">New</span>
                             </div>
-                            <div>
-                                <h3 className="font-bold text-slate-900">User Management</h3>
-                                <p className="text-xs text-slate-500 mt-1">Add, edit, or remove users</p>
+                            <div className="flex items-center gap-1.5">
+                                <div className="w-3 h-3 rounded-full bg-emerald-500" />
+                                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-tighter">Resolved</span>
                             </div>
-                        </Link>
+                        </div>
+                    </div>
 
-                        <Link href="/dashboard/settings?tab=audit" className="p-4 bg-white border border-slate-200 rounded-xl hover:border-purple-500 hover:shadow-md transition-all group flex flex-col items-center text-center gap-3">
-                            <div className="p-3 bg-purple-50 text-purple-600 rounded-lg group-hover:scale-110 transition-transform">
-                                <FileText className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-slate-900">Audit Logs</h3>
-                                <p className="text-xs text-slate-500 mt-1">View system security logs</p>
-                            </div>
-                        </Link>
-
-                        <Link href="/dashboard/settings?tab=system" className="p-4 bg-white border border-slate-200 rounded-xl hover:border-slate-500 hover:shadow-md transition-all group flex flex-col items-center text-center gap-3">
-                            <div className="p-3 bg-slate-50 text-slate-600 rounded-lg group-hover:scale-110 transition-transform">
-                                <Settings className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-slate-900">System Settings</h3>
-                                <p className="text-xs text-slate-500 mt-1">Maintenance & Config</p>
-                            </div>
-                        </Link>
-
-                        {(role === 'ROOT' || role === 'SUPER_ADMIN') && (
-                            <Link href="/dashboard/settings?tab=features" className="p-4 bg-white border border-slate-200 rounded-xl hover:border-red-500 hover:shadow-md transition-all group flex flex-col items-center text-center gap-3">
-                                <div className="p-3 bg-red-50 text-red-600 rounded-lg group-hover:scale-110 transition-transform">
-                                    <Lock className="w-6 h-6" />
-                                </div>
-                                <div>
-                                    <h3 className="font-bold text-slate-900">Feature Control</h3>
-                                    <p className="text-xs text-slate-500 mt-1">Root Access Only</p>
-                                </div>
-                            </Link>
-                        )}
+                    <div className="flex-1 min-h-[300px] w-full mt-4">
+                        <TicketTrendChart data={stats.trendAnalytics} />
                     </div>
                 </div>
 
-                {/* Security Watch */}
-                <div>
-                    <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
-                        <Shield className="w-5 h-5 mr-2 text-slate-500" />
-                        Security Watch
+                {/* Activity History Timeline */}
+                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                    <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                        <History className="w-5 h-5 text-indigo-500" />
+                        Activity History
                     </h2>
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div className="divide-y divide-slate-100">
-                            {stats.recentAuditLogs.length === 0 ? (
-                                <div className="p-6 text-center text-slate-500 text-sm">No recent security events.</div>
-                            ) : (
-                                stats.recentAuditLogs.map((log) => (
-                                    <div key={log.id} className="p-4 hover:bg-slate-50 transition-colors">
-                                        <div className="flex items-start gap-3">
-                                            <div className={`mt-0.5 p-1.5 rounded-full ${log.action.includes('DELETE') ? 'bg-red-100 text-red-600' :
-                                                log.action.includes('UPDATE') ? 'bg-blue-100 text-blue-600' :
-                                                    'bg-green-100 text-green-600'
-                                                }`}>
-                                                <Activity className="w-3 h-3" />
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-bold text-slate-900">{log.action}</p>
-                                                <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{log.details}</p>
-                                                <div className="flex items-center gap-2 mt-2">
-                                                    <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
-                                                        {log.user?.name || 'Unknown'}
-                                                    </span>
-                                                    <span className="text-[10px] text-slate-400">
-                                                        {new Date(log.createdAt).toLocaleTimeString()}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
+                    <div className="flex-1 space-y-6 overflow-y-auto max-h-[350px] pr-2 custom-scrollbar">
+                        {stats.recentAuditLogs.map((log, idx) => (
+                            <div key={log.id} className="relative pl-6 group">
+                                {idx !== stats.recentAuditLogs.length - 1 && (
+                                    <div className="absolute left-1.5 top-6 bottom-[-24px] w-0.5 bg-slate-100 group-hover:bg-indigo-100 transition-colors" />
+                                )}
+                                <div className="absolute left-0 top-1.5 w-3 h-3 rounded-full border-2 border-white bg-slate-300 group-hover:bg-indigo-500 transition-colors shadow-sm ring-4 ring-slate-50" />
+                                <div>
+                                    <div className="flex justify-between items-start mb-0.5">
+                                        <span className="text-xs font-bold text-slate-900 truncate max-w-[140px] uppercase tracking-wide">{log.action.replace(/_/g, ' ')}</span>
+                                        <span className="text-[10px] font-medium text-slate-400 whitespace-nowrap">{new Date(log.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
                                     </div>
-                                ))
-                            )}
-                        </div>
-                        <div className="p-3 bg-slate-50 border-t border-slate-100 text-center">
-                            <Link href="/dashboard/settings?tab=audit" className="text-xs font-bold text-blue-600 hover:text-blue-700">
-                                View All Logs
-                            </Link>
-                        </div>
+                                    <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-1">
+                                        {log.details}
+                                    </p>
+                                    <div className="flex items-center gap-1.5">
+                                        <div className="w-4 h-4 rounded-full bg-slate-100 flex items-center justify-center">
+                                            <Users className="w-2.5 h-2.5 text-slate-400" />
+                                        </div>
+                                        <span className="text-[10px] font-semibold text-slate-600">{log.user.name || 'System'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
+                    <Link href="/dashboard/audit-logs" className="mt-6 flex items-center justify-center gap-2 py-2 px-4 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold rounded-xl transition-all border border-slate-100">
+                        View All Logs
+                        <FileText className="w-3.5 h-3.5" />
+                    </Link>
                 </div>
             </div>
         </div>
@@ -879,7 +828,7 @@ function ManagerDashboard({ stats }: { stats: ManagerStats }) {
                     </div>
                 </div>
             </div>
-        </div >
+        </div>
     )
 }
 
