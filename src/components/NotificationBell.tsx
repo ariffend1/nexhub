@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Bell, X, CheckCheck } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -21,7 +21,7 @@ export default function NotificationBell() {
     const [unreadCount, setUnreadCount] = useState(0)
     const [notifications, setNotifications] = useState<Notification[]>([])
     const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'error' | 'closed'>('connecting')
-    const [retryCount, setRetryCount] = useState(0)
+    const retryCountRef = useRef(0)
     const maxRetries = 3
 
     // Connect to SSE with retry logic
@@ -36,7 +36,7 @@ export default function NotificationBell() {
         let isMounted = true
 
         const connectSSE = () => {
-            if (!isMounted || retryCount >= maxRetries) {
+            if (!isMounted || retryCountRef.current >= maxRetries) {
                 setConnectionStatus('closed')
                 return
             }
@@ -48,7 +48,7 @@ export default function NotificationBell() {
                 eventSource.addEventListener('ping', () => {
                     if (isMounted) {
                         setConnectionStatus('connected')
-                        setRetryCount(0) // Reset retry count on successful connection
+                        retryCountRef.current = 0 // Reset retry count on successful connection
                     }
                 })
 
@@ -112,9 +112,7 @@ export default function NotificationBell() {
             if (retryTimeout) clearTimeout(retryTimeout)
             if (eventSource) eventSource.close()
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        // We only want to reconnect when userId changes or retry count changes, not on every session object mutation
-    }, [session?.user?.id, retryCount, maxRetries])
+    }, [session?.user?.id])
 
     const markAsRead = useCallback(async (id?: string) => {
         try {
