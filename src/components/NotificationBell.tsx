@@ -20,32 +20,101 @@ export default function NotificationBell() {
     const [isOpen, setIsOpen] = useState(false)
     const [unreadCount, setUnreadCount] = useState(0)
     const [notifications, setNotifications] = useState<Notification[]>([])
+    const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'error' | 'closed'>('connecting')
+    const [retryCount, setRetryCount] = useState(0)
+    const maxRetries = 3
 
-    // Connect to SSE
+    // Connect to SSE with retry logic
     useEffect(() => {
         if (!session?.user) return
 
-        const eventSource = new EventSource('/api/notifications/sse')
+        const userId = (session.user as { id?: string }).id
+        if (!userId) return
 
-        eventSource.addEventListener('notifications', (event) => {
-            try {
-                const data = JSON.parse(event.data)
-                setUnreadCount(data.unreadCount)
-                setNotifications(data.notifications)
-            } catch {
-                console.error('Failed to parse notification data')
+        let eventSource: EventSource | null = null
+        let retryTimeout: NodeJS.Timeout | null = null
+        let isMounted = true
+
+        const connectSSE = () => {
+            if (!isMounted || retryCount >= maxRetries) {
+                setConnectionStatus('closed')
+                return
             }
-        })
 
-        eventSource.addEventListener('error', () => {
-            console.error('SSE connection error')
-            eventSource.close()
-        })
+            try {
+                setConnectionStatus('connecting')
+                eventSource = new EventSource('/api/notifications/sse')
+
+                eventSource.addEventListener('ping', () => {
+                    if (isMounted) {
+                        setConnectionStatus('connected')
+                        setRetryCount(0) // Reset retry count on successful connection
+                    }
+                })
+
+                eventSource.addEventListener('notifications', (event) => {
+                    if (!isMounted) return
+
+                    try {
+                        // Defensive data parsing
+                        if (!event.data || typeof event.data !== 'string') {
+                            console.warn('Invalid SSE data format')
+                            return
+                        }
+
+                        const data = JSON.parse(event.data)
+
+                        // Validate data structure
+                        if (typeof data.unreadCount === 'number' && Array.isArray(data.notifications)) {
+                            setUnreadCount(data.unreadCount)
+                            setNotifications(data.notifications)
+                        } else {
+                            console.warn('Invalid notification data structure', data)
+                        }
+                    } catch (error) {
+                        console.error('Failed to parse notification data:', error)
+                    }
+                })
+
+                eventSource.addEventListener('error', () => {
+                    if (!isMounted) return
+
+                    setConnectionStatus('error')
+                    eventSource?.close()
+
+                    // Exponential backoff: 2s, 4s, 8s
+                    const backoffDelay = Math.min(2000 * Math.pow(2, retryCount), 8000)
+
+                    if (retryCount < maxRetries) {
+                        console.log(`SSE connection failed. Retrying in ${backoffDelay}ms (attempt ${retryCount + 1}/${maxRetries})`)
+
+                        retryTimeout = setTimeout(() => {
+                            if (isMounted) {
+                                setRetryCount(prev => prev + 1)
+                                connectSSE()
+                            }
+                        }, backoffDelay)
+                    } else {
+                        console.warn('SSE max retries reached. Notification updates disabled.')
+                        setConnectionStatus('closed')
+                    }
+                })
+            } catch (error) {
+                console.error('Failed to create SSE connection:', error)
+                setConnectionStatus('error')
+            }
+        }
+
+        connectSSE()
 
         return () => {
-            eventSource.close()
+            isMounted = false
+            if (retryTimeout) clearTimeout(retryTimeout)
+            if (eventSource) eventSource.close()
         }
-    }, [session])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // We only want to reconnect when userId changes or retry count changes, not on every session object mutation
+    }, [session?.user?.id, retryCount, maxRetries])
 
     const markAsRead = useCallback(async (id?: string) => {
         try {
@@ -116,12 +185,20 @@ export default function NotificationBell() {
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                title={`Notifications (${connectionStatus})`}
             >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
+                )}
+                {/* Connection status indicator */}
+                {connectionStatus === 'error' && (
+                    <span className="absolute bottom-0 right-0 w-2 h-2 bg-yellow-500 rounded-full" title="Connection error - retrying..." />
+                )}
+                {connectionStatus === 'closed' && (
+                    <span className="absolute bottom-0 right-0 w-2 h-2 bg-gray-400 rounded-full" title="Connection closed" />
                 )}
             </button>
 
