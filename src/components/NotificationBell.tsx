@@ -83,14 +83,14 @@ export default function NotificationBell() {
                     eventSource?.close()
 
                     // Exponential backoff: 2s, 4s, 8s
-                    const backoffDelay = Math.min(2000 * Math.pow(2, retryCount), 8000)
+                    const backoffDelay = Math.min(2000 * Math.pow(2, retryCountRef.current), 8000)
 
-                    if (retryCount < maxRetries) {
-                        console.log(`SSE connection failed. Retrying in ${backoffDelay}ms (attempt ${retryCount + 1}/${maxRetries})`)
+                    if (retryCountRef.current < maxRetries) {
+                        console.log(`SSE connection failed. Retrying in ${backoffDelay}ms (attempt ${retryCountRef.current + 1}/${maxRetries})`)
 
                         retryTimeout = setTimeout(() => {
                             if (isMounted) {
-                                setRetryCount(prev => prev + 1)
+                                retryCountRef.current += 1
                                 connectSSE()
                             }
                         }, backoffDelay)
