@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { Ticket, Box, AlertTriangle, CheckCircle, Activity, BarChart3, Trophy, Plus, ClipboardList, CheckSquare, Clock, ShoppingCart } from 'lucide-react'
+import { Ticket, Box, AlertTriangle, CheckCircle, Activity, BarChart3, Trophy, Plus, ClipboardList, CheckSquare, Clock, ShoppingCart, MessageSquare } from 'lucide-react'
 import { DashboardRefresh } from '@/components/DashboardRefresh'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -207,6 +207,29 @@ interface AdminStats {
         user: { name: string | null }
         createdAt: Date
     }[]
+    // New module stats
+    inventoryStats: {
+        totalItems: number
+        lowStock: number
+        outOfStock: number
+    }
+    chatStats: {
+        activeSessions: number
+        waitingForHandler: number
+    }
+    requestStats: {
+        stockPending: number
+        replacementPending: number
+        purchasePending: number
+    }
+    checkoutStats: {
+        active: number
+        overdue: number
+    }
+    taskStats: {
+        active: number
+        overdue: number
+    }
 }
 
 async function getAdminStats(): Promise<AdminStats> {
@@ -265,6 +288,39 @@ async function getAdminStats(): Promise<AdminStats> {
         }
     })
 
+    // 7. Inventory Stats
+    const inventoryStats = {
+        totalItems: await prisma.inventory.count(),
+        lowStock: await prisma.inventory.count({ where: { quantity: { lte: 5, gt: 0 } } }),
+        outOfStock: await prisma.inventory.count({ where: { quantity: 0 } })
+    }
+
+    // 8. Chat Stats
+    const chatStats = {
+        activeSessions: await prisma.chatSession.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
+        waitingForHandler: await prisma.chatSession.count({ where: { status: 'OPEN', handlerId: null } })
+    }
+
+    // 9. Request Stats
+    const requestStats = {
+        stockPending: await prisma.stockRequest.count({ where: { status: 'PENDING' } }),
+        replacementPending: await prisma.replacementRequest.count({ where: { status: 'PENDING' } }),
+        purchasePending: await prisma.purchaseRequest.count({ where: { status: 'PENDING' } })
+    }
+
+    // 10. Checkout Stats
+    const activeCheckouts = await prisma.equipmentCheckout.count({ where: { actualReturn: null } })
+    const overdueCheckouts = await prisma.equipmentCheckout.count({
+        where: { actualReturn: null, expectedReturn: { lt: new Date() } }
+    })
+    const checkoutStats = { active: activeCheckouts, overdue: overdueCheckouts }
+
+    // 11. Task Stats
+    const taskStats = {
+        active: await prisma.task.count({ where: { status: { not: 'DONE' } } }),
+        overdue: await prisma.task.count({ where: { status: { not: 'DONE' }, dueDate: { lt: new Date() } } })
+    }
+
     return {
         systemHealth: {
             dbStatus,
@@ -275,7 +331,12 @@ async function getAdminStats(): Promise<AdminStats> {
         assetValuation,
         userCounts,
         ticketAlerts: { open: openTickets, critical: criticalTickets },
-        recentAuditLogs: recentAuditLogs as unknown as AdminStats['recentAuditLogs']
+        recentAuditLogs: recentAuditLogs as unknown as AdminStats['recentAuditLogs'],
+        inventoryStats,
+        chatStats,
+        requestStats,
+        checkoutStats,
+        taskStats
     }
 }
 
@@ -307,7 +368,7 @@ export default async function DashboardPage() {
 
 // --- Admin Dashboard View ---
 
-import { Shield, ShieldAlert, Zap, DollarSign, Users, Settings, Lock, FileText, Server, Cpu, Database } from 'lucide-react'
+import { Shield, ShieldAlert, Zap, DollarSign, Users, Settings, Lock, FileText, Server, Cpu, Database, MessageSquare } from 'lucide-react'
 
 function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
     const formatBytes = (bytes: number) => {
@@ -448,6 +509,98 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            {/* Operations Overview - New Module Stats */}
+            <div>
+                <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                    <Activity className="w-5 h-5 mr-2 text-blue-500" />
+                    Operations Overview
+                </h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    {/* Inventory */}
+                    <Link href="/dashboard/inventory" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-purple-600 mb-2">
+                            <Box className="w-5 h-5" />
+                            <span className="font-bold text-sm">Inventory</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.inventoryStats.totalItems}</div>
+                        <div className="flex gap-2 mt-2">
+                            {stats.inventoryStats.lowStock > 0 && (
+                                <span className="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">
+                                    {stats.inventoryStats.lowStock} Low
+                                </span>
+                            )}
+                            {stats.inventoryStats.outOfStock > 0 && (
+                                <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
+                                    {stats.inventoryStats.outOfStock} Empty
+                                </span>
+                            )}
+                        </div>
+                    </Link>
+
+                    {/* Chat Sessions */}
+                    <Link href="/dashboard/chat" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-blue-600 mb-2">
+                            <MessageSquare className="w-5 h-5" />
+                            <span className="font-bold text-sm">Chat</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.chatStats.activeSessions}</div>
+                        {stats.chatStats.waitingForHandler > 0 && (
+                            <span className="text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded font-medium">
+                                {stats.chatStats.waitingForHandler} Waiting
+                            </span>
+                        )}
+                    </Link>
+
+                    {/* Stock Requests */}
+                    <Link href="/dashboard/stock-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-orange-600 mb-2">
+                            <ShoppingCart className="w-5 h-5" />
+                            <span className="font-bold text-sm">Stock Req</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.requestStats.stockPending}</div>
+                        <span className="text-[10px] text-slate-500">Pending</span>
+                    </Link>
+
+                    {/* Replacement Requests */}
+                    <Link href="/dashboard/replacement-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-amber-600 mb-2">
+                            <AlertTriangle className="w-5 h-5" />
+                            <span className="font-bold text-sm">Replace Req</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.requestStats.replacementPending}</div>
+                        <span className="text-[10px] text-slate-500">Pending</span>
+                    </Link>
+
+                    {/* Equipment Checkouts */}
+                    <Link href="/dashboard/equipment-checkout" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-teal-600 mb-2">
+                            <ClipboardList className="w-5 h-5" />
+                            <span className="font-bold text-sm">Checkouts</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.checkoutStats.active}</div>
+                        {stats.checkoutStats.overdue > 0 && (
+                            <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
+                                {stats.checkoutStats.overdue} Overdue
+                            </span>
+                        )}
+                    </Link>
+
+                    {/* Tasks */}
+                    <Link href="/dashboard/tasks" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-green-400 hover:shadow-md transition-all group">
+                        <div className="flex items-center gap-2 text-green-600 mb-2">
+                            <CheckSquare className="w-5 h-5" />
+                            <span className="font-bold text-sm">Tasks</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-slate-900">{stats.taskStats.active}</div>
+                        {stats.taskStats.overdue > 0 && (
+                            <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-medium">
+                                {stats.taskStats.overdue} Overdue
+                            </span>
+                        )}
+                    </Link>
                 </div>
             </div>
 
