@@ -368,7 +368,7 @@ export default async function DashboardPage() {
 
 // --- Admin Dashboard View ---
 
-import { Shield, ShieldAlert, Zap, DollarSign, Users, Settings, Lock, FileText, Server, Cpu, Database, MessageSquare } from 'lucide-react'
+import { Shield, ShieldAlert, Zap, DollarSign, Users, Settings, Lock, FileText, Server, Cpu, Database } from 'lucide-react'
 
 function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
     const formatBytes = (bytes: number) => {
