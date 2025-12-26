@@ -289,6 +289,10 @@ function AdminSettings() {
     const { data: session } = useSession()
     const [users, setUsers] = useState<UserData[]>([])
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [loadingUserId, setLoadingUserId] = useState<string | null>(null)
+    const [updatingRoleId, setUpdatingRoleId] = useState<string | null>(null)
+
+    const currentUserRole = (session?.user as { role?: string })?.role
 
     useEffect(() => {
         async function fetchUsers() {
@@ -303,6 +307,80 @@ function AdminSettings() {
         const res = await fetch('/api/users')
         const data = await res.json()
         setUsers(data)
+    }
+
+    async function handleRoleChange(userId: string, newRole: string) {
+        setUpdatingRoleId(userId)
+        try {
+            await fetch(`/api/users/${userId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: newRole })
+            })
+            await refreshUsers()
+        } catch (error) {
+            console.error('Failed to update role', error)
+            alert('Failed to update role')
+        } finally {
+            setUpdatingRoleId(null)
+        }
+    }
+
+    async function handleApprove(userId: string) {
+        setLoadingUserId(userId)
+        try {
+            await fetch(`/api/users/${userId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isApproved: true })
+            })
+            await refreshUsers()
+        } finally {
+            setLoadingUserId(null)
+        }
+    }
+
+    async function handleBlock(userId: string, email: string) {
+        if (!confirm(`Block user ${email}?`)) return
+        setLoadingUserId(userId)
+        try {
+            await fetch(`/api/users/${userId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isBlocked: true })
+            })
+            await refreshUsers()
+        } finally {
+            setLoadingUserId(null)
+        }
+    }
+
+    async function handleUnblock(userId: string) {
+        setLoadingUserId(userId)
+        try {
+            await fetch(`/api/users/${userId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isBlocked: false })
+            })
+            await refreshUsers()
+        } finally {
+            setLoadingUserId(null)
+        }
+    }
+
+    // Check if current user can edit role of target user
+    const canEditRole = (targetRole: string) => {
+        if (currentUserRole === 'SUPER_ADMIN') return targetRole !== 'SUPER_ADMIN'
+        if (currentUserRole === 'ADMIN') return !['SUPER_ADMIN', 'ADMIN'].includes(targetRole)
+        return false
+    }
+
+    // Available roles based on current user
+    const getAvailableRoles = () => {
+        const baseRoles = ['EMPLOYEE', 'TECHNICIAN', 'MANAGER']
+        if (currentUserRole === 'SUPER_ADMIN') return [...baseRoles, 'ADMIN']
+        return baseRoles
     }
 
     return (
@@ -336,6 +414,8 @@ function AdminSettings() {
                                 return { label: 'ACTIVE', color: 'bg-green-100 text-green-800' }
                             }
                             const status = getStatus()
+                            const isLoading = loadingUserId === user.id
+                            const isUpdatingRole = updatingRoleId === user.id
 
                             return (
                                 <tr key={user.id}>
@@ -344,7 +424,20 @@ function AdminSettings() {
                                         <div className="text-sm text-slate-500">{user.email}</div>
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className="px-2 py-1 text-xs font-semibold rounded bg-slate-100 text-slate-700">{user.role}</span>
+                                        {canEditRole(user.role) ? (
+                                            <select
+                                                value={user.role}
+                                                onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                                                disabled={isUpdatingRole}
+                                                className={`px-2 py-1 text-xs font-semibold rounded border border-slate-300 bg-white text-slate-700 cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 ${isUpdatingRole ? 'opacity-50 cursor-wait' : ''}`}
+                                            >
+                                                {getAvailableRoles().map(role => (
+                                                    <option key={role} value={role}>{role}</option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <span className="px-2 py-1 text-xs font-semibold rounded bg-slate-100 text-slate-700">{user.role}</span>
+                                        )}
                                     </td>
                                     <td className="px-4 py-3">
                                         <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${status.color}`}>
@@ -354,48 +447,29 @@ function AdminSettings() {
                                     <td className="px-4 py-3 text-right text-sm font-medium space-x-2">
                                         {!user.isApproved && (
                                             <button
-                                                onClick={async () => {
-                                                    await fetch(`/api/users/${user.id}`, {
-                                                        method: 'PUT',
-                                                        headers: { 'Content-Type': 'application/json' },
-                                                        body: JSON.stringify({ isApproved: true })
-                                                    })
-                                                    refreshUsers()
-                                                }}
-                                                className="text-green-600 hover:text-green-900"
+                                                onClick={() => handleApprove(user.id)}
+                                                disabled={isLoading}
+                                                className={`text-green-600 hover:text-green-900 ${isLoading ? 'opacity-50 cursor-wait' : ''}`}
                                             >
-                                                Approve
+                                                {isLoading ? 'Approving...' : 'Approve'}
                                             </button>
                                         )}
                                         {user.isApproved && !user.isBlocked && (
                                             <button
-                                                onClick={async () => {
-                                                    if (!confirm(`Block user ${user.email}?`)) return
-                                                    await fetch(`/api/users/${user.id}`, {
-                                                        method: 'PUT',
-                                                        headers: { 'Content-Type': 'application/json' },
-                                                        body: JSON.stringify({ isBlocked: true })
-                                                    })
-                                                    refreshUsers()
-                                                }}
-                                                className="text-red-600 hover:text-red-900"
+                                                onClick={() => handleBlock(user.id, user.email)}
+                                                disabled={isLoading}
+                                                className={`text-red-600 hover:text-red-900 ${isLoading ? 'opacity-50 cursor-wait' : ''}`}
                                             >
-                                                Block
+                                                {isLoading ? 'Blocking...' : 'Block'}
                                             </button>
                                         )}
                                         {user.isBlocked && (
                                             <button
-                                                onClick={async () => {
-                                                    await fetch(`/api/users/${user.id}`, {
-                                                        method: 'PUT',
-                                                        headers: { 'Content-Type': 'application/json' },
-                                                        body: JSON.stringify({ isBlocked: false })
-                                                    })
-                                                    refreshUsers()
-                                                }}
-                                                className="text-green-600 hover:text-green-900"
+                                                onClick={() => handleUnblock(user.id)}
+                                                disabled={isLoading}
+                                                className={`text-green-600 hover:text-green-900 ${isLoading ? 'opacity-50 cursor-wait' : ''}`}
                                             >
-                                                Unblock
+                                                {isLoading ? 'Unblocking...' : 'Unblock'}
                                             </button>
                                         )}
                                         <button
