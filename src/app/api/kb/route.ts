@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -39,7 +40,8 @@ export async function GET(request: Request) {
             orderBy: { createdAt: 'desc' }
         })
 
-        return NextResponse.json(articles)
+        // Cache KB articles for 5 minutes
+        return cachedResponse(articles, { revalidate: 300 })
     } catch {
         console.error('KB API Error:')
         return NextResponse.json({ error: 'Failed to fetch articles' }, { status: 500 })

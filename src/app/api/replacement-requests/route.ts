@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { cachedResponse } from '@/lib/cache-response'
 
 // Generate request number
 async function generateRequestNumber(): Promise<string> {
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
             orderBy: { requestedAt: 'desc' }
         })
 
-        return NextResponse.json(requests)
+        return cachedResponse(requests, { revalidate: 60 })
     } catch (error) {
         console.error('Error fetching replacement requests:', error)
         return NextResponse.json({ error: 'Gagal memuat data' }, { status: 500 })

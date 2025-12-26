@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
             orderBy: { createdAt: 'desc' },
             take: limit
         })
-        return NextResponse.json(notifications)
+        return cachedResponse(notifications, { revalidate: 30 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch notifications' }, { status: 500 })
     }

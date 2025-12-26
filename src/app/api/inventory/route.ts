@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -8,7 +9,8 @@ export async function GET(request: Request) {
         const items = await prisma.inventory.findMany({
             orderBy: { name: 'asc' }
         })
-        return NextResponse.json(items)
+        // Cache list for 60s to reduce Function Invocations
+        return cachedResponse(items, { revalidate: 60 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch inventory' }, { status: 500 })
     }

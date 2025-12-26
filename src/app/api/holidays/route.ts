@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { longCachedResponse } from '@/lib/cache-response'
 
 export async function GET(request: Request) {
     try {
@@ -17,7 +18,8 @@ export async function GET(request: Request) {
             }
         })
 
-        return NextResponse.json(holidays)
+        // Cache for 1 hour since holidays rarely change
+        return longCachedResponse(holidays)
     } catch (error) {
         console.error('Failed to fetch holidays:', error)
         return NextResponse.json({ error: 'Failed to fetch holidays' }, { status: 500 })

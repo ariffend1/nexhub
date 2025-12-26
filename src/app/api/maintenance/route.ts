@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { cachedResponse } from '@/lib/cache-response'
 import dayjs from 'dayjs'
 
 // GET: List maintenance schedules (with upcoming filter)
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
             orderBy: { scheduledDate: 'asc' }
         })
 
-        return NextResponse.json(schedules)
+        return cachedResponse(schedules, { revalidate: 60 })
     } catch (error) {
         console.error('Failed to fetch maintenance schedules:', error)
         return NextResponse.json({ error: 'Failed to fetch schedules' }, { status: 500 })

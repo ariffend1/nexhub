@@ -51,7 +51,7 @@ export async function POST(request: Request) {
         // Create notification for admins
         const admins = await prisma.user.findMany({
             where: {
-                role: { in: ['ADMIN', 'SUPER_ADMIN', 'ROOT'] },
+                role: { in: ['ADMIN', 'SUPER_ADMIN'] },
                 isApproved: true
             },
             select: { id: true }

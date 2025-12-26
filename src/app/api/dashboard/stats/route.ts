@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { cachedResponse } from '@/lib/cache-response'
 import dayjs from 'dayjs'
 
 // Safe count helper that returns 0 if model doesn't exist
@@ -90,7 +91,8 @@ export async function GET() {
             prisma.maintenanceSchedule.count({ where: { scheduledDate: { gte: today, lte: dayjs().add(7, 'day').toDate() }, lastPerformed: null } }),
         ])
 
-        return NextResponse.json({
+        // Cache stats for 60 seconds to reduce Function Invocations
+        return cachedResponse({
             tickets: {
                 open: openTickets,
                 createdToday: ticketsToday,
@@ -122,7 +124,7 @@ export async function GET() {
                 lowStock: lowStockItems,
             },
             lastUpdated: new Date().toISOString(),
-        })
+        }, { revalidate: 60 })
     } catch (error) {
         console.error('Failed to fetch dashboard stats:', error)
         return NextResponse.json({ error: 'Failed to fetch stats' }, { status: 500 })

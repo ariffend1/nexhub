@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { cachedResponse } from '@/lib/cache-response'
 
 export async function GET() {
     try {
@@ -10,7 +11,7 @@ export async function GET() {
             },
             orderBy: { createdAt: 'desc' }
         })
-        return NextResponse.json(tasks)
+        return cachedResponse(tasks, { revalidate: 60 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 })
     }

@@ -6,6 +6,7 @@ import { logActivity } from '@/lib/audit'
 import { Prisma } from '@prisma/client'
 import { sendEmail } from '@/lib/email'
 import { TicketCreateSchema, TicketUpdateSchema, validateInput } from '@/lib/validations'
+import { cachedResponse } from '@/lib/cache-response'
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
@@ -71,8 +72,8 @@ export async function GET(request: Request) {
             })
         }
 
-        // Default: return array for backward compatibility
-        return NextResponse.json(tickets)
+        // Default: return array with 30s cache
+        return cachedResponse(tickets, { revalidate: 30 })
     } catch {
         console.error('Failed to fetch tickets:')
         return NextResponse.json({ error: 'Failed to fetch tickets' }, { status: 500 })

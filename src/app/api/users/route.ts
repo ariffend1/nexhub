@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { cachedResponse } from '@/lib/cache-response'
 import { hash } from 'bcryptjs'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -33,7 +34,8 @@ export async function GET() {
                 createdAt: true
             }
         })
-        return NextResponse.json(users)
+        // Cache for 60s to reduce Function Invocations
+        return cachedResponse(users, { revalidate: 60 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 })
     }

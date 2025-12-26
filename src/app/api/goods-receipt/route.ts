@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -14,7 +15,7 @@ export async function GET() {
         const receipts = await prisma.goodsReceipt.findMany({
             orderBy: { createdAt: 'desc' }
         })
-        return NextResponse.json(receipts)
+        return cachedResponse(receipts, { revalidate: 60 })
     } catch (error) {
         console.error('Error fetching goods receipts:', error)
         return NextResponse.json({ error: 'Failed to fetch goods receipts' }, { status: 500 })

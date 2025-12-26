@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
@@ -35,7 +36,8 @@ export async function GET(request: Request) {
         const assets = await prisma.asset.findMany({
             orderBy: { createdAt: 'desc' }
         })
-        return NextResponse.json(assets)
+        // Cache list for 60s to reduce Function Invocations
+        return cachedResponse(assets, { revalidate: 60 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch assets' }, { status: 500 })
     }
