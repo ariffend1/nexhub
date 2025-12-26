@@ -11,10 +11,16 @@ export function DashboardRefresh() {
     const [secondsSinceUpdate, setSecondsSinceUpdate] = useState(0)
     const [isRefreshing, setIsRefreshing] = useState(false)
 
+    // DISABLED: Auto-refresh causing React Error #185 (infinite loop)
+    // The router.refresh() resets all client component states, which combined with
+    // SSE reconnection logic and Recharts rendering creates cascade re-renders
+    // TODO: Implement manual refresh button instead of auto-refresh
+    const ENABLE_AUTO_REFRESH = false
+
     useEffect(() => {
         const timer = setInterval(() => {
             setSecondsSinceUpdate((prev) => {
-                if (prev >= 30) {
+                if (ENABLE_AUTO_REFRESH && prev >= 30) {
                     setIsRefreshing(true)
                     router.refresh()
                     // Reset refreshing state after a short delay to allow UI to settle
