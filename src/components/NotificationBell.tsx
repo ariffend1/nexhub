@@ -26,7 +26,11 @@ export default function NotificationBell() {
 
     // Connect to SSE with retry logic
     useEffect(() => {
-        if (!session?.user) return
+        // DISABLED: SSE causing React Error #185 (infinite loop)
+        // TODO: Debug and re-enable after fixing the root cause
+        const ENABLE_SSE = false
+
+        if (!ENABLE_SSE || !session?.user) return
 
         const userId = (session.user as { id?: string }).id
         if (!userId) return
