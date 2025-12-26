@@ -12,8 +12,8 @@ const translations = {
   en: {
     badge: 'Operations Platform',
     subtitle: 'Complete operations platform for modern teams. Manage assets, tickets, inventory, and tasks in one place.',
-    btnDashboard: 'Open Dashboard',
-    btnLogin: 'Login as Admin',
+    btnLogin: 'Login',
+    btnRegister: 'Register',
     featuresTitle: 'Key Features',
     featuresSubtitle: 'Everything your team needs in one platform',
     feature1Title: 'Asset Management',
@@ -38,8 +38,8 @@ const translations = {
   id: {
     badge: 'Platform Operasional',
     subtitle: 'Platform operasional lengkap untuk tim modern. Kelola aset, tiket, inventaris, dan tugas dalam satu tempat.',
-    btnDashboard: 'Buka Dashboard',
-    btnLogin: 'Login sebagai Admin',
+    btnLogin: 'Masuk',
+    btnRegister: 'Daftar',
     featuresTitle: 'Fitur Utama',
     featuresSubtitle: 'Semua yang dibutuhkan tim Anda dalam satu platform',
     feature1Title: 'Manajemen Aset',
@@ -77,8 +77,8 @@ export default function Home() {
           <button
             onClick={() => setLang('en')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${lang === 'en'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-slate-700'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-400 hover:text-white hover:bg-slate-700'
               }`}
           >
             🇺🇸 EN
@@ -86,8 +86,8 @@ export default function Home() {
           <button
             onClick={() => setLang('id')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${lang === 'id'
-                ? 'bg-red-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-slate-700'
+              ? 'bg-red-600 text-white shadow-sm'
+              : 'text-slate-400 hover:text-white hover:bg-slate-700'
               }`}
           >
             🇮🇩 ID
@@ -124,18 +124,18 @@ export default function Home() {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
               <Link
-                href="/dashboard"
+                href="/login"
                 className="group px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 rounded-xl font-bold text-lg transition-all transform hover:scale-105 hover:shadow-lg hover:shadow-blue-500/25 flex items-center justify-center gap-2"
               >
                 <Monitor className="w-5 h-5" />
-                {t.btnDashboard}
+                {t.btnLogin}
               </Link>
               <Link
-                href="/login"
+                href="/register"
                 className="px-8 py-4 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl font-bold text-lg border border-slate-700 hover:border-slate-600 transition-all flex items-center justify-center gap-2 text-slate-300"
               >
                 <Users className="w-5 h-5" />
-                {t.btnLogin}
+                {t.btnRegister}
               </Link>
             </div>
           </div>
