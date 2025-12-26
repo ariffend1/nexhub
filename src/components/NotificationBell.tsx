@@ -20,103 +20,42 @@ export default function NotificationBell() {
     const [isOpen, setIsOpen] = useState(false)
     const [unreadCount, setUnreadCount] = useState(0)
     const [notifications, setNotifications] = useState<Notification[]>([])
-    const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'error' | 'closed'>('connecting')
-    const retryCountRef = useRef(0)
-    const maxRetries = 3
+    const [_isLoading, setIsLoading] = useState(false)
+    const isFetchingRef = useRef(false)
 
-    // Connect to SSE with retry logic
+    // Fetch notifications via polling (every 10 seconds)
+    const fetchNotifications = useCallback(async () => {
+        if (!session?.user || isFetchingRef.current) return
+
+        isFetchingRef.current = true
+        try {
+            const res = await fetch('/api/notifications')
+            if (res.ok) {
+                const data = await res.json()
+                if (Array.isArray(data.notifications)) {
+                    setNotifications(data.notifications)
+                    setUnreadCount(data.unreadCount || 0)
+                }
+            }
+        } catch (error) {
+            console.error('Failed to fetch notifications:', error)
+        } finally {
+            isFetchingRef.current = false
+            setIsLoading(false)
+        }
+    }, [session?.user])
+
+    // Initial fetch and polling
     useEffect(() => {
-        // DISABLED: SSE causing React Error #185 (infinite loop)
-        // TODO: Debug and re-enable after fixing the root cause
-        const ENABLE_SSE = false
+        if (!session?.user) return
 
-        if (!ENABLE_SSE || !session?.user) return
+        setIsLoading(true)
+        fetchNotifications()
 
-        const userId = (session.user as { id?: string }).id
-        if (!userId) return
-
-        let eventSource: EventSource | null = null
-        let retryTimeout: NodeJS.Timeout | null = null
-        let isMounted = true
-
-        const connectSSE = () => {
-            if (!isMounted || retryCountRef.current >= maxRetries) {
-                setConnectionStatus('closed')
-                return
-            }
-
-            try {
-                setConnectionStatus('connecting')
-                eventSource = new EventSource('/api/notifications/sse')
-
-                eventSource.addEventListener('ping', () => {
-                    if (isMounted) {
-                        setConnectionStatus('connected')
-                        retryCountRef.current = 0 // Reset retry count on successful connection
-                    }
-                })
-
-                eventSource.addEventListener('notifications', (event) => {
-                    if (!isMounted) return
-
-                    try {
-                        // Defensive data parsing
-                        if (!event.data || typeof event.data !== 'string') {
-                            console.warn('Invalid SSE data format')
-                            return
-                        }
-
-                        const data = JSON.parse(event.data)
-
-                        // Validate data structure
-                        if (typeof data.unreadCount === 'number' && Array.isArray(data.notifications)) {
-                            setUnreadCount(data.unreadCount)
-                            setNotifications(data.notifications)
-                        } else {
-                            console.warn('Invalid notification data structure', data)
-                        }
-                    } catch (error) {
-                        console.error('Failed to parse notification data:', error)
-                    }
-                })
-
-                eventSource.addEventListener('error', () => {
-                    if (!isMounted) return
-
-                    setConnectionStatus('error')
-                    eventSource?.close()
-
-                    // Exponential backoff: 2s, 4s, 8s
-                    const backoffDelay = Math.min(2000 * Math.pow(2, retryCountRef.current), 8000)
-
-                    if (retryCountRef.current < maxRetries) {
-                        console.log(`SSE connection failed. Retrying in ${backoffDelay}ms (attempt ${retryCountRef.current + 1}/${maxRetries})`)
-
-                        retryTimeout = setTimeout(() => {
-                            if (isMounted) {
-                                retryCountRef.current += 1
-                                connectSSE()
-                            }
-                        }, backoffDelay)
-                    } else {
-                        console.warn('SSE max retries reached. Notification updates disabled.')
-                        setConnectionStatus('closed')
-                    }
-                })
-            } catch (error) {
-                console.error('Failed to create SSE connection:', error)
-                setConnectionStatus('error')
-            }
-        }
-
-        connectSSE()
-
-        return () => {
-            isMounted = false
-            if (retryTimeout) clearTimeout(retryTimeout)
-            if (eventSource) eventSource.close()
-        }
-    }, [session?.user?.id])
+        // Poll every 10 seconds
+        const interval = setInterval(fetchNotifications, 10000)
+        return () => clearInterval(interval)
+    }, [session?.user, fetchNotifications])
 
     const markAsRead = useCallback(async (id?: string) => {
         try {
@@ -187,20 +126,13 @@ export default function NotificationBell() {
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
-                title={`Notifications (${connectionStatus})`}
+                title="Notifications"
             >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
-                )}
-                {/* Connection status indicator */}
-                {connectionStatus === 'error' && (
-                    <span className="absolute bottom-0 right-0 w-2 h-2 bg-yellow-500 rounded-full" title="Connection error - retrying..." />
-                )}
-                {connectionStatus === 'closed' && (
-                    <span className="absolute bottom-0 right-0 w-2 h-2 bg-gray-400 rounded-full" title="Connection closed" />
                 )}
             </button>
 
