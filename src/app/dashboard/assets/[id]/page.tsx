@@ -393,7 +393,7 @@ export default function AssetDetailPage() {
                                                     className="w-full rounded-lg border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-mono"
                                                 />
                                             ) : (
-                                                <p className="font-mono text-slate-900">{(asset as Record<string, string>)[field.key] || '-'}</p>
+                                                <p className="font-mono text-slate-900">{(asset as unknown as Record<string, string>)[field.key] || '-'}</p>
                                             )}
                                         </div>
                                     ))}
