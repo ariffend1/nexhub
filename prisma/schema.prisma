@@ -963,3 +963,53 @@ model StockRequest {
   @@index([type])
   @@index([requestedById])
 }
+
+// ============================================
+// Goods Receipt System (Penerimaan Barang)
+// ============================================
+
+enum GoodsDestinationType {
+  INVENTORY   // Add to stock
+  ASSET       // Create new asset
+}
+
+enum GoodsCondition {
+  GOOD        // Barang baik
+  DAMAGED     // Barang rusak
+  PARTIAL     // Sebagian diterima
+}
+
+model GoodsReceipt {
+  id                String              @id @default(cuid())
+  receiptNumber     String              @unique // Format: GR-YYYYMMDD-XXX
+  
+  // Link to Purchase Request
+  purchaseRequestId String
+  
+  // What was received
+  itemName          String
+  quantityOrdered   Int
+  quantityReceived  Int
+  
+  // Where it goes
+  destinationType   GoodsDestinationType
+  inventoryId       String?             // If goes to Inventory
+  assetId           String?             // If creates new Asset
+  
+  // Verification
+  receivedById      String
+  receivedAt        DateTime            @default(now())
+  condition         GoodsCondition      @default(GOOD)
+  notes             String?
+  
+  // For Asset creation
+  assetSerialNumber String?             // If creating asset
+  assetLocation     String?             // If creating asset
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([purchaseRequestId])
+  @@index([receivedById])
+  @@index([destinationType])
+}

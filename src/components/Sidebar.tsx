@@ -24,6 +24,7 @@ const navigation = [
     { name: 'Stock Requests', href: '/dashboard/stock-requests', icon: Archive, key: 'stock-requests' },
     { name: 'Replacement Requests', href: '/dashboard/replacement-requests', icon: RefreshCw, key: 'replacement-requests' },
     { name: 'Purchase Requests', href: '/dashboard/purchase-requests', icon: ShoppingCart, key: 'purchase-requests' },
+    { name: 'Goods Receipt', href: '/dashboard/goods-receipt', icon: Package, key: 'goods-receipt' },
     { name: 'Master Data', href: '/dashboard/settings/master-data', icon: Database, key: 'master-data' },
     { name: 'Settings', href: '/dashboard/settings', icon: Settings, key: 'settings' },
 ]
