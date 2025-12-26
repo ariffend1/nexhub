@@ -5,7 +5,8 @@ import { authOptions } from '@/lib/auth'
 
 export async function GET(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+    const allowedRoles = ['MANAGER', 'SUPER_ADMIN', 'ADMIN', 'ROOT']
+    if (!session || !allowedRoles.includes(session.user.role)) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -26,7 +27,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+    const allowedRoles = ['MANAGER', 'SUPER_ADMIN', 'ADMIN', 'ROOT']
+    if (!session || !allowedRoles.includes(session.user.role)) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -57,7 +59,8 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+    const allowedRoles = ['MANAGER', 'SUPER_ADMIN', 'ADMIN', 'ROOT']
+    if (!session || !allowedRoles.includes(session.user.role)) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
