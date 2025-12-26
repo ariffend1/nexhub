@@ -12,30 +12,14 @@ export function DashboardRefresh() {
     const [isRefreshing, setIsRefreshing] = useState(false)
     const isRefreshingRef = useRef(false)
 
-    // Auto-refresh every 60 seconds (1 minute)
-    const REFRESH_INTERVAL = 60
-
+    // Track time since last update (NO auto-refresh - causes React Error #185)
     useEffect(() => {
         const timer = setInterval(() => {
-            setSecondsSinceUpdate((prev) => {
-                // Only refresh if not already refreshing (prevents cascade)
-                if (prev >= REFRESH_INTERVAL && !isRefreshingRef.current) {
-                    isRefreshingRef.current = true
-                    setIsRefreshing(true)
-                    router.refresh()
-                    // Reset after delay
-                    setTimeout(() => {
-                        setIsRefreshing(false)
-                        isRefreshingRef.current = false
-                    }, 2000)
-                    return 0
-                }
-                return prev + 1
-            })
+            setSecondsSinceUpdate((prev) => prev + 1)
         }, 1000)
 
         return () => clearInterval(timer)
-    }, [router])
+    }, [])
 
     // Manual refresh handler
     const handleManualRefresh = () => {
@@ -55,7 +39,7 @@ export function DashboardRefresh() {
             onClick={handleManualRefresh}
             disabled={isRefreshing}
             className="flex items-center gap-2 px-3 py-1.5 bg-white/50 backdrop-blur-sm rounded-full border border-slate-200/60 text-xs font-medium text-slate-500 shadow-sm transition-all hover:bg-white hover:shadow-md cursor-pointer disabled:cursor-wait"
-            title={`Auto-refresh every ${REFRESH_INTERVAL}s. Click to refresh now.`}
+            title="Click to refresh dashboard data"
         >
             <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin text-blue-600' : 'text-slate-400'}`} />
             <span className="tabular-nums">
