@@ -57,6 +57,7 @@ export default function TicketsPage() {
     const [editingTicket, setEditingTicket] = useState<Ticket | null>(null)
     const [isTicketCreationEnabled, setIsTicketCreationEnabled] = useState(true)
     const [isTemplatesEnabled, setIsTemplatesEnabled] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
     // Part Request State - Hidden for Simplification
     /*
@@ -572,30 +573,40 @@ export default function TicketsPage() {
                                 id="ticketForm"
                                 onSubmit={async (e) => {
                                     e.preventDefault()
-                                    if (!editingTicket) return
+                                    if (!editingTicket || isSubmitting) return
 
-                                    const data = {
-                                        title: editingTicket.title,
-                                        description: editingTicket.description,
-                                        priority: editingTicket.priority,
-                                        status: editingTicket.status,
-                                        assigneeId: editingTicket.assignee?.id || ''
+                                    // EMPLOYEE cannot save edits to existing tickets
+                                    const isEmployee = session?.user?.role === 'EMPLOYEE'
+                                    const isEditing = !!editingTicket.id
+                                    if (isEmployee && isEditing) return
+
+                                    setIsSubmitting(true)
+                                    try {
+                                        const data = {
+                                            title: editingTicket.title,
+                                            description: editingTicket.description,
+                                            priority: editingTicket.priority,
+                                            status: editingTicket.status,
+                                            assigneeId: editingTicket.assignee?.id || ''
+                                        }
+
+                                        if (editingTicket.id) {
+                                            await fetch('/api/tickets', {
+                                                method: 'PUT',
+                                                body: JSON.stringify({ ...data, id: editingTicket.id }),
+                                            })
+                                        } else {
+                                            await fetch('/api/tickets', {
+                                                method: 'POST',
+                                                body: JSON.stringify(data),
+                                            })
+                                        }
+
+                                        setIsModalOpen(false)
+                                        fetchTickets()
+                                    } finally {
+                                        setIsSubmitting(false)
                                     }
-
-                                    if (editingTicket.id) {
-                                        await fetch('/api/tickets', {
-                                            method: 'PUT',
-                                            body: JSON.stringify({ ...data, id: editingTicket.id }),
-                                        })
-                                    } else {
-                                        await fetch('/api/tickets', {
-                                            method: 'POST',
-                                            body: JSON.stringify(data),
-                                        })
-                                    }
-
-                                    setIsModalOpen(false)
-                                    fetchTickets()
                                 }} className="space-y-5">
                                 <div className="space-y-4">
                                     {/* Templates Section */}
@@ -621,94 +632,106 @@ export default function TicketsPage() {
                                         </div>
                                     )}
 
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Issue Title</label>
-                                        <input
-                                            name="title"
-                                            value={editingTicket?.title || ''}
-                                            onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, title: e.target.value }) : null)}
-                                            placeholder="E.g., Printer not working"
-                                            required
-                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
-                                        />
-                                    </div>
+                                    {(() => {
+                                        const isEmployee = session?.user?.role === 'EMPLOYEE'
+                                        const isEditing = !!editingTicket?.id
+                                        const isReadOnly = isEmployee && isEditing
+                                        return (
+                                            <>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Issue Title</label>
+                                                    <input
+                                                        name="title"
+                                                        value={editingTicket?.title || ''}
+                                                        onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, title: e.target.value }) : null)}
+                                                        placeholder="E.g., Printer not working"
+                                                        required
+                                                        readOnly={isReadOnly}
+                                                        className={`w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none ${isReadOnly ? 'cursor-not-allowed opacity-70' : ''}`}
+                                                    />
+                                                </div>
 
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
-                                        <textarea
-                                            name="description"
-                                            value={editingTicket?.description || ''}
-                                            onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, description: e.target.value }) : null)}
-                                            placeholder="Describe the issue in detail..."
-                                            required
-                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-32 resize-none"
-                                        />
-                                    </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+                                                    <textarea
+                                                        name="description"
+                                                        value={editingTicket?.description || ''}
+                                                        onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, description: e.target.value }) : null)}
+                                                        placeholder="Describe the issue in detail..."
+                                                        required
+                                                        readOnly={isReadOnly}
+                                                        className={`w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-32 resize-none ${isReadOnly ? 'cursor-not-allowed opacity-70' : ''}`}
+                                                    />
+                                                </div>
 
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="block text-sm font-medium text-slate-700 mb-1.5">Priority</label>
-                                            <div className="relative">
-                                                <select
-                                                    name="priority"
-                                                    value={editingTicket?.priority || 'MEDIUM'}
-                                                    onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, priority: e.target.value }) : null)}
-                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
-                                                >
-                                                    <option value="LOW">Low Priority</option>
-                                                    <option value="MEDIUM">Medium Priority</option>
-                                                    <option value="HIGH">High Priority</option>
-                                                    <option value="CRITICAL">Critical</option>
-                                                </select>
-                                                <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Priority</label>
+                                                        <div className="relative">
+                                                            <select
+                                                                name="priority"
+                                                                value={editingTicket?.priority || 'MEDIUM'}
+                                                                onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, priority: e.target.value }) : null)}
+                                                                className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                            >
+                                                                <option value="LOW">Low Priority</option>
+                                                                <option value="MEDIUM">Medium Priority</option>
+                                                                <option value="HIGH">High Priority</option>
+                                                                <option value="CRITICAL">Critical</option>
+                                                            </select>
+                                                            <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                                        </div>
+                                                    </div>
 
-                                        <div>
-                                            <label className="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
-                                            <div className="relative">
-                                                <select
-                                                    name="status"
-                                                    value={editingTicket?.status || 'OPEN'}
-                                                    onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, status: e.target.value }) : null)}
-                                                    disabled={session?.user?.role === 'EMPLOYEE'}
-                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
-                                                >
-                                                    <option value="OPEN">Open</option>
-                                                    <option value="IN_PROGRESS">In Progress</option>
-                                                    <option value="WAITING_FOR_PART">Waiting for Part</option>
-                                                    <option value="RESOLVED">Resolved</option>
-                                                    {/* Only Manager can select Closed manually in modal, or if it's already closed */}
-                                                    {(session?.user?.role === 'MANAGER' || editingTicket?.status === 'CLOSED') && (
-                                                        <option value="CLOSED">Closed</option>
-                                                    )}
-                                                </select>
-                                                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
-                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+                                                        <div className="relative">
+                                                            <select
+                                                                name="status"
+                                                                value={editingTicket?.status || 'OPEN'}
+                                                                onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, status: e.target.value }) : null)}
+                                                                disabled={session?.user?.role === 'EMPLOYEE'}
+                                                                className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                                            >
+                                                                <option value="OPEN">Open</option>
+                                                                <option value="IN_PROGRESS">In Progress</option>
+                                                                <option value="WAITING_FOR_PART">Waiting for Part</option>
+                                                                <option value="RESOLVED">Resolved</option>
+                                                                {/* Only Manager can select Closed manually in modal, or if it's already closed */}
+                                                                {(session?.user?.role === 'MANAGER' || editingTicket?.status === 'CLOSED') && (
+                                                                    <option value="CLOSED">Closed</option>
+                                                                )}
+                                                            </select>
+                                                            <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                                        </div>
+                                                    </div>
+                                                </div>
 
-                                    {editingTicket && (
-                                        <div>
-                                            <label className="block text-sm font-medium text-slate-700 mb-1.5">Assign To</label>
-                                            <div className="relative">
-                                                <select
-                                                    name="assigneeId"
-                                                    value={editingTicket.assignee?.id || ''}
-                                                    onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, assignee: { ...prev.assignee, id: e.target.value, name: '' } }) : null)}
-                                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
-                                                >
-                                                    <option value="">Unassigned</option>
-                                                    {users.map(user => (
-                                                        <option key={user.id} value={user.id}>
-                                                            {user.name} ({user.role})
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                                <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
-                                    )}
+                                                {/* Only show Assign dropdown for non-EMPLOYEE roles */}
+                                                {editingTicket && session?.user?.role !== 'EMPLOYEE' && (
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Assign To</label>
+                                                        <div className="relative">
+                                                            <select
+                                                                name="assigneeId"
+                                                                value={editingTicket.assignee?.id || ''}
+                                                                onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, assignee: { ...prev.assignee, id: e.target.value, name: '' } }) : null)}
+                                                                className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                            >
+                                                                <option value="">Unassigned</option>
+                                                                {users.map(user => (
+                                                                    <option key={user.id} value={user.id}>
+                                                                        {user.name} ({user.role})
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </>
+                                        )
+                                    })()}
                                 </div>
                             </form>
 
@@ -776,13 +799,17 @@ export default function TicketsPage() {
                             >
                                 Cancel
                             </button>
-                            <button
-                                type="submit"
-                                form="ticketForm"
-                                className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-lg shadow-blue-500/30"
-                            >
-                                {editingTicket ? 'Save Changes' : 'Submit Ticket'}
-                            </button>
+                            {/* Hide Save button for EMPLOYEE editing existing tickets */}
+                            {!(session?.user?.role === 'EMPLOYEE' && editingTicket?.id) && (
+                                <button
+                                    type="submit"
+                                    form="ticketForm"
+                                    disabled={isSubmitting}
+                                    className={`px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-lg shadow-blue-500/30 ${isSubmitting ? 'opacity-50 cursor-wait' : ''}`}
+                                >
+                                    {isSubmitting ? 'Submitting...' : (editingTicket?.id ? 'Save Changes' : 'Submit Ticket')}
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div >
