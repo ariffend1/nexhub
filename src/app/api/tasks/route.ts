@@ -14,7 +14,8 @@ export async function GET() {
             },
             orderBy: { createdAt: 'desc' }
         })
-        return cachedResponse(tasks, { revalidate: 60 })
+        // Disable cache for tasks to ensure immediate updates
+        return cachedResponse(tasks, { revalidate: 0 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 })
     }

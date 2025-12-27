@@ -36,8 +36,8 @@ export async function GET(request: Request) {
         const assets = await prisma.asset.findMany({
             orderBy: { createdAt: 'desc' }
         })
-        // Cache list for 60s to reduce Function Invocations
-        return cachedResponse(assets, { revalidate: 60 })
+        // Disable cache for assets to ensure immediate updates
+        return cachedResponse(assets, { revalidate: 0 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch assets' }, { status: 500 })
     }
