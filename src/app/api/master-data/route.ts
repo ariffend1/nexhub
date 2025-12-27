@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { longCachedResponse } from '@/lib/cache-response'
+import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -25,10 +25,11 @@ export async function GET(request: Request) {
             })
             data = categories.map(c => c.category)
         }
-        // Cache for 1 hour since master data rarely changes
-        return longCachedResponse(data)
-    } catch {
-        console.error('Failed to fetch master data:')
+        // Use short cache with SWR to ensure UI reflects changes quickly
+        // but still benefits from some caching for performance.
+        return cachedResponse(data, { revalidate: 10 })
+    } catch (error) {
+        console.error('Failed to fetch master data:', error)
         return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 })
     }
 }

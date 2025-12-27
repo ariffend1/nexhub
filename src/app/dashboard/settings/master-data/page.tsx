@@ -41,7 +41,7 @@ export default function MasterDataPage() {
 
     const fetchCategories = useCallback(async () => {
         try {
-            const res = await fetch('/api/master-data')
+            const res = await fetch(`/api/master-data?t=${Date.now()}`)
             const data = await res.json()
 
             if (Array.isArray(data)) {
@@ -65,7 +65,7 @@ export default function MasterDataPage() {
     async function fetchItems(category: string) {
         setLoading(true)
         try {
-            const res = await fetch(`/api/master-data?type=${category}`)
+            const res = await fetch(`/api/master-data?type=${category}&t=${Date.now()}`)
             const data = await res.json()
             setItems(data)
         } catch {
