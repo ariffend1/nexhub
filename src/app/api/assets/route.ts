@@ -57,8 +57,17 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(asset)
-    } catch {
-        return NextResponse.json({ error: 'Failed to create asset' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Asset Create Error:', error)
+        // Log to audit for debugging
+        try {
+            const session = await getServerSession(authOptions)
+            if (session?.user) {
+                await logActivity((session.user as any).id, 'ERROR_CREATE_ASSET', `Failed to create asset: ${error.message}`)
+            }
+        } catch { }
+
+        return NextResponse.json({ error: `Failed to create asset: ${error.message}` }, { status: 500 })
     }
 }
 
