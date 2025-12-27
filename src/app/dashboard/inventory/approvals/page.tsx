@@ -126,15 +126,15 @@ export default function InventoryApprovalsPage() {
                                     </td>
                                     <td className="px-6 py-4 text-center">
                                         <span className={`flex items-center justify-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${req.status === 'APPROVED' ? 'bg-green-100 text-green-700' :
-                                                req.status === 'REJECTED' ? 'bg-red-100 text-red-700' :
-                                                    'bg-yellow-100 text-yellow-700'
+                                            req.status === 'REJECTED' ? 'bg-red-100 text-red-700' :
+                                                'bg-yellow-100 text-yellow-700'
                                             }`}>
                                             {req.status === 'PENDING' && <Clock className="w-3 h-3" />}
                                             {req.status}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                        {req.status === 'PENDING' && (session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN') && (
+                                        {req.status === 'PENDING' && (session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN' || session?.user?.role === 'ADMIN') && (
                                             <div className="flex justify-end gap-2">
                                                 <button
                                                     onClick={() => handleApproval(req.id, 'APPROVED')}

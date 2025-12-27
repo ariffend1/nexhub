@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN' && session.user.role !== 'ADMIN')) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 

@@ -34,6 +34,9 @@ export async function GET() {
                 createdAt: true
             }
         })
+        // TEMPORARY DEBUG LOG
+        // await logActivity((session?.user as any)?.id || 'system', 'DEBUG_FETCH_USERS', `Fetched ${users.length} users. Role: ${currentUserRole}`)
+
         // Cache for 60s to reduce Function Invocations
         return cachedResponse(users, { revalidate: 60 })
     } catch {

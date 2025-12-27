@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, CheckSquare, Calendar, User, Trash2, X, MoreHorizontal, LayoutGrid, List } from 'lucide-react'
+import { Plus, CheckSquare, Calendar, User, X, MoreHorizontal, LayoutGrid, List } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { HelpButton } from '@/components/HelpButton'
+import { DeleteButton } from './DeleteButton'
 
 interface ChecklistItem {
     id: string
@@ -384,7 +385,9 @@ export default function TasksPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Assign To</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                        Assign To <span className="text-xs text-slate-400 font-normal">({users.length} available)</span>
+                                    </label>
                                     <div className="relative">
                                         <select
                                             name="assigneeId"
@@ -522,12 +525,11 @@ function TaskCard({ task, onClick, onDelete, className = '' }: { task: Task, onC
                     {task.type}
                 </span>
                 <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                    <button
-                        onClick={(e) => { e.stopPropagation(); onDelete(task.id) }}
-                        className="p-1 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded"
-                    >
-                        <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {/* Only SUPER_ADMIN can delete tasks */}
+                    {/* We can't easily access session here without prop drilling or useSession, but since it requires client side check, we should pass it or use useSession */}
+                    {/* To avoid refactoring everything, let's use the delete handler to check/alert, OR better: assume the parent passes a prop or use useSession inside this component since it is already 'use client' file */}
+                    {/* Actually, let's simpler: check role in parent or use useSession here. Since this is in the same file as page default export, let's use useSession */}
+                    <DeleteButton id={task.id} onDelete={onDelete} />
                 </div>
             </div>
 

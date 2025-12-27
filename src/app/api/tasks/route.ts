@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { cachedResponse } from '@/lib/cache-response'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { logActivity } from '@/lib/audit'
 
 export async function GET() {
     try {
@@ -18,6 +21,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+    const session = await getServerSession(authOptions)
+    if (!session || session.user.role === 'EMPLOYEE') {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
+
     try {
         const json = await request.json()
         const { checklists, ...taskData } = json
@@ -45,6 +53,9 @@ export async function POST(request: Request) {
             data: dataToSave,
             include: { checklists: true }
         })
+
+        await logActivity(session.user.id, 'CREATE_TASK', `Created task: ${task.title}`)
+
         return NextResponse.json(task)
     } catch {
         return NextResponse.json({ error: 'Failed to create task' }, { status: 500 })
@@ -52,6 +63,11 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+    const session = await getServerSession(authOptions)
+    if (!session || session.user.role === 'EMPLOYEE') {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
+
     try {
         const json = await request.json()
         const { id, checklists, ...data } = json
@@ -74,15 +90,14 @@ export async function PUT(request: Request) {
                 ...data,
                 assigneeId: data.assigneeId || null,
                 dueDate: data.dueDate || null,
-                // If checklists provided, we might want to handle them. 
-                // For MVP, let's assume we only add new ones or update via separate calls.
-                // But if we want to add new items during edit:
                 checklists: checklists ? {
                     create: checklists.filter((c: any) => !c.id).map((c: any) => ({ content: c.content, isCompleted: c.isCompleted }))
                 } : undefined
             },
             include: { checklists: true }
         })
+
+        await logActivity(session.user.id, 'UPDATE_TASK', `Updated task: ${task.title}. AssigneeId: ${task.assigneeId}`)
         return NextResponse.json(task)
     } catch {
         return NextResponse.json({ error: 'Failed to update task' }, { status: 500 })
@@ -90,15 +105,22 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+    const session = await getServerSession(authOptions)
+    if (!session || (session.user.role !== 'SUPER_ADMIN' && session.user.role !== 'ADMIN' && session.user.role !== 'MANAGER')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
+
     try {
         const { searchParams } = new URL(request.url)
         const id = searchParams.get('id')
 
         if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })
 
-        await prisma.task.delete({
-            where: { id }
-        })
+        const task = await prisma.task.findUnique({ where: { id } })
+        if (task) {
+            await prisma.task.delete({ where: { id } })
+            await logActivity(session.user.id, 'DELETE_TASK', `Deleted task: ${task.title}`)
+        }
 
         return NextResponse.json({ success: true })
     } catch {

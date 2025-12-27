@@ -151,7 +151,7 @@ export default function InventoryPage() {
                         <ClipboardCheck className="mr-2 h-5 w-5" />
                         Stock Opname
                     </button>
-                    {(session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN') && (
+                    {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                         <button
                             onClick={() => router.push('/dashboard/inventory/approvals')}
                             className="flex items-center rounded-xl bg-orange-50 text-orange-700 border border-orange-200 px-5 py-2.5 font-medium hover:bg-orange-100 transition-all shadow-sm"
@@ -238,7 +238,7 @@ export default function InventoryPage() {
                                             >
                                                 <ArrowUp className="w-4 h-4" />
                                             </button>
-                                            {(session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN') && (
+                                            {(session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                                 <button
                                                     onClick={() => { setSelectedItem(item); setIsModalOpen(true) }}
                                                     className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
@@ -247,7 +247,7 @@ export default function InventoryPage() {
                                                     <Edit2 className="w-4 h-4" />
                                                 </button>
                                             )}
-                                            {(session?.user?.role === 'MANAGER' || session?.user?.role === 'SUPER_ADMIN') && (
+                                            {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                                 <button
                                                     onClick={() => handleDelete(item.id)}
                                                     className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
