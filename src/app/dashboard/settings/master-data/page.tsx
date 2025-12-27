@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Plus, Trash2, Loader2, FolderPlus, Calendar } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { Plus, Trash2, Loader2, FolderPlus, Calendar, DatabaseZap } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -26,6 +26,7 @@ export default function MasterDataPage() {
     const [newCategoryName, setNewCategoryName] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isCreatingCategory, setIsCreatingCategory] = useState(false)
+    const [isSeeding, setIsSeeding] = useState(false)
 
     // Auth check
     useEffect(() => {
@@ -37,19 +38,8 @@ export default function MasterDataPage() {
         }
     }, [session, status, router])
 
-    // Initial load
-    useEffect(() => {
-        fetchCategories()
-    }, [])
 
-    // Fetch items when tab changes
-    useEffect(() => {
-        if (activeTab) {
-            fetchItems(activeTab)
-        }
-    }, [activeTab])
-
-    async function fetchCategories() {
+    const fetchCategories = useCallback(async () => {
         try {
             const res = await fetch('/api/master-data')
             const data = await res.json()
@@ -70,7 +60,7 @@ export default function MasterDataPage() {
             console.error('Failed to fetch categories')
             setError('Connection failed. Please restart the server.')
         }
-    }
+    }, [activeTab])
 
     async function fetchItems(category: string) {
         setLoading(true)
@@ -84,6 +74,18 @@ export default function MasterDataPage() {
             setLoading(false)
         }
     }
+
+    // Initial load
+    useEffect(() => {
+        fetchCategories()
+    }, [fetchCategories])
+
+    // Fetch items when tab changes
+    useEffect(() => {
+        if (activeTab) {
+            fetchItems(activeTab)
+        }
+    }, [activeTab])
 
     async function handleAddItem(e: React.FormEvent) {
         e.preventDefault()
@@ -176,6 +178,31 @@ export default function MasterDataPage() {
         }
     }
 
+    async function handleSeedDefaults() {
+        if (!confirm('PENTING: Ini akan menghapus semua Master Data yang ada dan menggantinya dengan data standar (HP, Dell, Laptop, Server, dll). Lanjutkan?')) return
+
+        setIsSeeding(true)
+        setError('')
+        try {
+            const res = await fetch('/api/admin/seed-master-data', {
+                method: 'POST'
+            })
+
+            const data = await res.json()
+            if (res.ok) {
+                alert(data.message || 'Master Data berhasil di-seed!')
+                fetchCategories()
+            } else {
+                setError(data.error || 'Gagal melakukan seeding.')
+            }
+        } catch {
+            console.error('Failed to seed master data')
+            setError('Koneksi gagal saat seeding.')
+        } finally {
+            setIsSeeding(false)
+        }
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-start">
@@ -190,6 +217,19 @@ export default function MasterDataPage() {
                     >
                         <Calendar className="w-4 h-4 mr-2 text-blue-600" />
                         Public Holidays
+                    </button>
+                    <button
+                        onClick={handleSeedDefaults}
+                        disabled={isSeeding}
+                        className="flex items-center px-4 py-2 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl text-sm font-medium hover:bg-amber-100 transition-all shadow-sm disabled:opacity-50"
+                        title="Isi data awal otomatis (Brand, Type, Location)"
+                    >
+                        {isSeeding ? (
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : (
+                            <DatabaseZap className="w-4 h-4 mr-2 text-amber-600" />
+                        )}
+                        Seed Defaults
                     </button>
                     <button
                         onClick={() => setIsCreatingCategory(true)}
