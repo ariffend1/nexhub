@@ -6,9 +6,26 @@ import { authOptions } from '@/lib/auth'
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
-    const type = searchParams.get('type') // This maps to 'category' in DB
+    const type = searchParams.get('type')
+    const bundle = searchParams.get('bundle') === 'true'
 
     try {
+        if (bundle) {
+            // Fetch ALL data at once for "Sat-Set" mode
+            const allData = await prisma.masterData.findMany({
+                orderBy: { name: 'asc' }
+            })
+
+            const categories = Array.from(new Set(allData.map(d => d.category))).sort()
+            const itemsByCategory: Record<string, any[]> = {}
+
+            categories.forEach(cat => {
+                itemsByCategory[cat] = allData.filter(d => d.category === cat)
+            })
+
+            return cachedResponse({ categories, items: itemsByCategory }, { revalidate: 10 })
+        }
+
         let data
         if (type) {
             // Fetch items for a specific category
@@ -25,8 +42,6 @@ export async function GET(request: Request) {
             })
             data = categories.map(c => c.category)
         }
-        // Use short cache with SWR to ensure UI reflects changes quickly
-        // but still benefits from some caching for performance.
         return cachedResponse(data, { revalidate: 10 })
     } catch (error) {
         console.error('Failed to fetch master data:', error)

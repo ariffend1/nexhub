@@ -62,41 +62,55 @@ interface EmployeeData {
 // --- Data Fetching ---
 
 async function getManagerStats(): Promise<ManagerStats> {
-    // 1. Basic Counts
-    const totalTickets = await prisma.ticket.count()
-    const openTickets = await prisma.ticket.count({ where: { status: 'OPEN' } })
-    const resolvedTickets = await prisma.ticket.count({ where: { status: 'RESOLVED' } })
-    const totalAssets = await prisma.asset.count()
+    const [
+        totalTickets,
+        openTickets,
+        resolvedTickets,
+        totalAssets,
+        ticketsByPriority,
+        recentTickets,
+        techStats,
+        pendingRequestsCount,
+        recentRequests
+    ] = await Promise.all([
+        prisma.ticket.count(),
+        prisma.ticket.count({ where: { status: 'OPEN' } }),
+        prisma.ticket.count({ where: { status: 'RESOLVED' } }),
+        prisma.asset.count(),
+        prisma.ticket.groupBy({
+            by: ['priority'],
+            _count: { priority: true }
+        }),
+        prisma.ticket.findMany({
+            take: 5,
+            orderBy: { updatedAt: 'desc' },
+            include: {
+                reporter: { select: { name: true } },
+                assignee: { select: { name: true } }
+            }
+        }),
+        prisma.ticket.groupBy({
+            by: ['assigneeId'],
+            where: {
+                status: 'RESOLVED',
+                assigneeId: { not: null }
+            },
+            _count: { id: true },
+            orderBy: { _count: { id: 'desc' } },
+            take: 5
+        }),
+        prisma.purchaseRequest.count({ where: { status: 'PENDING' } }),
+        prisma.purchaseRequest.findMany({
+            where: { status: 'PENDING' },
+            take: 5,
+            orderBy: { createdAt: 'desc' },
+            include: {
+                requestedBy: { select: { name: true } }
+            }
+        })
+    ])
 
-    // 2. Priority Distribution
-    const ticketsByPriority = await prisma.ticket.groupBy({
-        by: ['priority'],
-        _count: { priority: true }
-    })
-
-    // 3. Recent Activity
-    const recentTickets = await prisma.ticket.findMany({
-        take: 5,
-        orderBy: { updatedAt: 'desc' },
-        include: {
-            reporter: { select: { name: true } },
-            assignee: { select: { name: true } }
-        }
-    })
-
-    // 4. Technician Performance (Top 5 by Resolved Tickets)
-    const techStats = await prisma.ticket.groupBy({
-        by: ['assigneeId'],
-        where: {
-            status: 'RESOLVED',
-            assigneeId: { not: null }
-        },
-        _count: { id: true },
-        orderBy: { _count: { id: 'desc' } },
-        take: 5
-    })
-
-    // Fetch technician names
+    // Parallel fetch technician names for performance
     const techIds = techStats.map((s: { assigneeId: string | null }) => s.assigneeId).filter((id: string | null): id is string => id !== null)
     const technicians = await prisma.user.findMany({
         where: { id: { in: techIds } },
@@ -108,18 +122,6 @@ async function getManagerStats(): Promise<ManagerStats> {
         return {
             name: tech?.name || 'Unknown',
             count: stat._count.id
-        }
-    })
-
-    // 5. Pending Purchase Requests
-    const pendingRequestsCount = await prisma.purchaseRequest.count({ where: { status: 'PENDING' } })
-
-    const recentRequests = await prisma.purchaseRequest.findMany({
-        where: { status: 'PENDING' },
-        take: 5,
-        orderBy: { createdAt: 'desc' },
-        include: {
-            requestedBy: { select: { name: true } }
         }
     })
 
@@ -242,38 +244,100 @@ interface AdminStats {
 }
 
 async function getAdminStats(): Promise<AdminStats> {
-    // 1. System Pulse (DB Check & Latency)
     const start = performance.now()
-    let dbStatus = false
-    try {
-        await prisma.$queryRaw`SELECT 1`
-        dbStatus = true
-    } catch (e) {
-        console.error('DB Health Check Failed', e)
-    }
+
+    // 1. Fetch almost everything in parallel
+    const [
+        dbPing,
+        assetAggregate,
+        users,
+        openTicketsCount,
+        criticalTicketsCount,
+        recentAuditLogs,
+        inventoryTotal,
+        inventoryLow,
+        inventoryEmpty,
+        chatActive,
+        chatWaiting,
+        stockPending,
+        replacementPending,
+        purchasePending,
+        activeCheckouts,
+        overdueCheckouts,
+        activeTasks,
+        overdueTasks,
+        systemSettings
+    ] = await Promise.all([
+        prisma.$queryRaw`SELECT 1`.catch(() => null),
+        prisma.asset.aggregate({ _sum: { price: true } }),
+        prisma.user.findMany({ select: { role: true, isApproved: true } }),
+        prisma.ticket.count({ where: { status: 'OPEN' } }),
+        prisma.ticket.count({ where: { priority: 'CRITICAL', status: { not: 'CLOSED' } } }),
+        prisma.auditLog.findMany({ take: 5, orderBy: { createdAt: 'desc' }, include: { user: { select: { name: true } } } }),
+        prisma.inventory.count(),
+        prisma.inventory.count({ where: { quantity: { lte: 5, gt: 0 } } }),
+        prisma.inventory.count({ where: { quantity: 0 } }),
+        prisma.chatSession.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
+        prisma.chatSession.count({ where: { status: 'OPEN', handlerId: null } }),
+        (prisma as any).stockRequest.count({ where: { status: 'PENDING' } }),
+        (prisma as any).replacementRequest.count({ where: { status: 'PENDING' } }),
+        (prisma as any).purchaseRequest.count({ where: { status: 'PENDING' } }),
+        prisma.equipmentCheckout.count({ where: { actualReturn: null } }),
+        prisma.equipmentCheckout.count({ where: { actualReturn: null, expectedReturn: { lt: new Date() } } }),
+        prisma.task.count({ where: { status: { not: 'DONE' } } }),
+        prisma.task.count({ where: { status: { not: 'DONE' }, dueDate: { lt: new Date() } } }),
+        (prisma as any).systemSettings.findMany().catch(() => [])
+    ])
+
+    const dbStatus = !!dbPing
     const latency = Math.round(performance.now() - start)
 
-    // 2. Hardware Stats (CPU & RAM)
-    const cpus = os.cpus()
-    const cpuModel = cpus[0]?.model || 'Unknown CPU'
-    const cpuCores = cpus.length
+    // 2. Trend Analytics (Last 7 Days) - Optimized range query
+    const timelineStart = new Date()
+    timelineStart.setDate(timelineStart.getDate() - 6)
+    timelineStart.setHours(0, 0, 0, 0)
 
-    const totalMem = os.totalmem()
-    const freeMem = os.freemem()
-    const usedMem = totalMem - freeMem
-    const memUsage = Math.round((usedMem / totalMem) * 100)
+    const [createdTrend, resolvedTrend] = await Promise.all([
+        prisma.ticket.findMany({
+            where: { createdAt: { gte: timelineStart } },
+            select: { createdAt: true }
+        }),
+        prisma.ticket.findMany({
+            where: { status: 'CLOSED', updatedAt: { gte: timelineStart } },
+            select: { updatedAt: true }
+        })
+    ])
 
-    // 3. Asset Valuation
-    const assetAggregate = await prisma.asset.aggregate({
-        _sum: { price: true }
+    const last7Days = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(timelineStart)
+        d.setDate(d.getDate() + i)
+        return d
     })
-    const assetValuation = assetAggregate._sum.price ? Number(assetAggregate._sum.price) : 0
 
-    // 4. User Counts
-    const users = await prisma.user.findMany({
-        select: { role: true, isApproved: true }
+    const trendAnalytics = last7Days.map(date => {
+        const dayStart = new Date(date)
+        const dayEnd = new Date(date)
+        dayEnd.setDate(dayEnd.getDate() + 1)
+
+        return {
+            date: date.toLocaleDateString('id-ID', { weekday: 'short' }),
+            created: createdTrend.filter(t => t.createdAt >= dayStart && t.createdAt < dayEnd).length,
+            resolved: resolvedTrend.filter(t => t.updatedAt! >= dayStart && t.updatedAt! < dayEnd).length
+        }
     })
-    const userCounts = {
+
+    // 3. Process remaining data
+    const hardware = {
+        cpu: { model: os.cpus()[0]?.model || 'Unknown', cores: os.cpus().length },
+        memory: {
+            total: os.totalmem(),
+            free: os.freemem(),
+            used: os.totalmem() - os.freemem(),
+            usagePercentage: Math.round(((os.totalmem() - os.freemem()) / os.totalmem()) * 100)
+        }
+    }
+
+    const userData = {
         total: users.length,
         active: users.filter(u => u.isApproved).length,
         byRole: users.reduce((acc, user) => {
@@ -282,114 +346,29 @@ async function getAdminStats(): Promise<AdminStats> {
         }, {} as Record<string, number>)
     }
 
-    // 5. Ticket Alerts
-    const openTickets = await prisma.ticket.count({ where: { status: 'OPEN' } })
-    const criticalTickets = await prisma.ticket.count({
-        where: { priority: 'CRITICAL', status: { not: 'CLOSED' } }
-    })
-
-    // 6. Security Watch (Audit Logs)
-    const recentAuditLogs = await prisma.auditLog.findMany({
-        take: 5,
-        orderBy: { createdAt: 'desc' },
-        include: {
-            user: { select: { name: true } }
-        }
-    })
-
-    // 7. Inventory Stats
-    const inventoryStats = {
-        totalItems: await prisma.inventory.count(),
-        lowStock: await prisma.inventory.count({ where: { quantity: { lte: 5, gt: 0 } } }),
-        outOfStock: await prisma.inventory.count({ where: { quantity: 0 } })
-    }
-
-    // 8. Chat Stats
-    const chatStats = {
-        activeSessions: await prisma.chatSession.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
-        waitingForHandler: await prisma.chatSession.count({ where: { status: 'OPEN', handlerId: null } })
-    }
-
-    // 9. Request Stats
-    const requestStats = {
-        stockPending: await (prisma as any).stockRequest.count({ where: { status: 'PENDING' } }),
-        replacementPending: await (prisma as any).replacementRequest.count({ where: { status: 'PENDING' } }),
-        purchasePending: await (prisma as any).purchaseRequest.count({ where: { status: 'PENDING' } })
-    }
-
-    // 10. Checkout Stats
-    const activeCheckouts = await prisma.equipmentCheckout.count({ where: { actualReturn: null } })
-    const overdueCheckouts = await prisma.equipmentCheckout.count({
-        where: { actualReturn: null, expectedReturn: { lt: new Date() } }
-    })
-    const checkoutStats = { active: activeCheckouts, overdue: overdueCheckouts }
-
-    // 11. Task Stats
-    const taskStats = {
-        active: await prisma.task.count({ where: { status: { not: 'DONE' } } }),
-        overdue: await prisma.task.count({ where: { status: { not: 'DONE' }, dueDate: { lt: new Date() } } })
-    }
-
-    // 12. Trend Analytics (Last 7 Days)
-    const last7Days = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date()
-        d.setDate(d.getDate() - (6 - i))
-        d.setHours(0, 0, 0, 0)
-        return d
-    })
-
-    const trendAnalytics = await Promise.all(last7Days.map(async (date) => {
-        const nextDay = new Date(date)
-        nextDay.setDate(nextDay.getDate() + 1)
-
-        const created = await prisma.ticket.count({
-            where: { createdAt: { gte: date, lt: nextDay } }
-        })
-        const resolved = await prisma.ticket.count({
-            where: { status: 'CLOSED', updatedAt: { gte: date, lt: nextDay } }
-        })
-
-        return {
-            date: date.toLocaleDateString('id-ID', { weekday: 'short' }),
-            created,
-            resolved
-        }
-    }))
-
-    // 13. Integration Status
-    // Using a more resilient query as SystemSettings keys might vary
-    let settings: any[] = []
-    try {
-        settings = await (prisma as any).systemSettings.findMany()
-    } catch (e) {
-        console.warn('SystemSettings not found or query failed', e)
-    }
-
-    const getVal = (key: string) => settings.find(s => s.key === key)?.value === 'true'
-
-    const integrationStatus = {
-        telegram: getVal('telegram_enabled'),
-        whatsapp: getVal('whatsapp_enabled')
-    }
+    const getVal = (key: string) => systemSettings.find((s: any) => s.key === key)?.value === 'true'
 
     return {
         systemHealth: {
             dbStatus,
             latency,
-            cpu: { model: cpuModel, cores: cpuCores },
-            memory: { total: totalMem, free: freeMem, used: usedMem, usagePercentage: memUsage }
+            cpu: hardware.cpu,
+            memory: hardware.memory
         },
-        assetValuation,
-        userCounts,
-        ticketAlerts: { open: openTickets, critical: criticalTickets },
+        assetValuation: assetAggregate._sum.price ? Number(assetAggregate._sum.price) : 0,
+        userCounts: userData,
+        ticketAlerts: { open: openTicketsCount, critical: criticalTicketsCount },
         recentAuditLogs: recentAuditLogs as unknown as AdminStats['recentAuditLogs'],
-        inventoryStats,
-        chatStats,
-        requestStats,
-        checkoutStats,
-        taskStats,
+        inventoryStats: { totalItems: inventoryTotal, lowStock: inventoryLow, outOfStock: inventoryEmpty },
+        chatStats: { activeSessions: chatActive, waitingForHandler: chatWaiting },
+        requestStats: { stockPending, replacementPending, purchasePending },
+        checkoutStats: { active: activeCheckouts, overdue: overdueCheckouts },
+        taskStats: { active: activeTasks, overdue: overdueTasks },
         trendAnalytics,
-        integrationStatus
+        integrationStatus: {
+            telegram: getVal('telegram_enabled'),
+            whatsapp: getVal('whatsapp_enabled')
+        }
     }
 }
 

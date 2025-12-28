@@ -18,7 +18,7 @@ export default function MasterDataPage() {
     // State
     const [categories, setCategories] = useState<string[]>([])
     const [activeTab, setActiveTab] = useState<string>('')
-    const [items, setItems] = useState<MasterItem[]>([])
+    const [itemsMap, setItemsMap] = useState<Record<string, MasterItem[]>>({})
     const [error, setError] = useState('')
 
     const [loading, setLoading] = useState(true)
@@ -39,53 +39,37 @@ export default function MasterDataPage() {
     }, [session, status, router])
 
 
-    const fetchCategories = useCallback(async () => {
-        try {
-            const res = await fetch(`/api/master-data?t=${Date.now()}`)
-            const data = await res.json()
-
-            if (Array.isArray(data)) {
-                setCategories(data)
-                setError('')
-                // Default to first category if exists and no active tab
-                if (data.length > 0 && !activeTab) {
-                    setActiveTab(data[0])
-                }
-            } else {
-                console.error('Invalid categories data:', data)
-                setCategories([])
-                setError('Failed to load categories. Please restart the server.')
-            }
-        } catch {
-            console.error('Failed to fetch categories')
-            setError('Connection failed. Please restart the server.')
-        }
-    }, [activeTab])
-
-    async function fetchItems(category: string) {
+    const fetchAllData = useCallback(async () => {
         setLoading(true)
         try {
-            const res = await fetch(`/api/master-data?type=${category}&t=${Date.now()}`)
+            const res = await fetch(`/api/master-data?bundle=true&t=${Date.now()}`)
             const data = await res.json()
-            setItems(data)
+
+            if (data && Array.isArray(data.categories)) {
+                setCategories(data.categories)
+                setItemsMap(data.items || {})
+                setError('')
+
+                if (data.categories.length > 0 && !activeTab) {
+                    setActiveTab(data.categories[0])
+                }
+            } else {
+                setError('Failed to load master data. Invalid response format.')
+            }
         } catch {
-            console.error('Failed to fetch items')
+            setError('Connection failed. Please check your internet.')
         } finally {
             setLoading(false)
         }
-    }
-
-    // Initial load
-    useEffect(() => {
-        fetchCategories()
-    }, [fetchCategories])
-
-    // Fetch items when tab changes
-    useEffect(() => {
-        if (activeTab) {
-            fetchItems(activeTab)
-        }
     }, [activeTab])
+
+    // Initial load - Fetch EVERYTHING
+    useEffect(() => {
+        fetchAllData()
+    }, [fetchAllData])
+
+    // Get items for active tab instantly from local storage
+    const activeItems = activeTab ? (itemsMap[activeTab] || []) : []
 
     async function handleAddItem(e: React.FormEvent) {
         e.preventDefault()
@@ -101,7 +85,8 @@ export default function MasterDataPage() {
 
             if (res.ok) {
                 setNewItemName('')
-                fetchItems(activeTab)
+                // Re-fetch everything to keep local state in sync
+                fetchAllData()
             }
         } catch {
             console.error('Failed to add item')
@@ -122,7 +107,7 @@ export default function MasterDataPage() {
         setActiveTab(formattedName)
         setNewCategoryName('')
         setIsCreatingCategory(false)
-        setItems([]) // Empty list for new category
+        // itemsMap for this new category will be empty by default (undefined or [])
     }
 
     async function handleDelete(id: string) {
@@ -135,7 +120,7 @@ export default function MasterDataPage() {
 
             if (res.ok) {
                 setError('')
-                fetchItems(activeTab)
+                fetchAllData()
             } else {
                 const data = await res.json()
                 if (res.status === 400 && data.error) {
@@ -166,7 +151,6 @@ export default function MasterDataPage() {
                 // Switch to another tab if this was active
                 if (activeTab === cat) {
                     setActiveTab(newCategories[0] || '')
-                    setItems([])
                 }
             } else {
                 const data = await res.json()
@@ -191,7 +175,7 @@ export default function MasterDataPage() {
             const data = await res.json()
             if (res.ok) {
                 alert(data.message || 'Master Data berhasil di-seed!')
-                fetchCategories()
+                fetchAllData()
             } else {
                 setError(data.error || 'Gagal melakukan seeding.')
             }
@@ -333,12 +317,12 @@ export default function MasterDataPage() {
                     <div className="space-y-2">
                         {loading ? (
                             <div className="text-center py-8 text-slate-500">Loading...</div>
-                        ) : items.length === 0 ? (
+                        ) : activeItems.length === 0 ? (
                             <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
                                 No items found in this category.
                             </div>
                         ) : (
-                            items.map((item) => (
+                            activeItems.map((item: MasterItem) => (
                                 <div key={item.id} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl hover:border-blue-200 hover:shadow-sm transition-all">
                                     <span className="font-medium text-slate-700">{item.name}</span>
                                     <button
