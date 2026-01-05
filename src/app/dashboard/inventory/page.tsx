@@ -16,6 +16,7 @@ interface InventoryItem {
     minStock: number
     unit: string
     location?: string
+    isVerified: boolean
     createdAt: string
 }
 
@@ -78,6 +79,23 @@ export default function InventoryPage() {
             console.error('Failed to fetch inventory')
         } finally {
             setLoading(false)
+        }
+    }
+
+    async function handleApprove(id: string) {
+        try {
+            const res = await fetch('/api/inventory', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, isVerified: true }),
+            })
+            if (res.ok) {
+                setItems(items.map(i => i.id === id ? { ...i, isVerified: true } : i))
+            } else {
+                alert('Failed to approve item')
+            }
+        } catch (error) {
+            console.error('Failed to approve item:', error)
         }
     }
 
@@ -210,7 +228,14 @@ export default function InventoryPage() {
                                                 <Package className="w-5 h-5" />
                                             </div>
                                             <div>
-                                                <div className="font-bold text-slate-900">{item.name}</div>
+                                                <div className="flex items-center gap-2">
+                                                    <div className="font-bold text-slate-900">{item.name}</div>
+                                                    {!item.isVerified && (
+                                                        <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700 rounded-full animate-pulse">
+                                                            Pending Approval
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <div className="text-xs text-slate-500">{item.description || '-'}</div>
                                             </div>
                                         </div>
@@ -238,6 +263,14 @@ export default function InventoryPage() {
                                             >
                                                 <ArrowUp className="w-4 h-4" />
                                             </button>
+                                            {!item.isVerified && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                                <button
+                                                    onClick={() => handleApprove(item.id)}
+                                                    className="px-2 py-1 text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors"
+                                                >
+                                                    Approve
+                                                </button>
+                                            )}
                                             {(session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                                 <button
                                                     onClick={() => { setSelectedItem(item); setIsModalOpen(true) }}

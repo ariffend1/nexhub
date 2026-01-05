@@ -16,6 +16,7 @@ interface Asset {
     serialNumber: string
     location: string
     status: string
+    isVerified: boolean
     createdAt: string
     purchaseDate?: string
 }
@@ -110,6 +111,22 @@ export default function AssetsPage() {
         } catch (error) {
             console.error('Failed to delete asset:', error)
             alert('Failed to delete asset. Please try again.')
+        }
+    }
+
+    async function handleApprove(id: string) {
+        try {
+            const res = await fetch('/api/assets', {
+                method: 'PUT',
+                body: JSON.stringify({ id, isVerified: true }),
+            })
+            if (res.ok) {
+                setAssets(assets.map(a => a.id === id ? { ...a, isVerified: true } : a))
+            } else {
+                alert('Failed to approve asset')
+            }
+        } catch (error) {
+            console.error('Failed to approve asset:', error)
         }
     }
 
@@ -264,6 +281,11 @@ export default function AssetsPage() {
                                                         'bg-slate-100 text-slate-800'}`}>
                                             {asset.status}
                                         </span>
+                                        {!asset.isVerified && (
+                                            <span className="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-amber-100 text-amber-800 animate-pulse">
+                                                Waiting Approval
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         <div className="flex justify-end gap-2" onClick={e => e.stopPropagation()}>
@@ -274,8 +296,23 @@ export default function AssetsPage() {
                                             >
                                                 <QrCode className="h-4 w-4" />
                                             </button>
-                                            <button onClick={() => handleEdit(asset)} className="text-blue-600 hover:text-blue-900">Edit</button>
-                                            <button onClick={() => handleDelete(asset.id)} className="text-red-600 hover:text-red-900">Delete</button>
+                                            {!asset.isVerified && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                                <button
+                                                    onClick={() => handleApprove(asset.id)}
+                                                    className="text-amber-600 hover:text-amber-900 font-medium text-xs border border-amber-200 bg-amber-50 px-2 py-0.5 rounded"
+                                                >
+                                                    Approve
+                                                </button>
+                                            )}
+                                            {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                                <>
+                                                    <button onClick={() => handleEdit(asset)} className="text-blue-600 hover:text-blue-900">Edit</button>
+                                                    <button onClick={() => handleDelete(asset.id)} className="text-red-600 hover:text-red-900">Delete</button>
+                                                </>
+                                            )}
+                                            {session?.user?.role === 'TECHNICIAN' && !asset.isVerified && (
+                                                <button onClick={() => handleEdit(asset)} className="text-blue-600 hover:text-blue-900">Edit</button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

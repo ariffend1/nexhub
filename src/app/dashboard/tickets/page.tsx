@@ -590,20 +590,31 @@ export default function TicketsPage() {
                                             assigneeId: editingTicket.assignee?.id || ''
                                         }
 
+                                        let res
                                         if (editingTicket.id) {
-                                            await fetch('/api/tickets', {
+                                            res = await fetch('/api/tickets', {
                                                 method: 'PUT',
+                                                headers: { 'Content-Type': 'application/json' },
                                                 body: JSON.stringify({ ...data, id: editingTicket.id }),
                                             })
                                         } else {
-                                            await fetch('/api/tickets', {
+                                            res = await fetch('/api/tickets', {
                                                 method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
                                                 body: JSON.stringify(data),
                                             })
                                         }
 
+                                        if (!res.ok) {
+                                            const errorData = await res.json()
+                                            throw new Error(errorData.error || 'Failed to save ticket')
+                                        }
+
                                         setIsModalOpen(false)
                                         fetchTickets()
+                                    } catch (error: any) {
+                                        console.error('Error saving ticket:', error)
+                                        alert(`Error: ${error.message}`)
                                     } finally {
                                         setIsSubmitting(false)
                                     }
@@ -753,7 +764,8 @@ export default function TicketsPage() {
                                 </div>
                             )}
 
-                            {/* Comments Section - Only show for existing tickets */}\n                            {editingTicket && editingTicket.id && (
+                            {/* Comments Section - Only show for existing tickets */}
+                            {editingTicket && editingTicket.id && (
                                 <div className="border-t border-slate-100 pt-6">
                                     <h3 className="text-lg font-bold text-slate-900 mb-4">Comments</h3>
 

@@ -3,13 +3,23 @@ import { prisma } from '@/lib/prisma'
 import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { logActivity } from '@/lib/audit'
+
 
 export async function GET(request: Request) {
     try {
+        const session = await getServerSession(authOptions)
+        const isManager = session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN'
+
         const items = await prisma.inventory.findMany({
+            where: isManager ? {} : {
+                OR: [
+                    { isVerified: true },
+                    { createdById: (session?.user as any)?.id }
+                ]
+            },
             orderBy: { name: 'asc' }
         })
-        // Cache list for 60s to reduce Function Invocations
         return cachedResponse(items, { revalidate: 60 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch inventory' }, { status: 500 })
@@ -29,6 +39,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Name and SKU are required' }, { status: 400 })
     }
 
+    const user = session.user as any
+    const isTechnician = user.role === 'TECHNICIAN'
+
     try {
         const item = await prisma.inventory.create({
             data: {
@@ -38,49 +51,79 @@ export async function POST(request: Request) {
                 quantity: parseInt(data.quantity) || 0,
                 minStock: parseInt(data.minStock) || 5,
                 unit: data.unit || 'pcs',
-                location: data.location
+                location: data.location,
+                isVerified: !isTechnician, // Auto-verify if not technician
+                createdById: user.id
             }
         })
+
+        await logActivity(user.id, 'CREATE_INVENTORY', `Created inventory item ${item.name}`)
+
         return NextResponse.json(item)
-    } catch {
-        return NextResponse.json({ error: 'Failed to create item' }, { status: 500 })
+    } catch (error: any) {
+        return NextResponse.json({ error: `Failed to create item: ${error.message}` }, { status: 500 })
     }
 }
 
+
 export async function PUT(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-    }
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+    const user = session.user as any
+    const isManager = user.role === 'MANAGER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
 
     const data = await request.json()
+    const { id, ...updateData } = data
 
-    if (!data.id) {
+    if (!id) {
         return NextResponse.json({ error: 'ID is required' }, { status: 400 })
     }
 
     try {
+        // Handle verification metadata
+        if (updateData.isVerified === true) {
+            if (!isManager) {
+                return NextResponse.json({ error: 'Only managers can verify inventory' }, { status: 403 })
+            }
+            updateData.verifiedById = user.id
+            updateData.verifiedAt = new Date()
+        }
+
         const item = await prisma.inventory.update({
-            where: { id: data.id },
+            where: { id },
             data: {
-                name: data.name,
-                description: data.description,
-                sku: data.sku,
-                quantity: data.quantity !== undefined ? parseInt(data.quantity) : undefined,
-                minStock: data.minStock !== undefined ? parseInt(data.minStock) : undefined,
-                unit: data.unit,
-                location: data.location
+                name: updateData.name,
+                description: updateData.description,
+                sku: updateData.sku,
+                quantity: updateData.quantity !== undefined ? parseInt(updateData.quantity) : undefined,
+                minStock: updateData.minStock !== undefined ? parseInt(updateData.minStock) : undefined,
+                unit: updateData.unit,
+                location: updateData.location,
+                isVerified: updateData.isVerified,
+                verifiedById: updateData.verifiedById,
+                verifiedAt: updateData.verifiedAt
             }
         })
+
+        await logActivity(user.id, updateData.isVerified === true ? 'VERIFY_INVENTORY' : 'UPDATE_INVENTORY',
+            `${updateData.isVerified === true ? 'Verified' : 'Updated'} inventory item ${item.name}`)
+
         return NextResponse.json(item)
-    } catch {
-        return NextResponse.json({ error: 'Failed to update item' }, { status: 500 })
+    } catch (error: any) {
+        return NextResponse.json({ error: `Failed to update item: ${error.message}` }, { status: 500 })
     }
 }
 
+
 export async function DELETE(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+    const user = session.user as any
+    const isManager = user.role === 'MANAGER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+
+    if (!isManager) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 
@@ -92,9 +135,13 @@ export async function DELETE(request: Request) {
     }
 
     try {
-        await prisma.inventory.delete({ where: { id } })
+        const item = await prisma.inventory.delete({ where: { id } })
+
+        await logActivity(user.id, 'DELETE_INVENTORY', `Deleted inventory item ${item.name}`)
+
         return NextResponse.json({ success: true })
-    } catch {
-        return NextResponse.json({ error: 'Failed to delete item' }, { status: 500 })
+    } catch (error: any) {
+        return NextResponse.json({ error: `Failed to delete item: ${error.message}` }, { status: 500 })
     }
 }
+

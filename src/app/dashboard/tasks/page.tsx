@@ -20,8 +20,10 @@ interface Task {
     type: string
     status: string
     dueDate: string
+    createdAt: string
     assignee?: { id: string, name: string }
     assigneeId?: string
+    createdBy?: { id: string, name: string }
     checklists: ChecklistItem[]
 }
 
@@ -41,14 +43,16 @@ export default function TasksPage() {
     const [filterType, setFilterType] = useState('ALL')
     const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban')
 
-    useEffect(() => {
-        if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
-            router.push('/dashboard')
-        }
-    }, [session, status, router])
+    // Removed Employee redirect to allow access
+    // API will handle data filtering for Employees
+    // useEffect(() => {
+    //     if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
+    //         router.push('/dashboard')
+    //     }
+    // }, [session, status, router])
 
     useEffect(() => {
-        if (status === 'authenticated' && session?.user?.role !== 'EMPLOYEE') {
+        if (status === 'authenticated') {
             fetchTasks()
             fetchUsers()
         }
@@ -147,6 +151,37 @@ export default function TasksPage() {
         }
     }
 
+    async function handleDeleteChecklistItem(taskId: string, itemId: string) {
+        if (!confirm('Delete this checklist item?')) return
+
+        // Optimistic update
+        setEditingTask(prev => prev ? {
+            ...prev,
+            checklists: prev.checklists.filter(c => c.id !== itemId)
+        } : null)
+
+        setTasks(prev => prev.map(t => {
+            if (t.id === taskId) {
+                return {
+                    ...t,
+                    checklists: t.checklists.filter(c => c.id !== itemId)
+                }
+            }
+            return t
+        }))
+
+        try {
+            await fetch('/api/tasks', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'DELETE_CHECKLIST_ITEM', checklistId: itemId })
+            })
+        } catch (error) {
+            console.error('Failed to delete checklist item', error)
+            fetchTasks() // Revert
+        }
+    }
+
     function handleEdit(task: Task) {
         setEditingTask(task)
         setNewChecklistItems([])
@@ -230,13 +265,16 @@ export default function TasksPage() {
                         </button>
                     </div>
 
-                    <button
-                        onClick={openCreateModal}
-                        className="flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30 font-medium"
-                    >
-                        <Plus className="mr-2 h-4 w-4" />
-                        New Task
-                    </button>
+                    {/* Only Manager/Admin can create tasks */}
+                    {['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') && (
+                        <button
+                            onClick={openCreateModal}
+                            className="flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30 font-medium"
+                        >
+                            <Plus className="mr-2 h-4 w-4" />
+                            New Task
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -268,17 +306,20 @@ export default function TasksPage() {
                                     ))}
                                 </div>
 
-                                <button
-                                    onClick={() => {
-                                        setEditingTask(null)
-                                        setNewChecklistItems([])
-                                        setIsModalOpen(true)
-                                    }}
-                                    className="mt-3 flex items-center justify-center py-2 rounded-xl border border-dashed border-slate-300 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/50 transition-all text-sm font-medium"
-                                >
-                                    <Plus className="w-4 h-4 mr-1.5" />
-                                    Add Task
-                                </button>
+                                {/* Add Task button - only for Manager/Admin */}
+                                {['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') && (
+                                    <button
+                                        onClick={() => {
+                                            setEditingTask(null)
+                                            setNewChecklistItems([])
+                                            setIsModalOpen(true)
+                                        }}
+                                        className="mt-3 flex items-center justify-center py-2 rounded-xl border border-dashed border-slate-300 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/50 transition-all text-sm font-medium"
+                                    >
+                                        <Plus className="w-4 h-4 mr-1.5" />
+                                        Add Task
+                                    </button>
+                                )}
                             </div>
                         ))}
                     </div>
@@ -290,15 +331,18 @@ export default function TasksPage() {
                         {filteredTasks.map(task => (
                             <TaskCard key={task.id} task={task} onClick={() => handleEdit(task)} onDelete={handleDelete} className="h-full" />
                         ))}
-                        <button
-                            onClick={openCreateModal}
-                            className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-slate-300 text-slate-400 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50/50 transition-all group min-h-[200px]"
-                        >
-                            <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-blue-100 flex items-center justify-center mb-3 transition-colors">
-                                <Plus className="w-6 h-6" />
-                            </div>
-                            <span className="font-medium">Create New Task</span>
-                        </button>
+                        {/* Create New Task card - only for Manager/Admin */}
+                        {['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') && (
+                            <button
+                                onClick={openCreateModal}
+                                className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-slate-300 text-slate-400 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50/50 transition-all group min-h-[200px]"
+                            >
+                                <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-blue-100 flex items-center justify-center mb-3 transition-colors">
+                                    <Plus className="w-6 h-6" />
+                                </div>
+                                <span className="font-medium">Create New Task</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             )}
@@ -322,21 +366,35 @@ export default function TasksPage() {
                                 checklists: newChecklistItems.map(content => ({ content }))
                             }
 
-                            if (editingTask) {
-                                await fetch('/api/tasks', {
-                                    method: 'PUT',
-                                    body: JSON.stringify({ ...data, id: editingTask.id, checklists: newChecklistItems.map(content => ({ content })) }),
-                                })
-                            } else {
-                                await fetch('/api/tasks', {
-                                    method: 'POST',
-                                    body: JSON.stringify(data),
-                                })
-                            }
+                            let res
+                            try {
+                                if (editingTask) {
+                                    res = await fetch('/api/tasks', {
+                                        method: 'PUT',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ ...data, id: editingTask.id, checklists: newChecklistItems.map(content => ({ content })) }),
+                                    })
+                                } else {
+                                    res = await fetch('/api/tasks', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(data),
+                                    })
+                                }
 
-                            setIsModalOpen(false)
-                            setNewChecklistItems([])
-                            fetchTasks()
+                                if (!res.ok) {
+                                    const errorData = await res.json()
+                                    const errorMsg = errorData.details || errorData.error || 'Failed to save task'
+                                    throw new Error(errorMsg)
+                                }
+
+                                setIsModalOpen(false)
+                                setNewChecklistItems([])
+                                fetchTasks()
+                            } catch (error: any) {
+                                console.error('Error saving task:', error)
+                                alert(`Error: ${error.message}`)
+                            }
                         }} className="p-6 space-y-5">
                             <div className="space-y-4">
                                 <div>
@@ -454,10 +512,21 @@ export default function TasksPage() {
                                                     <span className={`text-sm flex-1 transition-colors ${item.isCompleted ? 'text-slate-400 line-through' : 'text-slate-700 font-medium'}`}>
                                                         {item.content}
                                                     </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDeleteChecklistItem(editingTask.id, item.id)}
+                                                        className="text-slate-400 hover:text-red-500 hover:bg-red-50 p-1 rounded-md transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                                        title="Delete item"
+                                                    >
+                                                        <X className="w-4 h-4" />
+                                                    </button>
                                                 </div>
                                             ))}
                                         </div>
                                     )}
+
+
+
 
                                     {/* New Items List */}
                                     {newChecklistItems.length > 0 && (
@@ -557,13 +626,20 @@ function TaskCard({ task, onClick, onDelete, className = '' }: { task: Task, onC
                     <User className="w-3 h-3 mr-1.5 text-slate-400" />
                     {task.assignee?.name?.split(' ')[0] || 'Unassigned'}
                 </div>
-                {task.dueDate && (
-                    <div className={`flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded ${new Date(task.dueDate) < new Date() ? 'bg-red-50 text-red-600' : 'bg-slate-50 text-slate-500'
-                        }`}>
-                        <Calendar className="w-3 h-3 mr-1" />
-                        {new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    </div>
-                )}
+                <div className="flex items-center gap-2">
+                    {task.dueDate && (
+                        <div className={`flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded ${new Date(task.dueDate) < new Date() ? 'bg-red-50 text-red-600' : 'bg-slate-50 text-slate-500'
+                            }`}>
+                            <Calendar className="w-3 h-3 mr-1" />
+                            {new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                        </div>
+                    )}
+                </div>
+            </div>
+            {/* Creator info */}
+            <div className="flex items-center justify-between pt-1.5 text-[10px] text-slate-400">
+                <span>By: {task.createdBy?.name?.split(' ')[0] || 'System'}</span>
+                <span>{new Date(task.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
             </div>
         </div>
     )

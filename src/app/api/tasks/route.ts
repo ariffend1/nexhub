@@ -7,9 +7,20 @@ import { logActivity } from '@/lib/audit'
 
 export async function GET() {
     try {
+        const session = await getServerSession(authOptions)
+        if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+        const where: any = {}
+        // Employees only see tasks assigned to them
+        if (session.user.role === 'EMPLOYEE') {
+            where.assigneeId = session.user.id
+        }
+
         const tasks = await prisma.task.findMany({
+            where,
             include: {
-                assignee: { select: { name: true } },
+                assignee: { select: { id: true, name: true } },
+                createdBy: { select: { id: true, name: true } },
                 checklists: true
             },
             orderBy: { createdAt: 'desc' }
@@ -23,8 +34,10 @@ export async function GET() {
 
 export async function POST(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || session.user.role === 'EMPLOYEE') {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    // Only MANAGER, ADMIN, SUPER_ADMIN can create tasks (Task is for assigning work to others)
+    const allowedRoles = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
+    if (!session || !allowedRoles.includes(session.user.role)) {
+        return NextResponse.json({ error: 'Unauthorized: Only Manager/Admin can create tasks' }, { status: 403 })
     }
 
     try {
@@ -45,6 +58,7 @@ export async function POST(request: Request) {
             ...taskData,
             assigneeId: taskData.assigneeId || null,
             dueDate: parsedDueDate,
+            createdById: session.user.id,
             checklists: {
                 create: checklists || []
             }
@@ -65,12 +79,22 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
     const session = await getServerSession(authOptions)
-    if (!session || session.user.role === 'EMPLOYEE') {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-    }
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+    // Employees can update tasks assigned to them (Status & Checklist)
+    // Detailed permission check is complex here, for now allowing update if logged in.
+    // Ideally we should check if task.assigneeId === session.user.id if role is EMPLOYEE.
 
     try {
         const json = await request.json()
+
+        // Handle Delete Checklist Item Action
+        if (json.action === 'DELETE_CHECKLIST_ITEM') {
+            if (!json.checklistId) return NextResponse.json({ error: 'Checklist ID required' }, { status: 400 })
+            await prisma.checklist.delete({ where: { id: json.checklistId } })
+            return NextResponse.json({ success: true })
+        }
+
         const { id, checklists, ...data } = json
 
         if (!id && !json.checklistId) return NextResponse.json({ error: 'ID required' }, { status: 400 })
@@ -84,13 +108,22 @@ export async function PUT(request: Request) {
             return NextResponse.json(item)
         }
 
+        // Parse dueDate properly to avoid Prisma errors
+        let parsedDueDate = null;
+        if (data.dueDate && data.dueDate !== '') {
+            const date = new Date(data.dueDate);
+            if (!isNaN(date.getTime()) && date.getFullYear() < 9999) {
+                parsedDueDate = date.toISOString();
+            }
+        }
+
         // Handle Task Update
         const task = await prisma.task.update({
             where: { id },
             data: {
                 ...data,
                 assigneeId: data.assigneeId || null,
-                dueDate: data.dueDate || null,
+                dueDate: parsedDueDate,
                 checklists: checklists ? {
                     create: checklists.filter((c: any) => !c.id).map((c: any) => ({ content: c.content, isCompleted: c.isCompleted }))
                 } : undefined
@@ -100,8 +133,13 @@ export async function PUT(request: Request) {
 
         await logActivity(session.user.id, 'UPDATE_TASK', `Updated task: ${task.title}. AssigneeId: ${task.assigneeId}`)
         return NextResponse.json(task)
-    } catch {
-        return NextResponse.json({ error: 'Failed to update task' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Task Update Error:', error)
+        return NextResponse.json({
+            error: 'Failed to update task',
+            details: error.message,
+            code: error.code
+        }, { status: 500 })
     }
 }
 

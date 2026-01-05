@@ -205,14 +205,18 @@ export async function PUT(request: Request) {
         // RBAC: Status Update Logic
         if (data.status) {
             const session = await getServerSession(authOptions)
-            const userRole = session?.user?.role
+            const userRole = session?.user?.role || 'EMPLOYEE'
             const userId = session?.user?.id
 
             // Fetch current ticket to check reporter
             const currentTicket = await prisma.ticket.findUnique({ where: { id }, select: { reporterId: true } })
             if (!currentTicket) return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
 
-            if (userRole === 'TECHNICIAN') {
+            const isPowerUser = ['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
+
+            if (isPowerUser) {
+                // Power users can update status freely
+            } else if (userRole === 'TECHNICIAN') {
                 if (data.status === 'CLOSED') {
                     return NextResponse.json({ error: 'Unauthorized: Technicians cannot close tickets. Only the Reporter or Manager can.' }, { status: 403 })
                 }
@@ -224,7 +228,8 @@ export async function PUT(request: Request) {
                 if (currentTicket.reporterId !== userId) {
                     return NextResponse.json({ error: 'Unauthorized: You can only close your own tickets' }, { status: 403 })
                 }
-            } else if (userRole !== 'MANAGER') {
+            } else {
+                // Any other role (or lack thereof)
                 return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
             }
         }

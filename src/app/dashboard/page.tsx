@@ -40,6 +40,8 @@ interface ManagerStats {
     technicianPerformance: { name: string; count: number }[]
     pendingRequestsCount: number
     recentRequests: DashboardPR[]
+    unverifiedAssets: number
+    unverifiedInventory: number
 }
 
 interface DashboardPR {
@@ -60,7 +62,6 @@ interface EmployeeData {
 }
 
 // --- Data Fetching ---
-
 async function getManagerStats(): Promise<ManagerStats> {
     const [
         totalTickets,
@@ -71,7 +72,9 @@ async function getManagerStats(): Promise<ManagerStats> {
         recentTickets,
         techStats,
         pendingRequestsCount,
-        recentRequests
+        recentRequests,
+        unverifiedAssets,
+        unverifiedInventory
     ] = await Promise.all([
         prisma.ticket.count(),
         prisma.ticket.count({ where: { status: 'OPEN' } }),
@@ -107,7 +110,9 @@ async function getManagerStats(): Promise<ManagerStats> {
             include: {
                 requestedBy: { select: { name: true } }
             }
-        })
+        }),
+        prisma.asset.count({ where: { isVerified: false } }),
+        prisma.inventory.count({ where: { isVerified: false } })
     ])
 
     // Parallel fetch technician names for performance
@@ -130,7 +135,9 @@ async function getManagerStats(): Promise<ManagerStats> {
         openTickets,
         resolvedTickets,
         totalAssets,
-        ticketsByPriority,
+        unverifiedAssets,
+        unverifiedInventory,
+        ticketsByPriority: ticketsByPriority as any,
         recentTickets: recentTickets as DashboardTicket[],
         technicianPerformance,
         pendingRequestsCount,
@@ -193,6 +200,8 @@ interface AdminStats {
         }
     }
     assetValuation: number
+    unverifiedAssets: number
+    unverifiedInventory: number
     userCounts: {
         total: number
         active: number
@@ -266,7 +275,9 @@ async function getAdminStats(): Promise<AdminStats> {
         overdueCheckouts,
         activeTasks,
         overdueTasks,
-        systemSettings
+        systemSettings,
+        unverifiedAssets,
+        unverifiedInventory
     ] = await Promise.all([
         prisma.$queryRaw`SELECT 1`.catch(() => null),
         prisma.asset.aggregate({ _sum: { price: true } }),
@@ -286,7 +297,9 @@ async function getAdminStats(): Promise<AdminStats> {
         prisma.equipmentCheckout.count({ where: { actualReturn: null, expectedReturn: { lt: new Date() } } }),
         prisma.task.count({ where: { status: { not: 'DONE' } } }),
         prisma.task.count({ where: { status: { not: 'DONE' }, dueDate: { lt: new Date() } } }),
-        (prisma as any).systemSettings.findMany().catch(() => [])
+        (prisma as any).systemSettings.findMany().catch(() => []),
+        prisma.asset.count({ where: { isVerified: false } }),
+        prisma.inventory.count({ where: { isVerified: false } })
     ])
 
     const dbStatus = !!dbPing
@@ -364,6 +377,8 @@ async function getAdminStats(): Promise<AdminStats> {
         requestStats: { stockPending, replacementPending, purchasePending },
         checkoutStats: { active: activeCheckouts, overdue: overdueCheckouts },
         taskStats: { active: activeTasks, overdue: overdueTasks },
+        unverifiedAssets,
+        unverifiedInventory,
         trendAnalytics,
         integrationStatus: {
             telegram: getVal('telegram_enabled'),
@@ -565,6 +580,35 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
 
             {/* Dashboard Power-Up Section (Trends & Activity) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Approval Queue Widget - New */}
+                {(stats.unverifiedAssets > 0 || stats.unverifiedInventory > 0) && (
+                    <div className="lg:col-span-3 bg-amber-50 border border-amber-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 animate-pulse hover:animate-none transition-all mb-8">
+                        <div className="flex items-center gap-4 text-amber-700">
+                            <div className="p-3 bg-amber-100 rounded-xl">
+                                <ShieldAlert className="w-8 h-8" />
+                            </div>
+                            <div>
+                                <h2 className="text-xl font-bold">Verification Needed</h2>
+                                <p className="text-sm font-medium opacity-80">There are new records waiting for your approval before going live.</p>
+                            </div>
+                        </div>
+                        <div className="flex gap-4">
+                            {stats.unverifiedAssets > 0 && (
+                                <Link href="/dashboard/assets" className="flex items-center gap-3 bg-white border border-amber-200 px-5 py-3 rounded-xl hover:bg-amber-100 transition-colors shadow-sm">
+                                    <div className="text-2xl font-black text-amber-600">{stats.unverifiedAssets}</div>
+                                    <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">Pending<br />Assets</div>
+                                </Link>
+                            )}
+                            {stats.unverifiedInventory > 0 && (
+                                <Link href="/dashboard/inventory" className="flex items-center gap-3 bg-white border border-amber-200 px-5 py-3 rounded-xl hover:bg-amber-100 transition-colors shadow-sm">
+                                    <div className="text-2xl font-black text-amber-600">{stats.unverifiedInventory}</div>
+                                    <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">Pending<br />Inventory</div>
+                                </Link>
+                            )}
+                        </div>
+                    </div>
+                )}
+
                 {/* Ticket Volume Trends */}
                 <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
                     <div className="flex justify-between items-center mb-6">
@@ -830,6 +874,35 @@ function ManagerDashboard({ stats }: { stats: ManagerStats }) {
                 <StatCard title="Total Aset" value={stats.totalAssets} icon={Box} color="text-purple-600" bg="bg-purple-50" border="border-purple-100" />
                 <StatCard title="Pending Requests" value={stats.pendingRequestsCount} icon={ShoppingCart} color="text-orange-600" bg="bg-orange-50" border="border-orange-100" />
             </div>
+
+            {/* Approval Queue Widget - New for Manager */}
+            {(stats.unverifiedAssets > 0 || stats.unverifiedInventory > 0) && (
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 animate-pulse hover:animate-none transition-all">
+                    <div className="flex items-center gap-4 text-amber-700">
+                        <div className="p-3 bg-amber-100 rounded-xl">
+                            <ShieldAlert className="w-8 h-8" />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-bold">Verifikasi Data Baru</h2>
+                            <p className="text-sm font-medium opacity-80">Ada data aset atau inventory baru yang memerlukan persetujuan Anda.</p>
+                        </div>
+                    </div>
+                    <div className="flex gap-4">
+                        {stats.unverifiedAssets > 0 && (
+                            <Link href="/dashboard/assets" className="flex items-center gap-3 bg-white border border-amber-200 px-5 py-3 rounded-xl hover:bg-amber-100 transition-colors shadow-sm">
+                                <div className="text-2xl font-black text-amber-600">{stats.unverifiedAssets}</div>
+                                <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">Aset<br />Pending</div>
+                            </Link>
+                        )}
+                        {stats.unverifiedInventory > 0 && (
+                            <Link href="/dashboard/inventory" className="flex items-center gap-3 bg-white border border-amber-200 px-5 py-3 rounded-xl hover:bg-amber-100 transition-colors shadow-sm">
+                                <div className="text-2xl font-black text-amber-600">{stats.unverifiedInventory}</div>
+                                <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">Inventory<br />Pending</div>
+                            </Link>
+                        )}
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Main Content Column */}

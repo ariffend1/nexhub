@@ -11,21 +11,22 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
-    { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart2, key: 'analytics' },
-    { name: 'Calendar', href: '/dashboard/calendar', icon: Calendar, key: 'calendar' },
-    { name: 'Assets', href: '/dashboard/assets', icon: Box, key: 'assets' },
+    // TEMPORARILY DISABLED - Uncomment when ready
+    // { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart2, key: 'analytics' },
+    // { name: 'Calendar', href: '/dashboard/calendar', icon: Calendar, key: 'calendar' },
+    // { name: 'Assets', href: '/dashboard/assets', icon: Box, key: 'assets' },
     { name: 'Tickets', href: '/dashboard/tickets', icon: Ticket, key: 'tickets' },
     { name: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare, key: 'tasks' },
-    { name: 'Chat Management', href: '/dashboard/chat', icon: MessageCircle, key: 'chat' },
-    { name: 'Equipment Checkout', href: '/dashboard/equipment-checkout', icon: QrCode, key: 'equipment-checkout' },
-    { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench, key: 'maintenance' },
-    { name: 'Knowledge Base', href: '/dashboard/kb', icon: Book, key: 'kb' },
-    { name: 'Inventory', href: '/dashboard/inventory', icon: Package, key: 'inventory' },
-    { name: 'Stock Requests', href: '/dashboard/stock-requests', icon: Archive, key: 'stock-requests' },
-    { name: 'Replacement Requests', href: '/dashboard/replacement-requests', icon: RefreshCw, key: 'replacement-requests' },
-    { name: 'Purchase Requests', href: '/dashboard/purchase-requests', icon: ShoppingCart, key: 'purchase-requests' },
-    { name: 'Goods Receipt', href: '/dashboard/goods-receipt', icon: Package, key: 'goods-receipt' },
-    { name: 'Master Data', href: '/dashboard/settings/master-data', icon: Database, key: 'master-data' },
+    // { name: 'Chat Management', href: '/dashboard/chat', icon: MessageCircle, key: 'chat' },
+    // { name: 'Equipment Checkout', href: '/dashboard/equipment-checkout', icon: QrCode, key: 'equipment-checkout' },
+    // { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench, key: 'maintenance' },
+    // { name: 'Knowledge Base', href: '/dashboard/kb', icon: Book, key: 'kb' },
+    // { name: 'Inventory', href: '/dashboard/inventory', icon: Package, key: 'inventory' },
+    // { name: 'Stock Requests', href: '/dashboard/stock-requests', icon: Archive, key: 'stock-requests' },
+    // { name: 'Replacement Requests', href: '/dashboard/replacement-requests', icon: RefreshCw, key: 'replacement-requests' },
+    // { name: 'Purchase Requests', href: '/dashboard/purchase-requests', icon: ShoppingCart, key: 'purchase-requests' },
+    // { name: 'Goods Receipt', href: '/dashboard/goods-receipt', icon: Package, key: 'goods-receipt' },
+    // { name: 'Master Data', href: '/dashboard/settings/master-data', icon: Database, key: 'master-data' },
     { name: 'Settings', href: '/dashboard/settings', icon: Settings, key: 'settings' },
 ]
 
@@ -102,7 +103,7 @@ export function Sidebar() {
 
                     // Role-based visibility (hard-coded legacy rules)
                     if (user?.role === 'EMPLOYEE') {
-                        return ['Dashboard', 'Tickets', 'Settings'].includes(item.name)
+                        return ['Dashboard', 'Tickets', 'Tasks', 'Settings'].includes(item.name)
                     }
                     if (user?.role === 'TECHNICIAN') {
                         return !['Master Data', 'Purchase Requests'].includes(item.name)

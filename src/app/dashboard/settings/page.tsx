@@ -291,6 +291,7 @@ function AdminSettings() {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [loadingUserId, setLoadingUserId] = useState<string | null>(null)
     const [updatingRoleId, setUpdatingRoleId] = useState<string | null>(null)
+    const [showArchived, setShowArchived] = useState(false)
 
     const currentUserRole = (session?.user as { role?: string })?.role
 
@@ -341,7 +342,7 @@ function AdminSettings() {
     }
 
     async function handleBlock(userId: string, email: string) {
-        if (!confirm(`Block user ${email}?`)) return
+        if (!confirm(`Are you sure you want to deactivate (archive) user ${email}? Use "Show Archived" to restore them later.`)) return
         setLoadingUserId(userId)
         try {
             await fetch(`/api/users/${userId}`, {
@@ -383,13 +384,26 @@ function AdminSettings() {
         return baseRoles
     }
 
+    const filteredUsers = users.filter(user => showArchived ? true : !user.isBlocked)
+
     return (
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
             <div className="flex justify-between items-center">
-                <h2 className="text-xl font-bold text-slate-900">User Access Control</h2>
+                <div className="flex items-center gap-4">
+                    <h2 className="text-xl font-bold text-slate-900">User Access Control</h2>
+                    <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-md border border-slate-200 hover:bg-slate-100 transition-colors">
+                        <input
+                            type="checkbox"
+                            checked={showArchived}
+                            onChange={(e) => setShowArchived(e.target.checked)}
+                            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        Show Archived
+                    </label>
+                </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm flex items-center"
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm flex items-center hover:bg-blue-700 transition-colors"
                 >
                     <Plus className="w-4 h-4 mr-2" />
                     Add User
@@ -407,24 +421,30 @@ function AdminSettings() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                        {users.map(user => {
+                        {filteredUsers.length === 0 ? (
+                            <tr>
+                                <td colSpan={4} className="px-4 py-8 text-center text-slate-500 italic">
+                                    No users found. {showArchived ? '' : 'Try checking "Show Archived".'}
+                                </td>
+                            </tr>
+                        ) : filteredUsers.map(user => {
                             const getStatus = () => {
-                                if (user.isBlocked) return { label: 'BLOCKED', color: 'bg-red-100 text-red-800' }
-                                if (!user.isApproved) return { label: 'PENDING', color: 'bg-yellow-100 text-yellow-800' }
-                                return { label: 'ACTIVE', color: 'bg-green-100 text-green-800' }
+                                if (user.isBlocked) return { label: 'ARCHIVED', color: 'bg-slate-100 text-slate-500 border border-slate-200' }
+                                if (!user.isApproved) return { label: 'PENDING', color: 'bg-yellow-100 text-yellow-800 border border-yellow-200' }
+                                return { label: 'ACTIVE', color: 'bg-green-100 text-green-800 border border-green-200' }
                             }
                             const status = getStatus()
                             const isLoading = loadingUserId === user.id
                             const isUpdatingRole = updatingRoleId === user.id
 
                             return (
-                                <tr key={user.id}>
+                                <tr key={user.id} className={user.isBlocked ? 'bg-slate-50/50' : ''}>
                                     <td className="px-4 py-3">
-                                        <div className="text-sm font-medium text-slate-900">{user.name || 'No Name'}</div>
+                                        <div className={`text-sm font-medium ${user.isBlocked ? 'text-slate-500' : 'text-slate-900'}`}>{user.name || 'No Name'}</div>
                                         <div className="text-sm text-slate-500">{user.email}</div>
                                     </td>
                                     <td className="px-4 py-3">
-                                        {canEditRole(user.role) ? (
+                                        {canEditRole(user.role) && !user.isBlocked ? (
                                             <select
                                                 value={user.role}
                                                 onChange={(e) => handleRoleChange(user.id, e.target.value)}
@@ -436,7 +456,7 @@ function AdminSettings() {
                                                 ))}
                                             </select>
                                         ) : (
-                                            <span className="px-2 py-1 text-xs font-semibold rounded bg-slate-100 text-slate-700">{user.role}</span>
+                                            <span className={`px-2 py-1 text-xs font-semibold rounded bg-slate-100 text-slate-700 ${user.isBlocked ? 'opacity-50' : ''}`}>{user.role}</span>
                                         )}
                                     </td>
                                     <td className="px-4 py-3">
@@ -458,39 +478,44 @@ function AdminSettings() {
                                             <button
                                                 onClick={() => handleBlock(user.id, user.email)}
                                                 disabled={isLoading}
-                                                className={`text-red-600 hover:text-red-900 ${isLoading ? 'opacity-50 cursor-wait' : ''}`}
+                                                className={`text-slate-500 hover:text-red-600 transition-colors ${isLoading ? 'opacity-50 cursor-wait' : ''}`}
+                                                title="Deactivate / Archive User"
                                             >
-                                                {isLoading ? 'Blocking...' : 'Block'}
+                                                {isLoading ? 'Archiving...' : 'Deactivate'}
                                             </button>
                                         )}
                                         {user.isBlocked && (
                                             <button
                                                 onClick={() => handleUnblock(user.id)}
                                                 disabled={isLoading}
-                                                className={`text-green-600 hover:text-green-900 ${isLoading ? 'opacity-50 cursor-wait' : ''}`}
+                                                className={`text-blue-600 hover:text-blue-800 ${isLoading ? 'opacity-50 cursor-wait' : ''}`}
+                                                title="Restore / Activate User"
                                             >
-                                                {isLoading ? 'Unblocking...' : 'Unblock'}
+                                                {isLoading ? 'Restoring...' : 'Activate'}
                                             </button>
                                         )}
-                                        <button
-                                            onClick={async () => {
-                                                const newPass = prompt('Enter new password (or leave blank for auto-generated):')
-                                                const res = await fetch(`/api/users/${user.id}`, {
-                                                    method: 'POST',
-                                                    headers: { 'Content-Type': 'application/json' },
-                                                    body: JSON.stringify({ action: 'reset-password', newPassword: newPass || undefined })
-                                                })
-                                                const data = await res.json()
-                                                if (data.temporaryPassword) {
-                                                    alert(`Password reset! Temporary: ${data.temporaryPassword}`)
-                                                } else {
-                                                    alert('Password reset successfully!')
-                                                }
-                                            }}
-                                            className="text-orange-600 hover:text-orange-900"
-                                        >
-                                            Reset PW
-                                        </button>
+                                        {!user.isBlocked && (
+                                            <button
+                                                onClick={async () => {
+                                                    const newPass = prompt('Enter new password (or leave blank for auto-generated):')
+                                                    if (newPass === null) return
+                                                    const res = await fetch(`/api/users/${user.id}`, {
+                                                        method: 'POST',
+                                                        headers: { 'Content-Type': 'application/json' },
+                                                        body: JSON.stringify({ action: 'reset-password', newPassword: newPass || undefined })
+                                                    })
+                                                    const data = await res.json()
+                                                    if (data.temporaryPassword) {
+                                                        alert(`Password reset! Temporary: ${data.temporaryPassword}`)
+                                                    } else {
+                                                        alert('Password reset successfully!')
+                                                    }
+                                                }}
+                                                className="text-orange-600 hover:text-orange-900"
+                                            >
+                                                Reset PW
+                                            </button>
+                                        )}
                                     </td>
                                 </tr>
                             )

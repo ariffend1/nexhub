@@ -91,7 +91,8 @@ model User {
   // Relations
   ticketsReported Ticket[]  @relation("Reporter")
   ticketsAssigned Ticket[]  @relation("Assignee")
-  tasksAssigned   Task[]
+  tasksAssigned   Task[]    @relation("TaskAssignee")
+  tasksCreated    Task[]    @relation("TaskCreator")
   auditLogs       AuditLog[]
   comments        Comment[]
   notifications   Notification[]
@@ -119,6 +120,12 @@ model User {
   replacementRequestsApproved  ReplacementRequest[] @relation("ReplacementApprover")
   stockRequestsRequested       StockRequest[]       @relation("StockRequester")
   stockRequestsApproved        StockRequest[]       @relation("StockApprover")
+  
+  // Additions for Asset/Inventory Verification Tracking
+  assetsCreated     Asset[]     @relation("AssetCreator")
+  assetsVerified    Asset[]     @relation("AssetVerifier")
+  inventoryCreated  Inventory[] @relation("InventoryCreator")
+  inventoryVerified Inventory[] @relation("InventoryVerifier")
 }
 
 model AuditLog {
@@ -173,6 +180,14 @@ model Asset {
 
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+
+  // Verification Workflow
+  isVerified      Boolean     @default(true) // Default true for legacy data
+  createdById     String?
+  creator         User?       @relation("AssetCreator", fields: [createdById], references: [id])
+  verifiedById    String?
+  verifier        User?       @relation("AssetVerifier", fields: [verifiedById], references: [id])
+  verifiedAt      DateTime?
 
   // Relations
   tickets         Ticket[]
@@ -368,7 +383,11 @@ model Task {
   
   // Relations
   assigneeId      String?
-  assignee        User?       @relation(fields: [assigneeId], references: [id])
+  assignee        User?       @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  
+  // Creator tracking
+  createdById     String?
+  createdBy       User?       @relation("TaskCreator", fields: [createdById], references: [id])
   
   checklists      Checklist[]
 
@@ -377,6 +396,7 @@ model Task {
 
   @@index([assigneeId])
   @@index([status])
+  @@index([createdById])
 }
 
 model Checklist {
@@ -462,6 +482,14 @@ model Inventory {
   
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  // Verification Workflow
+  isVerified    Boolean  @default(true) // Default true for legacy
+  createdById   String?
+  creator       User?    @relation("InventoryCreator", fields: [createdById], references: [id])
+  verifiedById  String?
+  verifier      User?    @relation("InventoryVerifier", fields: [verifiedById], references: [id])
+  verifiedAt    DateTime?
 
   partRequests  PartRequest[]
   stockOpnameItems StockOpnameItem[]

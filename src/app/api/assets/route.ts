@@ -7,9 +7,12 @@ import { logActivity } from '@/lib/audit'
 
 export async function GET(request: Request) {
     try {
+        const session = await getServerSession(authOptions)
         const { searchParams } = new URL(request.url)
         const id = searchParams.get('id')
         const serial = searchParams.get('serial')
+
+        const isManager = session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN'
 
         // Lookup by ID
         if (id) {
@@ -17,16 +20,23 @@ export async function GET(request: Request) {
                 where: { id }
             })
             if (!asset) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
+
+            // Security: Unverified assets only visible to Managers or Creator
+            if (!asset.isVerified && !isManager && asset.createdById !== (session?.user as any)?.id) {
+                return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+            }
+
             return NextResponse.json(asset)
         }
 
-        // Lookup by serial number (for QR scanning)
+        // Lookup by serial number
         if (serial) {
             const assets = await prisma.asset.findMany({
                 where: {
-                    OR: [
-                        { serialNumber: { contains: serial, mode: 'insensitive' } },
-                        { id: serial }
+                    AND: [
+                        { OR: [{ serialNumber: { contains: serial, mode: 'insensitive' } }, { id: serial }] },
+                        // Filter unverified unless Manager or Creator
+                        isManager ? {} : { OR: [{ isVerified: true }, { createdById: (session?.user as any)?.id }] }
                     ]
                 }
             })
@@ -34,9 +44,14 @@ export async function GET(request: Request) {
         }
 
         const assets = await prisma.asset.findMany({
+            where: isManager ? {} : {
+                OR: [
+                    { isVerified: true },
+                    { createdById: (session?.user as any)?.id }
+                ]
+            },
             orderBy: { createdAt: 'desc' }
         })
-        // Disable cache for assets to ensure immediate updates
         return cachedResponse(assets, { revalidate: 0 })
     } catch {
         return NextResponse.json({ error: 'Failed to fetch assets' }, { status: 500 })
@@ -45,38 +60,53 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     try {
-        const json = await request.json()
-        const asset = await prisma.asset.create({
-            data: json
-        })
-
-        // Log activity
         const session = await getServerSession(authOptions)
-        if (session?.user) {
-            await logActivity((session.user as any).id, 'CREATE_ASSET', `Created asset ${asset.name}`)
+        if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+        const json = await request.json()
+        const user = session.user as any
+
+        // Technicians create unverified assets
+        const isTechnician = user.role === 'TECHNICIAN'
+        const data = {
+            ...json,
+            isVerified: !isTechnician, // Auto-verify if not technician (Admin/Manager)
+            createdById: user.id
         }
+
+        const asset = await prisma.asset.create({ data })
+
+        await logActivity(user.id, 'CREATE_ASSET',
+            `Created asset ${asset.name} (Verified: ${asset.isVerified})`)
 
         return NextResponse.json(asset)
     } catch (error: any) {
         console.error('Asset Create Error:', error)
-        // Log to audit for debugging
-        try {
-            const session = await getServerSession(authOptions)
-            if (session?.user) {
-                await logActivity((session.user as any).id, 'ERROR_CREATE_ASSET', `Failed to create asset: ${error.message}`)
-            }
-        } catch { }
-
         return NextResponse.json({ error: `Failed to create asset: ${error.message}` }, { status: 500 })
     }
 }
 
 export async function PUT(request: Request) {
     try {
+        const session = await getServerSession(authOptions)
+        if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
         const json = await request.json()
         const { id, ...data } = json
 
         if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })
+
+        const user = session.user as any
+        const isManager = user.role === 'MANAGER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+
+        // If trying to verify, check permissions
+        if (data.isVerified === true) {
+            if (!isManager) {
+                return NextResponse.json({ error: 'Only managers can verify assets' }, { status: 403 })
+            }
+            data.verifiedById = user.id
+            data.verifiedAt = new Date()
+        }
 
         const asset = await prisma.asset.update({
             where: { id },
@@ -84,16 +114,16 @@ export async function PUT(request: Request) {
         })
 
         // Log activity
-        const session = await getServerSession(authOptions)
-        if (session?.user) {
-            await logActivity((session.user as any).id, 'UPDATE_ASSET', `Updated asset ${asset.name}`)
-        }
+        await logActivity(user.id, data.isVerified === true ? 'VERIFY_ASSET' : 'UPDATE_ASSET',
+            `${data.isVerified === true ? 'Verified' : 'Updated'} asset ${asset.name}`)
 
         return NextResponse.json(asset)
-    } catch {
-        return NextResponse.json({ error: 'Failed to update asset' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Asset Update Error:', error)
+        return NextResponse.json({ error: `Failed to update asset: ${error.message}` }, { status: 500 })
     }
 }
+
 
 export async function DELETE(request: Request) {
     try {
@@ -102,15 +132,20 @@ export async function DELETE(request: Request) {
 
         if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })
 
+        const session = await getServerSession(authOptions)
+        const user = session?.user as any
+        const isManager = user?.role === 'MANAGER' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
+
+        if (!isManager) {
+            return NextResponse.json({ error: 'Only managers can delete assets' }, { status: 403 })
+        }
+
         const asset = await prisma.asset.delete({
             where: { id }
         })
 
         // Log activity
-        const session = await getServerSession(authOptions)
-        if (session?.user) {
-            await logActivity((session.user as any).id, 'DELETE_ASSET', `Deleted asset ${asset.name}`)
-        }
+        await logActivity(user.id, 'DELETE_ASSET', `Deleted asset ${asset.name}`)
 
         return NextResponse.json({ success: true })
     } catch {
