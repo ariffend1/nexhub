@@ -234,8 +234,38 @@ export async function PUT(request: Request) {
             }
         }
 
-        // If assigning a user, set assignedAt
+        // If assigning a user, validate role hierarchy and set assignedAt
         if (data.assigneeId) {
+            const session = await getServerSession(authOptions)
+            const currentUserRole = session?.user?.role || 'EMPLOYEE'
+
+            // Fetch the assignee to check their role
+            const assignee = await prisma.user.findUnique({
+                where: { id: data.assigneeId },
+                select: { role: true }
+            })
+
+            if (!assignee) {
+                return NextResponse.json({ error: 'Assignee not found' }, { status: 404 })
+            }
+
+            // RBAC: Technicians can only assign to other Technicians
+            if (currentUserRole === 'TECHNICIAN') {
+                if (assignee.role !== 'TECHNICIAN') {
+                    return NextResponse.json({
+                        error: 'Unauthorized: Technicians can only assign tickets to other Technicians'
+                    }, { status: 403 })
+                }
+            }
+
+            // Manager and above can assign to Technicians and Managers only (not to Employees or higher admins)
+            const allowedAssigneeRoles = ['TECHNICIAN', 'MANAGER']
+            if (!allowedAssigneeRoles.includes(assignee.role)) {
+                return NextResponse.json({
+                    error: 'Tickets can only be assigned to Technicians or Managers'
+                }, { status: 403 })
+            }
+
             updateData.assignedAt = new Date()
         }
 
