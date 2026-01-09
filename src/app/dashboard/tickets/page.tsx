@@ -587,7 +587,7 @@ export default function TicketsPage() {
                                             description: editingTicket.description,
                                             priority: editingTicket.priority,
                                             status: editingTicket.status,
-                                            assigneeId: editingTicket.assignee?.id || ''
+                                            assigneeId: editingTicket.assignee?.id || null
                                         }
 
                                         let res
@@ -742,11 +742,24 @@ export default function TicketsPage() {
                                                                 className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
                                                             >
                                                                 <option value="">Unassigned</option>
-                                                                {users.map(user => (
-                                                                    <option key={user.id} value={user.id}>
-                                                                        {user.name} ({user.role})
-                                                                    </option>
-                                                                ))}
+                                                                {/* Filter users based on role hierarchy:
+                                                                    - TECHNICIAN can only assign to TECHNICIAN
+                                                                    - MANAGER/ADMIN/SUPER_ADMIN can assign to TECHNICIAN or MANAGER */}
+                                                                {users
+                                                                    .filter(user => {
+                                                                        const currentRole = session?.user?.role
+                                                                        if (currentRole === 'TECHNICIAN') {
+                                                                            // Technicians can only assign to other Technicians
+                                                                            return user.role === 'TECHNICIAN'
+                                                                        }
+                                                                        // Manager and above can assign to Technicians and Managers
+                                                                        return ['TECHNICIAN', 'MANAGER'].includes(user.role)
+                                                                    })
+                                                                    .map(user => (
+                                                                        <option key={user.id} value={user.id}>
+                                                                            {user.name} ({user.role})
+                                                                        </option>
+                                                                    ))}
                                                             </select>
                                                             <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                                                         </div>
