@@ -2,11 +2,12 @@
 
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Lock, Mail, ArrowRight, ShieldCheck } from 'lucide-react'
 
 export default function LoginPage() {
     const router = useRouter()
+    const searchParams = useSearchParams()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
@@ -17,11 +18,13 @@ export default function LoginPage() {
         setLoading(true)
         setError('')
 
+        const portalType = searchParams.get('portal') || 'standard'
+
         try {
             const res = await signIn('credentials', {
                 email,
                 password,
-                portal: 'standard',
+                portal: portalType,
                 redirect: false,
             })
 

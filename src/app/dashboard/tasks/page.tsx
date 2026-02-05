@@ -62,9 +62,11 @@ export default function TasksPage() {
         try {
             const res = await fetch('/api/users')
             const data = await res.json()
-            setUsers(data)
+            // Ensure we always set an array
+            setUsers(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch users')
+            setUsers([])
         }
     }
 
@@ -72,9 +74,11 @@ export default function TasksPage() {
         try {
             const res = await fetch('/api/tasks')
             const data = await res.json()
-            setTasks(data)
+            // Ensure we always set an array, even if API returns error object
+            setTasks(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch tasks')
+            setTasks([])
         } finally {
             setLoading(false)
         }

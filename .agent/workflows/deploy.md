@@ -1,8 +1,12 @@
 ---
-description: How to deploy NexHub to Vercel (Dev & Production)
+description: How to deploy NexHub to Vercel (Development Only)
 ---
 
 # NexHub Deployment Workflow
+
+> [!IMPORTANT]
+> **AKUN AKTIF**: Hanya `ariffend1s-projects` yang digunakan untuk development.
+> **JANGAN SENTUH**: Akun `arifs-projects` sampai ada perintah lebih lanjut.
 
 ## ⚠️ BEFORE DEPLOYING - ALWAYS CHECK THESE FIRST
 
@@ -13,46 +17,30 @@ description: How to deploy NexHub to Vercel (Dev & Production)
 
 ---
 
-## 🌐 Deployment Targets
+## 🌐 Deployment Target
 
-| Environment | Account | Project | URL |
-|-------------|---------|---------|-----|
-| **PROD 1** | `arifs-projects-1bbeb983` | `myid-nexhub` | <https://myid-nexhub.vercel.app> |
-| **PROD 2** | `arifs-projects-1bbeb983` | `idmy-nexhub` | <https://idmy-nexhub.vercel.app> |
-| **DEV** | `arifs-projects-1bbeb983` | `nexhub` | <https://nexhub-dev.vercel.app> |
+| Environment | Account | Project | Token | URL |
+|-------------|---------|---------|-------|-----|
+| **DEV** | `ariffend1s-projects` | `nexhub` | `M2yIJQlxFdEJCdsVDhEmfKXR` | <https://nexhub-id.vercel.app> |
 
 ---
 
 ## 📋 Deployment Steps
 
-### Step 1: Deploy to DEV (nexhub-id)
+### Deploy to DEV (ariffend1s-projects)
 
 // turbo
 
 ```powershell
-npx vercel --token=y83O5Cg9Xn7kFeqwLmiNATY2 --scope=ariffend1s-projects --prod --yes
+npx vercel --token=M2yIJQlxFdEJCdsVDhEmfKXR --scope=ariffend1s-projects --prod --yes
 ```
-
-### Step 2: Deploy to PROD 1 (idmy-nexhub)
-
-// turbo
-
-```powershell
-npx vercel --token=y83O5Cg9Xn7kFeqwLmiNATY2 --scope=arifs-projects --prod --yes 2>&1 | Select-String -Pattern "Production|Error|https://"
-```
-
-### Step 3: Deploy to PROD 2 (myid-nexhub) - IF SEPARATE PROJECT
->
-> Note: If idmy-nexhub and myid-nexhub are aliases on the same project, Step 2 covers both.
-> If they are separate projects, run the deploy command again targeting that project.
 
 ---
 
 ## ✅ Post-Deployment Verification
 
-1. Check DEV: <https://nexhub-id.vercel.app/login>
-2. Check PROD 1: <https://idmy-nexhub.vercel.app/login>
-3. Check PROD 2: <https://myid-nexhub.vercel.app/login>
+1. Open: <https://nexhub-id.vercel.app/login>
+2. Test login with credentials below
 
 ---
 

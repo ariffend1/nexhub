@@ -17,12 +17,14 @@ async function main() {
             password: hashedPassword,
         },
         create: {
+            id: `super_admin_${Date.now()}`,
             email: 'support@nexhub.id',
             name: 'NexHub Super Admin',
             password: hashedPassword,
             role: 'SUPER_ADMIN',
             isApproved: true,
             isBlocked: false,
+            updatedAt: new Date(),
         },
     })
 

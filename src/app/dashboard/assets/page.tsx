@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react'
 import { Plus, Search, Filter, QrCode, X, Download, FileSpreadsheet, Upload, Calendar } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { QRCodeCanvas } from 'qrcode.react'
 import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
 import { HelpButton } from '@/components/HelpButton'
+import { SkeletonTable } from '@/components/Skeleton'
 
 interface Asset {
     id: string
@@ -104,13 +106,14 @@ export default function AssetsPage() {
             const res = await fetch(`/api/assets?id=${id}`, { method: 'DELETE' })
             if (res.ok) {
                 setAssets(assets.filter(a => a.id !== id))
+                toast.success('Asset deleted successfully')
             } else {
                 const error = await res.json()
-                alert(`Failed to delete: ${error.error || 'Unknown error'}`)
+                toast.error(`Failed to delete: ${error.error || 'Unknown error'}`)
             }
         } catch (error) {
             console.error('Failed to delete asset:', error)
-            alert('Failed to delete asset. Please try again.')
+            toast.error('Failed to delete asset. Please try again.')
         }
     }
 
@@ -122,11 +125,13 @@ export default function AssetsPage() {
             })
             if (res.ok) {
                 setAssets(assets.map(a => a.id === id ? { ...a, isVerified: true } : a))
+                toast.success('Asset approved successfully')
             } else {
-                alert('Failed to approve asset')
+                toast.error('Failed to approve asset')
             }
         } catch (error) {
             console.error('Failed to approve asset:', error)
+            toast.error('Failed to approve asset')
         }
     }
 
@@ -252,7 +257,7 @@ export default function AssetsPage() {
                     </thead>
                     <tbody className="bg-white divide-y divide-slate-200">
                         {loading ? (
-                            <tr><td colSpan={6} className="px-6 py-4 text-center">Loading...</td></tr>
+                            <SkeletonTable columns={6} rows={8} />
                         ) : filteredAssets.length === 0 ? (
                             <tr><td colSpan={6} className="px-6 py-4 text-center text-slate-500">
                                 {searchTerm || filterStatus !== 'ALL' ? 'No assets match your search/filter' : 'No assets found'}
@@ -374,20 +379,26 @@ export default function AssetsPage() {
                             const formData = new FormData(e.currentTarget)
                             const data = Object.fromEntries(formData)
 
+                            let res
                             if (editingAsset) {
-                                await fetch('/api/assets', {
+                                res = await fetch('/api/assets', {
                                     method: 'PUT',
                                     body: JSON.stringify({ ...data, id: editingAsset.id }),
                                 })
                             } else {
-                                await fetch('/api/assets', {
+                                res = await fetch('/api/assets', {
                                     method: 'POST',
                                     body: JSON.stringify(data),
                                 })
                             }
 
-                            setIsModalOpen(false)
-                            fetchAssets()
+                            if (res.ok) {
+                                setIsModalOpen(false)
+                                fetchAssets()
+                                toast.success(editingAsset ? 'Asset updated' : 'Asset created')
+                            } else {
+                                toast.error('Failed to save asset')
+                            }
                         }} className="p-6 space-y-5">
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-2">

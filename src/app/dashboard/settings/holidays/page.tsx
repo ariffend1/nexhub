@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Calendar, ChevronLeft, ChevronRight, Info, ArrowLeft, Plus, Trash2, Edit2, Eye, EyeOff, X, Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import dayjs from 'dayjs'
 import 'dayjs/locale/id'
 import { HelpButton } from '@/components/HelpButton'
@@ -84,12 +85,13 @@ export default function HolidaysPage() {
                 setEditingId(null)
                 setForm(defaultForm)
                 fetchHolidays()
+                toast.success(editingId ? 'Holiday updated successfully' : 'Holiday added successfully')
             } else {
                 const data = await res.json()
-                alert(data.error || 'Failed to save')
+                toast.error(data.error || 'Failed to save')
             }
         } catch {
-            alert('Failed to save holiday')
+            toast.error('Failed to save holiday')
         } finally {
             setSaving(false)
         }
@@ -103,8 +105,9 @@ export default function HolidaysPage() {
                 body: JSON.stringify({ id: holiday.id, isEnabled: !holiday.isEnabled })
             })
             fetchHolidays()
+            toast.success(holiday.isEnabled ? 'Holiday disabled' : 'Holiday enabled')
         } catch {
-            alert('Failed to toggle')
+            toast.error('Failed to toggle')
         }
     }
 
@@ -114,12 +117,13 @@ export default function HolidaysPage() {
             const res = await fetch(`/api/holidays?id=${holiday.id}`, { method: 'DELETE' })
             if (res.ok) {
                 fetchHolidays()
+                toast.success('Holiday deleted')
             } else {
                 const data = await res.json()
-                alert(data.error || 'Failed to delete')
+                toast.error(data.error || 'Failed to delete')
             }
         } catch {
-            alert('Failed to delete')
+            toast.error('Failed to delete')
         }
     }
 

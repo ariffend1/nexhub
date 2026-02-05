@@ -14,7 +14,9 @@ import {
     Loader2,
     FileSpreadsheet
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { generatePDFReport } from '@/utils/pdfGenerator'
+import { SkeletonKanban } from '@/components/Skeleton'
 import AttachmentUpload from '@/components/AttachmentUpload'
 import SlaBadge from '@/components/SlaBadge'
 import { exportToExcel, ExportConfigs, formatDateForExport } from '@/lib/excel-export'
@@ -104,9 +106,11 @@ export default function TicketsPage() {
         try {
             const res = await fetch('/api/tickets')
             const data = await res.json()
-            setTickets(data)
+            // Ensure we always set an array, even if API returns error object
+            setTickets(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch tickets')
+            setTickets([])
         } finally {
             setLoading(false)
         }
@@ -116,9 +120,11 @@ export default function TicketsPage() {
         try {
             const res = await fetch('/api/users')
             const data = await res.json()
-            setUsers(data)
+            // Ensure we always set an array
+            setUsers(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch users')
+            setUsers([])
         }
     }
 
@@ -147,9 +153,13 @@ export default function TicketsPage() {
             if (res.ok) {
                 setNewComment('')
                 fetchComments(editingTicket.id)
+                toast.success('Comment added')
+            } else {
+                toast.error('Failed to add comment')
             }
         } catch {
             console.error('Failed to add comment')
+            toast.error('Failed to add comment')
         }
     }
 
@@ -404,8 +414,16 @@ export default function TicketsPage() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-[calc(100vh-100px)]">
-                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+            <div className="h-[calc(100vh-100px)] flex flex-col">
+                <div className="mb-8 flex items-center justify-between">
+                    <div className="space-y-2">
+                        <div className="h-8 w-48 bg-slate-200 rounded animate-pulse" />
+                        <div className="h-4 w-64 bg-slate-200 rounded animate-pulse" />
+                    </div>
+                </div>
+                <div className="flex-1">
+                    <SkeletonKanban />
+                </div>
             </div>
         )
     }
@@ -612,9 +630,10 @@ export default function TicketsPage() {
 
                                         setIsModalOpen(false)
                                         fetchTickets()
+                                        toast.success(editingTicket.id ? 'Ticket updated' : 'Ticket created')
                                     } catch (error: any) {
                                         console.error('Error saving ticket:', error)
-                                        alert(`Error: ${error.message}`)
+                                        toast.error(`Error: ${error.message}`)
                                     } finally {
                                         setIsSubmitting(false)
                                     }
@@ -748,12 +767,18 @@ export default function TicketsPage() {
                                                                 {users
                                                                     .filter(user => {
                                                                         const currentRole = session?.user?.role
+
+                                                                        // Explicit Role Checks
                                                                         if (currentRole === 'TECHNICIAN') {
-                                                                            // Technicians can only assign to other Technicians
                                                                             return user.role === 'TECHNICIAN'
                                                                         }
-                                                                        // Manager and above can assign to Technicians and Managers
-                                                                        return ['TECHNICIAN', 'MANAGER'].includes(user.role)
+
+                                                                        if (['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(currentRole || '')) {
+                                                                            return ['TECHNICIAN', 'MANAGER'].includes(user.role)
+                                                                        }
+
+                                                                        // Default: Show no one if role is unknown or not authorized to assign
+                                                                        return false
                                                                     })
                                                                     .map(user => (
                                                                         <option key={user.id} value={user.id}>

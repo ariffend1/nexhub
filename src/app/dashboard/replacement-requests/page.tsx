@@ -5,6 +5,7 @@ import { Plus, Search, CheckCircle, XCircle, Clock, RefreshCw, X, Loader2, Alert
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { Skeleton, SkeletonText } from '@/components/Skeleton'
 
 interface ReplacementRequest {
     id: string
@@ -228,7 +229,24 @@ export default function ReplacementRequestsPage() {
             {/* List */}
             <div className="grid gap-4">
                 {loading ? (
-                    <div className="text-center py-12 text-slate-500">Memuat data...</div>
+                    Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4 animate-pulse">
+                            <div className="flex justify-between">
+                                <div className="space-y-3">
+                                    <SkeletonText className="w-32" />
+                                    <SkeletonText className="w-64 h-6" />
+                                    <SkeletonText className="w-48" />
+                                </div>
+                                <Skeleton className="w-24 h-8 rounded-lg" />
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+                                <SkeletonText className="w-full" />
+                                <SkeletonText className="w-full" />
+                                <SkeletonText className="w-full" />
+                                <SkeletonText className="w-full" />
+                            </div>
+                        </div>
+                    ))
                 ) : filteredRequests.length === 0 ? (
                     <div className="text-center py-12 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
                         Tidak ada permintaan penggantian.

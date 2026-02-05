@@ -1,0 +1,58 @@
+{
+  "exportedAt": "2026-02-01T00:14:20.621Z",
+  "source": "Neon (weathered-thunder-51617609)",
+  "tables": [
+    {
+      "name": "User",
+      "rows": 7,
+      "skipped": false
+    },
+    {
+      "name": "Ticket",
+      "rows": 13,
+      "skipped": false
+    },
+    {
+      "name": "TicketComment",
+      "rows": 0,
+      "skipped": true
+    },
+    {
+      "name": "TicketAttachment",
+      "rows": 0,
+      "skipped": true
+    },
+    {
+      "name": "Asset",
+      "rows": 5,
+      "skipped": false
+    },
+    {
+      "name": "AssetRequest",
+      "rows": 0,
+      "skipped": true
+    },
+    {
+      "name": "KnowledgeBase",
+      "rows": 0,
+      "skipped": true
+    },
+    {
+      "name": "PersonalNote",
+      "rows": 0,
+      "skipped": true
+    },
+    {
+      "name": "Notification",
+      "rows": 29,
+      "skipped": false
+    },
+    {
+      "name": "ActivityLog",
+      "rows": 0,
+      "skipped": true
+    }
+  ],
+  "totalRows": 54,
+  "duration": 1485
+}

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Plus, QrCode, Package, Clock, CheckCircle, AlertTriangle, Search } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { SkeletonTable } from '@/components/Skeleton'
 
 interface CheckoutItem {
     id: string
@@ -239,7 +240,7 @@ export default function EquipmentCheckoutPage() {
                         </thead>
                         <tbody className="bg-white divide-y divide-slate-200">
                             {loading ? (
-                                <tr><td colSpan={7} className="px-6 py-8 text-center text-slate-500">Loading...</td></tr>
+                                <SkeletonTable columns={7} rows={5} />
                             ) : filteredCheckouts.length === 0 ? (
                                 <tr><td colSpan={7} className="px-6 py-8 text-center text-slate-500">
                                     No checkouts found. Click &quot;New Checkout&quot; to create one.

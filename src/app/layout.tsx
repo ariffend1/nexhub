@@ -43,6 +43,7 @@ import MaintenanceCheck from "@/components/MaintenanceCheck";
 import ChatSystem from "@/components/ChatSystem";
 import PWARegister from "@/components/PWARegister";
 import CommandPalette from "@/components/CommandPalette";
+import { ToastProvider } from "@/components/providers/toast-provider";
 
 export default function RootLayout({
   children,
@@ -59,6 +60,7 @@ export default function RootLayout({
       </head>
       <body className={inter.className} suppressHydrationWarning>
         <Providers>
+          <ToastProvider />
           <PWARegister />
           <CommandPalette />
           <MaintenanceCheck>{children}</MaintenanceCheck>

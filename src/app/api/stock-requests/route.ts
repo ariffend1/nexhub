@@ -110,6 +110,7 @@ export async function POST(request: NextRequest) {
         if (managers.length > 0) {
             await prisma.notification.createMany({
                 data: managers.map(m => ({
+                    id: crypto.randomUUID(),
                     userId: m.id,
                     title: 'Permintaan Stok Baru',
                     message: `${session.user.name} mengajukan permintaan ${type === 'RESTOCK' ? 'restock' : 'item baru'}: "${itemName}" (${requestNumber})`,

@@ -1,0 +1,4642 @@
+[
+  {
+    "id": "cmjwjz1ow0004vdn6fn58gkwn",
+    "userId": "cmjmnb1640000dda1eby48il2",
+    "title": "Pendaftaran User Baru",
+    "message": "fadli (nurcholisfadly@gmail.com) telah mendaftar dan menunggu persetujuan.",
+    "type": "USER_REGISTERED",
+    "isRead": false,
+    "link": "/dashboard/settings?tab=users",
+    "createdAt": "2026-01-02T00:28:59.984Z"
+  },
+  {
+    "id": "cmjwk0fmh0001sgs79x9kmeog",
+    "userId": "cmjmnb1640000dda1eby48il2",
+    "title": "Pendaftaran User Baru",
+    "message": "Satrio (satrio_it@kemasan.com) telah mendaftar dan menunggu persetujuan.",
+    "type": "USER_REGISTERED",
+    "isRead": false,
+    "link": "/dashboard/settings?tab=users",
+    "createdAt": "2026-01-02T00:30:04.697Z"
+  },
+  {
+    "id": "cmjwk5l3a0003sgs7n5glo1w1",
+    "userId": "cmjmnb1640000dda1eby48il2",
+    "title": "Pendaftaran User Baru",
+    "message": "satrio (sattrioenn@gmail.com) telah mendaftar dan menunggu persetujuan.",
+    "type": "USER_REGISTERED",
+    "isRead": false,
+    "link": "/dashboard/settings?tab=users",
+    "createdAt": "2026-01-02T00:34:05.062Z"
+  },
+  {
+    "id": "cmjxohjov0003k18a70vm29k2",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Mati",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T19:23:07.760Z"
+  },
+  {
+    "id": "cmjxoiv6o0003h7py9de1ovys",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Mati",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T19:24:09.313Z"
+  },
+  {
+    "id": "cmjxoivik0005h7pyvozl0tse",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Fatkur Mati\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T19:24:09.740Z"
+  },
+  {
+    "id": "cmjxoj40b0009h7pypopdy4vr",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Mati",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T19:24:20.747Z"
+  },
+  {
+    "id": "cmjxoj469000bh7py7onx5h8s",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Fatkur Mati\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T19:24:20.962Z"
+  },
+  {
+    "id": "cmjxolg7t000hh7pyps0icvp2",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari IMAM KCS-2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxolfvj000fh7py4z27wspf",
+    "createdAt": "2026-01-02T19:26:09.882Z"
+  },
+  {
+    "id": "cmjxomi0i000711k7p93init2",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari IMAM KCS-2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxolfvj000fh7py4z27wspf",
+    "createdAt": "2026-01-02T19:26:58.866Z"
+  },
+  {
+    "id": "cmjxomicp000911k7triyjxsw",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Update Saldo Awal Januari IMAM KCS-2\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxolfvj000fh7py4z27wspf",
+    "createdAt": "2026-01-02T19:26:59.305Z"
+  },
+  {
+    "id": "cmjxouryo000nh7pydl5awdv3",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Bambang Hasil Print Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxoursf000lh7pyy2zaua3m",
+    "createdAt": "2026-01-02T19:33:25.008Z"
+  },
+  {
+    "id": "cmjxowuro0003pn5r11rfsdcc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Bambang Hasil Print Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxoursf000lh7pyy2zaua3m",
+    "createdAt": "2026-01-02T19:35:01.957Z"
+  },
+  {
+    "id": "cmjxowv3x0005pn5re864wov5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Pak Bambang Hasil Print Putus-putus\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxoursf000lh7pyy2zaua3m",
+    "createdAt": "2026-01-02T19:35:02.397Z"
+  },
+  {
+    "id": "cmjxsqyk4000311gsui865bzz",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Mati",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T21:22:25.396Z"
+  },
+  {
+    "id": "cmjxsqyvs000511gsgh8snrmc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Fatkur Mati\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T21:22:25.817Z"
+  },
+  {
+    "id": "cmjxsrbtu000911gsswujqp4k",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Mati",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T21:22:42.594Z"
+  },
+  {
+    "id": "cmjxsrbzo000b11gswyu1h2td",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Fatkur Mati\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T21:22:42.805Z"
+  },
+  {
+    "id": "cmjxsua4f0001zgkgeqqipsfe",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Mati",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T21:25:00.351Z"
+  },
+  {
+    "id": "cmjxsuagf0003zgkg6wrfxv1i",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Fatkur Mati\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxohjcp0001k18abv8bfjvs",
+    "createdAt": "2026-01-02T21:25:00.784Z"
+  },
+  {
+    "id": "cmjxtadl50009zgkg7gyb6u04",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC CCTV AIP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-02T21:37:31.337Z"
+  },
+  {
+    "id": "cmk0gcbww0003kderly6st7q9",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Octa KCS 2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-04T17:58:26.000Z"
+  },
+  {
+    "id": "cmk0gs5h20003p0wzgnhbbhjm",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Tagihan Telepon & Internet Corporate",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-04T18:10:44.151Z"
+  },
+  {
+    "id": "cmk0gsj280007kderrs57kt1d",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Tagihan Telepon & Internet Corporate",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-04T18:11:01.760Z"
+  },
+  {
+    "id": "cmk0gsjec0009kder0pi3isi5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tagihan Telepon & Internet Corporate\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-04T18:11:02.197Z"
+  },
+  {
+    "id": "cmk0gst0m000dkderw3pqrqj6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Tagihan Telepon & Internet Corporate",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-04T18:11:14.662Z"
+  },
+  {
+    "id": "cmk0gst6m000fkderybblnq1h",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tagihan Telepon & Internet Corporate\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-04T18:11:14.879Z"
+  },
+  {
+    "id": "cmk0h13nc0009p0wz646mi2uy",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan Kontrak & Surat Jalan 2025",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0h13hb0007p0wzbs5zons6",
+    "createdAt": "2026-01-04T18:17:41.688Z"
+  },
+  {
+    "id": "cmk0h1lyl000pkderx0as6qy1",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan Kontrak & Surat Jalan 2025",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0h13hb0007p0wzbs5zons6",
+    "createdAt": "2026-01-04T18:18:05.422Z"
+  },
+  {
+    "id": "cmk0h1mai000rkderd3v69pcf",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan Kontrak & Surat Jalan 2025\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0h13hb0007p0wzbs5zons6",
+    "createdAt": "2026-01-04T18:18:05.850Z"
+  },
+  {
+    "id": "cmk0h81st0003ngzd7jwlgpxk",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Octa KCS 2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-04T18:23:05.885Z"
+  },
+  {
+    "id": "cmk0h824n0005ngzdq5x2rfil",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-04T18:23:06.312Z"
+  },
+  {
+    "id": "cmk0hjyen00037nbmun38tahx",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Server Folder KCP 192.168.3.1",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0hjy2u00017nbmewdvhjd5",
+    "createdAt": "2026-01-04T18:32:21.359Z"
+  },
+  {
+    "id": "cmk0hnklx0009ngzd9zb0p8l8",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Server Folder KCP 192.168.3.1\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0hjy2u00017nbmewdvhjd5",
+    "createdAt": "2026-01-04T18:35:10.102Z"
+  },
+  {
+    "id": "cmk0hno1x000dngzdwahzfb7m",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-04T18:35:14.566Z"
+  },
+  {
+    "id": "cmk0i7rqc00033slmc6auui7h",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Mouse & Keyboard Parman LT.4 Tidak Berfungsi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0i7red00013slmtq0x0yux",
+    "createdAt": "2026-01-04T18:50:52.452Z"
+  },
+  {
+    "id": "cmk0i81190001wd5dqmr24jum",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Mouse & Keyboard Parman LT.4 Tidak Berfungsi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0i7red00013slmtq0x0yux",
+    "createdAt": "2026-01-04T18:51:04.510Z"
+  },
+  {
+    "id": "cmk0i81dh0003wd5dtict9nk1",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Mouse & Keyboard Parman LT.4 Tidak Berfungsi\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0i7red00013slmtq0x0yux",
+    "createdAt": "2026-01-04T18:51:04.950Z"
+  },
+  {
+    "id": "cmk0i8h8l0001zegz9zsc1lue",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Mouse & Keyboard Parman LT.4 Tidak Berfungsi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0i7red00013slmtq0x0yux",
+    "createdAt": "2026-01-04T18:51:25.510Z"
+  },
+  {
+    "id": "cmk0i8hkp0003zegzbwqqqx7s",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Mouse & Keyboard Parman LT.4 Tidak Berfungsi\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0i7red00013slmtq0x0yux",
+    "createdAt": "2026-01-04T18:51:25.945Z"
+  },
+  {
+    "id": "cmk0inccu0009wd5dhdkfy0yh",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Deden/Feri Sparepart Kerestart\"",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0inc1b0007wd5dm1a9eitl",
+    "createdAt": "2026-01-04T19:02:59.023Z"
+  },
+  {
+    "id": "cmk0j0wds000fwd5dzchsh885",
+    "userId": "cmjxntoi300027381ay6wbw78",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Amik KCP Program Spare Part",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0j0w80000dwd5dtyixyphz",
+    "createdAt": "2026-01-04T19:13:31.505Z"
+  },
+  {
+    "id": "cmk0jptc60001cknvpuov4dwc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Mouse & Keyboard Parman LT.4 Tidak Berfungsi\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0i7red00013slmtq0x0yux",
+    "createdAt": "2026-01-04T19:32:53.959Z"
+  },
+  {
+    "id": "cmk0juhcn0005cknv7d3bv6q9",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Amik KCP Program Spare Part\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0j0w80000dwd5dtyixyphz",
+    "createdAt": "2026-01-04T19:36:31.704Z"
+  },
+  {
+    "id": "cmk0kntwb00017c7ink1672py",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC CCTV AIP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-04T19:59:20.987Z"
+  },
+  {
+    "id": "cmk0kobdk00057c7il21hqvzd",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC CCTV AIP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-04T19:59:43.641Z"
+  },
+  {
+    "id": "cmk0kobjh00077c7i21o1axo4",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC CCTV AIP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-04T19:59:43.853Z"
+  },
+  {
+    "id": "cmk0koh6w000b7c7ib1jok807",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Deden/Feri Sparepart Kerestart\"\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0inc1b0007wd5dm1a9eitl",
+    "createdAt": "2026-01-04T19:59:51.176Z"
+  },
+  {
+    "id": "cmk0kp9nw00033cb3ymyp4ifs",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Deden/Feri Sparepart Kerestart\"",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0inc1b0007wd5dm1a9eitl",
+    "createdAt": "2026-01-04T20:00:28.076Z"
+  },
+  {
+    "id": "cmk0kp9zt00053cb3hlxlwq6c",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Deden/Feri Sparepart Kerestart\"\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0inc1b0007wd5dm1a9eitl",
+    "createdAt": "2026-01-04T20:00:28.505Z"
+  },
+  {
+    "id": "cmk0l6e8e0003t8sfg1goawye",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Ika KCP Baru",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0l6dw60001t8sfjcgnm4oa",
+    "createdAt": "2026-01-04T20:13:47.151Z"
+  },
+  {
+    "id": "cmk0l7wrf0001ff34mrj95skr",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Ika KCP Baru",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0l6dw60001t8sfjcgnm4oa",
+    "createdAt": "2026-01-04T20:14:57.819Z"
+  },
+  {
+    "id": "cmk0l7x380003ff34gq6y0lkz",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Ika KCP Baru\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0l6dw60001t8sfjcgnm4oa",
+    "createdAt": "2026-01-04T20:14:58.244Z"
+  },
+  {
+    "id": "cmk0m15qc00039koq0wrt3j0g",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Tri Ekspedisi Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0m15ej00019koq8mzdp9av",
+    "createdAt": "2026-01-04T20:37:42.469Z"
+  },
+  {
+    "id": "cmk0m1j1g00015puhc1nghyk3",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Tri Ekspedisi Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0m15ej00019koq8mzdp9av",
+    "createdAt": "2026-01-04T20:37:59.716Z"
+  },
+  {
+    "id": "cmk0m1jdf00035puh4mfv5lw6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Tri Ekspedisi Putus-putus\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0m15ej00019koq8mzdp9av",
+    "createdAt": "2026-01-04T20:38:00.147Z"
+  },
+  {
+    "id": "cmk0m1u2r00075puhipodiwtt",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Tri Ekspedisi Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0m15ej00019koq8mzdp9av",
+    "createdAt": "2026-01-04T20:38:14.019Z"
+  },
+  {
+    "id": "cmk0m1uep00095puhnq7ye9hi",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Tri Ekspedisi Putus-putus\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0m15ej00019koq8mzdp9av",
+    "createdAt": "2026-01-04T20:38:14.449Z"
+  },
+  {
+    "id": "cmk0nezbv0003sqcltrts1yvh",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Ganti Pita Printer",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0neyzt0001sqclj2bee17e",
+    "createdAt": "2026-01-04T21:16:26.972Z"
+  },
+  {
+    "id": "cmk0nto5n0001ndhxyx1ijf0o",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Tri Ekspedisi Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0m15ej00019koq8mzdp9av",
+    "createdAt": "2026-01-04T21:27:52.331Z"
+  },
+  {
+    "id": "cmk0ntohm0003ndhx3b744s4n",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Tri Ekspedisi Putus-putus\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0m15ej00019koq8mzdp9av",
+    "createdAt": "2026-01-04T21:27:52.763Z"
+  },
+  {
+    "id": "cmk0nvx9r0007ndhxodjzovll",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Ganti Pita Printer\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0neyzt0001sqclj2bee17e",
+    "createdAt": "2026-01-04T21:29:37.456Z"
+  },
+  {
+    "id": "cmk0obbc40003qp51661uofz1",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mas Fatkur Hasil Print Buram",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0obb0f0001qp51evvyzrse",
+    "createdAt": "2026-01-04T21:41:35.524Z"
+  },
+  {
+    "id": "cmk0rbpvf0003j2og7kk3o7fq",
+    "userId": "cmjxntoi300027381ay6wbw78",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Hapus Surat Jalan Selvia KCN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0rbpjk0001j2og4ew3ilr9",
+    "createdAt": "2026-01-04T23:05:53.211Z"
+  },
+  {
+    "id": "cmk0rc8yc00039auibi0kmpvl",
+    "userId": "cmjxntoi300027381ay6wbw78",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Hapus Surat Jalan Selvia KCN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0rbpjk0001j2og4ew3ilr9",
+    "createdAt": "2026-01-04T23:06:17.941Z"
+  },
+  {
+    "id": "cmk0rc9ap00059auivgp5kjtx",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Hapus Surat Jalan Selvia KCN\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0rbpjk0001j2og4ew3ilr9",
+    "createdAt": "2026-01-04T23:06:18.385Z"
+  },
+  {
+    "id": "cmk0rjsor00099aui3v2236mw",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mas Fatkur Hasil Print Buram\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0obb0f0001qp51evvyzrse",
+    "createdAt": "2026-01-04T23:12:10.108Z"
+  },
+  {
+    "id": "cmk0rkqjw0001mymeldo6djg2",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Bu Fitri Lantai 2 Request Ganti Peswat Telvon\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0mlbiy0001mpofid7b77eb",
+    "createdAt": "2026-01-04T23:12:53.996Z"
+  },
+  {
+    "id": "cmk0rl1yx000h9auic3v2ywnt",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Bu Fitri Lantai 2 Request Ganti Peswat Telvon\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0mlbiy0001mpofid7b77eb",
+    "createdAt": "2026-01-04T23:13:08.793Z"
+  },
+  {
+    "id": "cmk0rld5y0007j2og3hzsq23p",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Bu Fitri Lantai 2 Request Ganti Peswat Telvon",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0mlbiy0001mpofid7b77eb",
+    "createdAt": "2026-01-04T23:13:23.302Z"
+  },
+  {
+    "id": "cmk0rldhs0009j2og4jn790fu",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Bu Fitri Lantai 2 Request Ganti Peswat Telvon\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0mlbiy0001mpofid7b77eb",
+    "createdAt": "2026-01-04T23:13:23.728Z"
+  },
+  {
+    "id": "cmk0rlr8k0005mymeuifclbys",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mas Fatkur Hasil Print Buram",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0obb0f0001qp51evvyzrse",
+    "createdAt": "2026-01-04T23:13:41.540Z"
+  },
+  {
+    "id": "cmk0rlrek0007mymek3dg436w",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mas Fatkur Hasil Print Buram\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0obb0f0001qp51evvyzrse",
+    "createdAt": "2026-01-04T23:13:41.756Z"
+  },
+  {
+    "id": "cmk0rp877000hj2ogfy88k5cc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Inkjet AIP Muncul Error",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0rp818000fj2og0c4zwp74",
+    "createdAt": "2026-01-04T23:16:23.492Z"
+  },
+  {
+    "id": "cmk0s7zyk000nj2ogdel12lfg",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Inkjet AIP Muncul Error",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0rp818000fj2og0c4zwp74",
+    "createdAt": "2026-01-04T23:30:59.277Z"
+  },
+  {
+    "id": "cmk0s80a9000pj2ogbnyn5vl0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Inkjet AIP Muncul Error\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0rp818000fj2og0c4zwp74",
+    "createdAt": "2026-01-04T23:30:59.697Z"
+  },
+  {
+    "id": "cmk0sbuod000tj2ogain7kxwh",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Deden/Feri Sparepart Kerestart\"\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0inc1b0007wd5dm1a9eitl",
+    "createdAt": "2026-01-04T23:33:59.053Z"
+  },
+  {
+    "id": "cmk0sjvyh0001m6n9s7gy3n4r",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tagihan Telepon & Internet Corporate\" is now CLOSED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-04T23:40:13.962Z"
+  },
+  {
+    "id": "cmk0smla2000xj2oguj2jb2r7",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Octa KCS 2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-04T23:42:20.090Z"
+  },
+  {
+    "id": "cmk0smls0000zj2og7nxswctq",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now WAITING_FOR_PART",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-04T23:42:20.522Z"
+  },
+  {
+    "id": "cmk0t8y59000bfuhk57n11qo6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Fitri marketing",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0t8xth0009fuhkqt2w7q6o",
+    "createdAt": "2026-01-04T23:59:43.198Z"
+  },
+  {
+    "id": "cmk0t99lx0001hbm04de2tqrr",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Fitri marketing",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0t8xth0009fuhkqt2w7q6o",
+    "createdAt": "2026-01-04T23:59:58.054Z"
+  },
+  {
+    "id": "cmk0t99xr0003hbm0w0kt2ztc",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Fitri marketing\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0t8xth0009fuhkqt2w7q6o",
+    "createdAt": "2026-01-04T23:59:58.480Z"
+  },
+  {
+    "id": "cmk0t9t420007hbm0obwd6f97",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Fitri marketing\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0t8xth0009fuhkqt2w7q6o",
+    "createdAt": "2026-01-05T00:00:23.330Z"
+  },
+  {
+    "id": "cmk0tabbi000bhbm09pa57frj",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari IMAM KCS-2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxolfvj000fh7py4z27wspf",
+    "createdAt": "2026-01-05T00:00:46.926Z"
+  },
+  {
+    "id": "cmk0tabhg000dhbm0p3n56bic",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Update Saldo Awal Januari IMAM KCS-2\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxolfvj000fh7py4z27wspf",
+    "createdAt": "2026-01-05T00:00:47.140Z"
+  },
+  {
+    "id": "cmk0uytvk0001cnpz389pu9cp",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Fitri marketing\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0t8xth0009fuhkqt2w7q6o",
+    "createdAt": "2026-01-05T00:47:50.336Z"
+  },
+  {
+    "id": "cmk0uzg940005cnpzg3vc7dnl",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Fitri marketing\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0t8xth0009fuhkqt2w7q6o",
+    "createdAt": "2026-01-05T00:48:19.337Z"
+  },
+  {
+    "id": "cmk0vpjrt0001zqjdyi6hfx1c",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Octa KCS 2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-05T01:08:36.954Z"
+  },
+  {
+    "id": "cmk0vpk3z0003zqjd4nm4du74",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now WAITING_FOR_PART",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-05T01:08:37.391Z"
+  },
+  {
+    "id": "cmk0vu26k000110sbkovk2gdu",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Ika KCP Baru",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0l6dw60001t8sfjcgnm4oa",
+    "createdAt": "2026-01-05T01:12:07.436Z"
+  },
+  {
+    "id": "cmk0vu2j7000310sbcb5s0yyi",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Ika KCP Baru\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0l6dw60001t8sfjcgnm4oa",
+    "createdAt": "2026-01-05T01:12:07.892Z"
+  },
+  {
+    "id": "cmk0xi8430001w2e3re13147n",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Octa KCS 2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-05T01:58:54.483Z"
+  },
+  {
+    "id": "cmk0xi8fz0003w2e3gwohyi4r",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now WAITING_FOR_PART",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-05T01:58:54.911Z"
+  },
+  {
+    "id": "cmk1wf48b00031jywvri6w2ll",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Pak Wono",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wf3wk00011jywq14ylnss",
+    "createdAt": "2026-01-05T18:16:16.043Z"
+  },
+  {
+    "id": "cmk1wih180001eg3pfepbhu4h",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Pak Wono\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wf3wk00011jywq14ylnss",
+    "createdAt": "2026-01-05T18:18:52.605Z"
+  },
+  {
+    "id": "cmk1wkltw0005eg3pntp8m17i",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC CCTV AIP\" is now WAITING_FOR_PART",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-05T18:20:32.132Z"
+  },
+  {
+    "id": "cmk1wm70c000beg3p1fg7nstk",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Tidak Bisa Masuk Windows",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wm6of0009eg3p132piw1c",
+    "createdAt": "2026-01-05T18:21:46.236Z"
+  },
+  {
+    "id": "cmk1wnxc1000heg3psjunj1g7",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Telepon Devi LT.3 Kabel Telepon Lepas",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wnx61000feg3pwox2w0m2",
+    "createdAt": "2026-01-05T18:23:07.010Z"
+  },
+  {
+    "id": "cmk1wpb5s00091jywog02y603",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Telpon Defi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wpazu00071jywzv36q1j9",
+    "createdAt": "2026-01-05T18:24:11.585Z"
+  },
+  {
+    "id": "cmk1wpomn000d1jywadh86am2",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Telpon Defi\" is now CLOSED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wpazu00071jywzv36q1j9",
+    "createdAt": "2026-01-05T18:24:29.039Z"
+  },
+  {
+    "id": "cmk1wpwlt000leg3pquc958gk",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Telpon Defi\" is now CLOSED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wpazu00071jywzv36q1j9",
+    "createdAt": "2026-01-05T18:24:39.377Z"
+  },
+  {
+    "id": "cmk1wq5s30001wtgx3q8zsf4f",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Telpon Defi\" is now CLOSED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wpazu00071jywzv36q1j9",
+    "createdAt": "2026-01-05T18:24:51.267Z"
+  },
+  {
+    "id": "cmk1wtg56000peg3pbwsvo7y7",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Telepon Devi LT.3 Kabel Telepon Lepas\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wnx61000feg3pwox2w0m2",
+    "createdAt": "2026-01-05T18:27:24.666Z"
+  },
+  {
+    "id": "cmk1x2uv200039lxjivg3jqkz",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Pak Wono",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wf3wk00011jywq14ylnss",
+    "createdAt": "2026-01-05T18:34:43.646Z"
+  },
+  {
+    "id": "cmk1x2v7000059lxjqk3e62fy",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Pak Wono\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wf3wk00011jywq14ylnss",
+    "createdAt": "2026-01-05T18:34:44.076Z"
+  },
+  {
+    "id": "cmk1z7sqv0001eggf3elnzhtr",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Telepon Devi LT.3 Kabel Telepon Lepas",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wnx61000feg3pwox2w0m2",
+    "createdAt": "2026-01-05T19:34:33.416Z"
+  },
+  {
+    "id": "cmk1z7t2m0003eggfcho17gfc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Telepon Devi LT.3 Kabel Telepon Lepas\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wnx61000feg3pwox2w0m2",
+    "createdAt": "2026-01-05T19:34:33.839Z"
+  },
+  {
+    "id": "cmk203g3m0001eg8seizyir5j",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Pak Wono",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wf3wk00011jywq14ylnss",
+    "createdAt": "2026-01-05T19:59:10.018Z"
+  },
+  {
+    "id": "cmk203gfo0003eg8sreyz9fdd",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Pak Wono\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wf3wk00011jywq14ylnss",
+    "createdAt": "2026-01-05T19:59:10.453Z"
+  },
+  {
+    "id": "cmk23q93i000113pwil40xce9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Tidak Bisa Masuk Windows",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wm6of0009eg3p132piw1c",
+    "createdAt": "2026-01-05T21:40:52.878Z"
+  },
+  {
+    "id": "cmk23q9ff000313pwjww56wlc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Fatkur Tidak Bisa Masuk Windows\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wm6of0009eg3p132piw1c",
+    "createdAt": "2026-01-05T21:40:53.308Z"
+  },
+  {
+    "id": "cmk23qqow00015wfk13b2me5o",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Fatkur Tidak Bisa Masuk Windows",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wm6of0009eg3p132piw1c",
+    "createdAt": "2026-01-05T21:41:15.680Z"
+  },
+  {
+    "id": "cmk23qr0p00035wfk0qfblhvb",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Fatkur Tidak Bisa Masuk Windows\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wm6of0009eg3p132piw1c",
+    "createdAt": "2026-01-05T21:41:16.105Z"
+  },
+  {
+    "id": "cmk248n6o00033ul6p0jncplp",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Fitri Pita Tidak Jalan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk248mv500013ul6q3jdl9p5",
+    "createdAt": "2026-01-05T21:55:10.944Z"
+  },
+  {
+    "id": "cmk28izd60001biyui8tr77ag",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Fitri Pita Tidak Jalan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk248mv500013ul6q3jdl9p5",
+    "createdAt": "2026-01-05T23:55:11.754Z"
+  },
+  {
+    "id": "cmk28izpe0003biyusi5yy9g3",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Fitri Pita Tidak Jalan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk248mv500013ul6q3jdl9p5",
+    "createdAt": "2026-01-05T23:55:12.194Z"
+  },
+  {
+    "id": "cmk28jabc0001ddbu9mo96h7q",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Fitri Pita Tidak Jalan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk248mv500013ul6q3jdl9p5",
+    "createdAt": "2026-01-05T23:55:25.945Z"
+  },
+  {
+    "id": "cmk28jan10003ddbu3wl2i2ov",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Fitri Pita Tidak Jalan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk248mv500013ul6q3jdl9p5",
+    "createdAt": "2026-01-05T23:55:26.366Z"
+  },
+  {
+    "id": "cmk28jhqy0001cyx8lnv4qwnq",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Fitri Pita Tidak Jalan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk248mv500013ul6q3jdl9p5",
+    "createdAt": "2026-01-05T23:55:35.578Z"
+  },
+  {
+    "id": "cmk28ji2w0003cyx814egzpu7",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Fitri Pita Tidak Jalan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk248mv500013ul6q3jdl9p5",
+    "createdAt": "2026-01-05T23:55:36.008Z"
+  },
+  {
+    "id": "cmk28l47d0009biyuprpx22w3",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Doni Minta Tinta",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-05T23:56:51.338Z"
+  },
+  {
+    "id": "cmk28lhft0007ddbutkgf9lmu",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Doni Minta Tinta",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-05T23:57:08.490Z"
+  },
+  {
+    "id": "cmk28lhro0009ddbua6jqoibw",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Pak Doni Minta Tinta\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-05T23:57:08.916Z"
+  },
+  {
+    "id": "cmk28ltmz0007cyx80zkaw7tv",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Doni Minta Tinta",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-05T23:57:24.300Z"
+  },
+  {
+    "id": "cmk28ltz70009cyx8xieyzamt",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Pak Doni Minta Tinta\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-05T23:57:24.739Z"
+  },
+  {
+    "id": "cmk28pz3g000fcyx866qcgxc8",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T00:00:37.996Z"
+  },
+  {
+    "id": "cmk28q73d000jcyx8gizbeyoi",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T00:00:48.361Z"
+  },
+  {
+    "id": "cmk28q7ba000lcyx8v8sio6cq",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Reni Putus-putus\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T00:00:48.647Z"
+  },
+  {
+    "id": "cmk28qgcl000pcyx8dxdsh875",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T00:01:00.357Z"
+  },
+  {
+    "id": "cmk28qgjx000rcyx8a2wfdgyp",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Reni Putus-putus\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T00:01:00.621Z"
+  },
+  {
+    "id": "cmk28qpf3000dbiyu0qft7i12",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T00:01:12.112Z"
+  },
+  {
+    "id": "cmk28qpl8000fbiyuyuioy7o2",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Reni Putus-putus\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T00:01:12.332Z"
+  },
+  {
+    "id": "cmk29ke92000312g2gvb8wxi9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Doni Minta Tinta",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-06T00:24:17.318Z"
+  },
+  {
+    "id": "cmk29kekw000512g28oyckts1",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Pak Doni Minta Tinta\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-06T00:24:17.745Z"
+  },
+  {
+    "id": "cmk2ai2s900014ao25ps1z412",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Jaringan Fotocopy Lnt2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:50:28.761Z"
+  },
+  {
+    "id": "cmk2ai34000034ao2w46s02mw",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringan Fotocopy Lnt2\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:50:29.184Z"
+  },
+  {
+    "id": "cmk2aia9i000hddbu1eej3evt",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringan Fotocopy Lnt2\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:50:38.454Z"
+  },
+  {
+    "id": "cmk2aih3p000lddbuddn7jsa9",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Jaringan Fotocopy Lnt2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:50:47.318Z"
+  },
+  {
+    "id": "cmk2aih9o000nddbunnb4hl3e",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringan Fotocopy Lnt2\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:50:47.533Z"
+  },
+  {
+    "id": "cmk2aio2c00074ao2q4xsvnkc",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringan Fotocopy Lnt2\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:50:56.340Z"
+  },
+  {
+    "id": "cmk2aqgqs000rddbub0vmmkhf",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringan Fotocopy Lnt2\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:57:00.101Z"
+  },
+  {
+    "id": "cmk2aqp2v000vddbu0u6jsry2",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringan Fotocopy Lnt2\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2ahqla000dddbu8m3id7ui",
+    "createdAt": "2026-01-06T00:57:10.903Z"
+  },
+  {
+    "id": "cmk2aw1va0001urncq6uqkyde",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Pak Wono\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wf3wk00011jywq14ylnss",
+    "createdAt": "2026-01-06T01:01:20.758Z"
+  },
+  {
+    "id": "cmk2b5fi600034nsqx6thcfya",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Putus-putus",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T01:08:38.335Z"
+  },
+  {
+    "id": "cmk2b5fu200054nsqvue2plht",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Reni Putus-putus\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28pyof000dcyx85hw8mmhn",
+    "createdAt": "2026-01-06T01:08:38.762Z"
+  },
+  {
+    "id": "cmk2b5s8200094nsq0r5xoxq4",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Doni Minta Tinta",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-06T01:08:54.818Z"
+  },
+  {
+    "id": "cmk2b5sjr000b4nsqb8myhja6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Pak Doni Minta Tinta\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-06T01:08:55.239Z"
+  },
+  {
+    "id": "cmk2b65z60005urnc4uqoq2xp",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Pak Doni Minta Tinta",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-06T01:09:12.642Z"
+  },
+  {
+    "id": "cmk2b66b00007urnc1wtydvz9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Pak Doni Minta Tinta\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk28l3vi0007biyu2ahbqch8",
+    "createdAt": "2026-01-06T01:09:13.068Z"
+  },
+  {
+    "id": "cmk2cj9jf0003ihkxs23y9e8z",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Rakti PC Cadangan ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-06T01:47:23.403Z"
+  },
+  {
+    "id": "cmk2cks080003vx7kno41jknb",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Rakti PC Cadangan ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-06T01:48:33.992Z"
+  },
+  {
+    "id": "cmk2cksc90005vx7kxjumj0lb",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Rakti PC Cadangan \" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-06T01:48:34.426Z"
+  },
+  {
+    "id": "cmk3baxbf0003z81b44ykp1fd",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Timbangan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T18:00:40.875Z"
+  },
+  {
+    "id": "cmk3bdtku00032px4othtaekr",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mekanik Tambahan Kertas F4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:02:55.998Z"
+  },
+  {
+    "id": "cmk3be4q000012qoetbncsn30",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mekanik Tambahan Kertas F4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:03:10.440Z"
+  },
+  {
+    "id": "cmk3be52100032qoencno5ta9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mekanik Tambahan Kertas F4\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:03:10.873Z"
+  },
+  {
+    "id": "cmk3beccv00072px428qrnoea",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mekanik Tambahan Kertas F4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:03:20.336Z"
+  },
+  {
+    "id": "cmk3becoi00092px46iizjl5i",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mekanik Tambahan Kertas F4\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:03:20.755Z"
+  },
+  {
+    "id": "cmk3belv7000d2px4ur42a35t",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mekanik Tambahan Kertas F4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:03:32.447Z"
+  },
+  {
+    "id": "cmk3bem71000f2px42sznkl9l",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mekanik Tambahan Kertas F4\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:03:33.086Z"
+  },
+  {
+    "id": "cmk3blsfo0009z81b759v3519",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mekanik Tambahan Kertas F4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:09:07.764Z"
+  },
+  {
+    "id": "cmk3blsri000bz81briplalo7",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mekanik Tambahan Kertas F4\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T18:09:08.191Z"
+  },
+  {
+    "id": "cmk3bnzws000164oh5pi7wcy0",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T18:10:50.764Z"
+  },
+  {
+    "id": "cmk3bo7ra0001d0retxx3kjb5",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T18:11:00.935Z"
+  },
+  {
+    "id": "cmk3c6yej0007d0regc7szh89",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-06T18:25:35.275Z"
+  },
+  {
+    "id": "cmk3cxl8j0003y9nudx9u4wdj",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Jaringa ke KCS2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3cxkx20001y9nu1qol90os",
+    "createdAt": "2026-01-06T18:46:17.923Z"
+  },
+  {
+    "id": "cmk3cxs470001a3cq5azxhpk1",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringa ke KCS2\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3cxkx20001y9nu1qol90os",
+    "createdAt": "2026-01-06T18:46:26.839Z"
+  },
+  {
+    "id": "cmk3d0yma0007y9nuwv81qde0",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringa ke KCS2\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3cxkx20001y9nu1qol90os",
+    "createdAt": "2026-01-06T18:48:55.234Z"
+  },
+  {
+    "id": "cmk3dm3nm00013xds244zrish",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mekanik Tambahan Kertas F4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T19:05:21.538Z"
+  },
+  {
+    "id": "cmk3dm3zf00033xdsksl4vtrp",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mekanik Tambahan Kertas F4\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T19:05:21.963Z"
+  },
+  {
+    "id": "cmk3dmjx10005a3cqu8l1jxq0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mekanik Tambahan Kertas F4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T19:05:42.613Z"
+  },
+  {
+    "id": "cmk3dmk970007a3cquso2o891",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mekanik Tambahan Kertas F4\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bdt8l00012px4xzksa71v",
+    "createdAt": "2026-01-06T19:05:43.052Z"
+  },
+  {
+    "id": "cmk3egavi0003106dailo82z1",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Posting Gudang KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T19:28:50.574Z"
+  },
+  {
+    "id": "cmk3emgzd00013h07s7hkd4gg",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Posting Gudang KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T19:33:38.426Z"
+  },
+  {
+    "id": "cmk3emhba00033h073zpw7nug",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Posting Gudang KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T19:33:38.854Z"
+  },
+  {
+    "id": "cmk3emsjz00018frxlqk3y8yj",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Posting Gudang KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T19:33:53.423Z"
+  },
+  {
+    "id": "cmk3emsvv00038frxm4zfedrs",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Posting Gudang KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T19:33:53.852Z"
+  },
+  {
+    "id": "cmk3ev2tl0005kfv63fwq5r9h",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Posting Gudang KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T19:40:19.977Z"
+  },
+  {
+    "id": "cmk3ev35f0007kfv6hqaw2xat",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Posting Gudang KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T19:40:20.404Z"
+  },
+  {
+    "id": "cmk3faq2g00073h07i936u31z",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-06T19:52:29.944Z"
+  },
+  {
+    "id": "cmk3faqel00093h07fkpreovy",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-06T19:52:30.381Z"
+  },
+  {
+    "id": "cmk3fpqa900017xe49kpkvv8v",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Posting Gudang KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T20:04:10.066Z"
+  },
+  {
+    "id": "cmk3fpqm100037xe4mg8xf5s6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Posting Gudang KCP\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3egaje0001106dzsaqbbhd",
+    "createdAt": "2026-01-06T20:04:10.489Z"
+  },
+  {
+    "id": "cmk3gav6r0003a7y0zr99rff1",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Timbangan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T20:20:36.196Z"
+  },
+  {
+    "id": "cmk3gavoh0005a7y07wwcrwjm",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T20:20:36.622Z"
+  },
+  {
+    "id": "cmk3gb1ba0009a7y0z33p022c",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Timbangan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T20:20:44.134Z"
+  },
+  {
+    "id": "cmk3gb1n9000ba7y01l7w0mwm",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T20:20:44.566Z"
+  },
+  {
+    "id": "cmk3gbomk0001qeq3niuj5aji",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Timbangan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T20:21:14.348Z"
+  },
+  {
+    "id": "cmk3gboyh0003qeq3l3gn3b45",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-06T20:21:14.777Z"
+  },
+  {
+    "id": "cmk3pejzf000111lalkp9dmhh",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringa ke KCS2\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3cxkx20001y9nu1qol90os",
+    "createdAt": "2026-01-07T00:35:24.844Z"
+  },
+  {
+    "id": "cmk3psepl0003u8icildus14w",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Jaringa ke KCS2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3cxkx20001y9nu1qol90os",
+    "createdAt": "2026-01-07T00:46:11.194Z"
+  },
+  {
+    "id": "cmk3psf1e0005u8ic3a64y7p3",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Jaringa ke KCS2\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3cxkx20001y9nu1qol90os",
+    "createdAt": "2026-01-07T00:46:11.618Z"
+  },
+  {
+    "id": "cmk3rwe6k0003u0g0csi4rl9n",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Timbangan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-07T01:45:16.364Z"
+  },
+  {
+    "id": "cmk3rweij0005u0g0xz4ozgn6",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-07T01:45:16.795Z"
+  },
+  {
+    "id": "cmk3rxkts0003a1oe6h5a47sw",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC CCTV AIP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-07T01:46:11.632Z"
+  },
+  {
+    "id": "cmk3rxl5k0005a1oepazzejoi",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC CCTV AIP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-07T01:46:12.056Z"
+  },
+  {
+    "id": "cmk3trqic0001ef6qcyunqrod",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now CLOSED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-07T02:37:38.293Z"
+  },
+  {
+    "id": "cmk3trti90005ef6qs6oebag0",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now CLOSED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-07T02:37:42.177Z"
+  },
+  {
+    "id": "cmk3trwe80009ef6qwzacemi2",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now CLOSED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T02:37:45.920Z"
+  },
+  {
+    "id": "cmk4r01u8000310ra3hmrvmcs",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mbak Dwi Tidak Bisa Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:07:53.553Z"
+  },
+  {
+    "id": "cmk4r3de00001ldk4x0o84e0l",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mbak Dwi Tidak Bisa Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:10:28.488Z"
+  },
+  {
+    "id": "cmk4r3dpt0003ldk4yk76o7pw",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Mbak Dwi Tidak Bisa Nyala\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:10:28.914Z"
+  },
+  {
+    "id": "cmk4r3lqu0001ssiqh3yqly7q",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mbak Dwi Tidak Bisa Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:10:39.318Z"
+  },
+  {
+    "id": "cmk4r3m2j0003ssiqg8ccm071",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Mbak Dwi Tidak Bisa Nyala\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:10:39.739Z"
+  },
+  {
+    "id": "cmk4r3vm0000710raxk3ndp1v",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mbak Dwi Tidak Bisa Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:10:52.104Z"
+  },
+  {
+    "id": "cmk4r3vxz000910rasrz99tj9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Mbak Dwi Tidak Bisa Nyala\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:10:52.536Z"
+  },
+  {
+    "id": "cmk4r436m000d10rapzqo8upx",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mbak Dwi Tidak Bisa Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:11:01.918Z"
+  },
+  {
+    "id": "cmk4r43ii000f10ra1c2q9omv",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Mbak Dwi Tidak Bisa Nyala\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4r01i9000110rahdmsayyo",
+    "createdAt": "2026-01-07T18:11:02.346Z"
+  },
+  {
+    "id": "cmk4r4han000j10raj2t99gji",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T18:11:20.207Z"
+  },
+  {
+    "id": "cmk4r4hgo000l10ra09ov6vv9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T18:11:20.425Z"
+  },
+  {
+    "id": "cmk4r4q6w0007ssiqbfg6pgef",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T18:11:31.737Z"
+  },
+  {
+    "id": "cmk4r4qcs0009ssiqpgcx09aa",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T18:11:31.948Z"
+  },
+  {
+    "id": "cmk4r4y3l000dssiqdjx17esc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T18:11:41.985Z"
+  },
+  {
+    "id": "cmk4r4y9g000fssiqshrka0qc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T18:11:42.196Z"
+  },
+  {
+    "id": "cmk4tsyyq00039mlnlvr49lx5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T19:26:22.082Z"
+  },
+  {
+    "id": "cmk4tszak00059mlnwb58dpkn",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T19:26:22.509Z"
+  },
+  {
+    "id": "cmk4tuzxu00099mlnz6t9t43y",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Timbangan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3bawzj0001z81bsygpq6ny",
+    "createdAt": "2026-01-07T19:27:56.658Z"
+  },
+  {
+    "id": "cmk4tv3rl000d9mln2vdu3561",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T19:28:01.618Z"
+  },
+  {
+    "id": "cmk4tv3yp000f9mln2yynphg9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T19:28:01.873Z"
+  },
+  {
+    "id": "cmk4tvy7r000l9mlnff3mxha2",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Timbangan Tidak Bisa Tarik Kertas",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4tvxvn000j9mlnpie91r9h",
+    "createdAt": "2026-01-07T19:28:41.079Z"
+  },
+  {
+    "id": "cmk4tw4jz0001c4udxnsx1a09",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Timbangan Tidak Bisa Tarik Kertas\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4tvxvn000j9mlnpie91r9h",
+    "createdAt": "2026-01-07T19:28:49.295Z"
+  },
+  {
+    "id": "cmk4twbqo000p9mlnh647u0u7",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Timbangan Tidak Bisa Tarik Kertas\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4tvxvn000j9mlnpie91r9h",
+    "createdAt": "2026-01-07T19:28:58.609Z"
+  },
+  {
+    "id": "cmk4twvoy0003w3w622mnvshm",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Timbangan Tidak Bisa Tarik Kertas",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4tvxvn000j9mlnpie91r9h",
+    "createdAt": "2026-01-07T19:29:24.466Z"
+  },
+  {
+    "id": "cmk4tww0q0005w3w6lctalaj8",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Timbangan Tidak Bisa Tarik Kertas\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4tvxvn000j9mlnpie91r9h",
+    "createdAt": "2026-01-07T19:29:24.890Z"
+  },
+  {
+    "id": "cmk4v06ks0007c4udsm091299",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari Sulthon",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T19:59:58.156Z"
+  },
+  {
+    "id": "cmk4v0z1q000bc4udvxtooviy",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari Sulthon",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T20:00:35.054Z"
+  },
+  {
+    "id": "cmk4v0z7n000dc4ud98gltppr",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Update Saldo Awal Januari Sulthon\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T20:00:35.268Z"
+  },
+  {
+    "id": "cmk4v54nl000512268ne7gjz6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari Sulthon",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T20:03:48.945Z"
+  },
+  {
+    "id": "cmk4v54zs000712266vd0nuyj",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Update Saldo Awal Januari Sulthon\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T20:03:49.384Z"
+  },
+  {
+    "id": "cmk4vlryl000hc4udon44swzn",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Timbangan Tidak Bisa Tarik Kertas",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4tvxvn000j9mlnpie91r9h",
+    "createdAt": "2026-01-07T20:16:45.645Z"
+  },
+  {
+    "id": "cmk4vlsal000jc4ud6xmp1gbq",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Timbangan Tidak Bisa Tarik Kertas\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4tvxvn000j9mlnpie91r9h",
+    "createdAt": "2026-01-07T20:16:46.077Z"
+  },
+  {
+    "id": "cmk4wi679000nc4ud4fq9eyo0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Rakti PC Cadangan \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-07T20:41:57.094Z"
+  },
+  {
+    "id": "cmk4wid7h00011n0k0gl864uf",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Rakti PC Cadangan ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-07T20:42:06.173Z"
+  },
+  {
+    "id": "cmk4widj900031n0kprr5gomo",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Rakti PC Cadangan \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-07T20:42:06.598Z"
+  },
+  {
+    "id": "cmk4wkv1a00091n0kbhy90vhv",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC CCTV AIP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-07T20:44:02.590Z"
+  },
+  {
+    "id": "cmk4wkvcx000b1n0k7hcr8gqi",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC CCTV AIP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-07T20:44:03.009Z"
+  },
+  {
+    "id": "cmk4y0gm40001k645amzb0t98",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC CCTV AIP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-07T21:24:10.012Z"
+  },
+  {
+    "id": "cmk4y0gxx0003k645hm3irhbi",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC CCTV AIP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-07T21:24:10.438Z"
+  },
+  {
+    "id": "cmk4z0si60001lbwn2nkv48tf",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari Sulthon",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T21:52:25.039Z"
+  },
+  {
+    "id": "cmk4z0sua0003lbwn18tnrc11",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Update Saldo Awal Januari Sulthon\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T21:52:25.474Z"
+  },
+  {
+    "id": "cmk4z17fs0001ko0l5p0ge56l",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari Sulthon",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T21:52:44.392Z"
+  },
+  {
+    "id": "cmk4z17rg0003ko0l4oztz3u9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Update Saldo Awal Januari Sulthon\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk4v068x0005c4udkoas2uuf",
+    "createdAt": "2026-01-07T21:52:44.812Z"
+  },
+  {
+    "id": "cmk4z20wr0007ko0l6pjqt3t5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T21:53:22.587Z"
+  },
+  {
+    "id": "cmk4z218m0009ko0ls5pyrbri",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T21:53:23.015Z"
+  },
+  {
+    "id": "cmk51vjhu00037h9gqge32vfb",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Octa KCS 2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-07T23:12:18.930Z"
+  },
+  {
+    "id": "cmk51vjtu00057h9gaar7nv3j",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now WAITING_FOR_PART",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-07T23:12:19.363Z"
+  },
+  {
+    "id": "cmk52711w0003k0fg0lbufsbf",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Bahan Baku Alvio KCU Selisih Quantity",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk5270q30001k0fg5qb9734e",
+    "createdAt": "2026-01-07T23:21:14.901Z"
+  },
+  {
+    "id": "cmk5277sr00097h9g7nue31uf",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Bahan Baku Alvio KCU Selisih Quantity",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk5270q30001k0fg5qb9734e",
+    "createdAt": "2026-01-07T23:21:23.644Z"
+  },
+  {
+    "id": "cmk52784o000b7h9gq0s256xe",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Bahan Baku Alvio KCU Selisih Quantity\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk5270q30001k0fg5qb9734e",
+    "createdAt": "2026-01-07T23:21:24.072Z"
+  },
+  {
+    "id": "cmk527gh3000f7h9gqtgwwrjy",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Bahan Baku Alvio KCU Selisih Quantity",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk5270q30001k0fg5qb9734e",
+    "createdAt": "2026-01-07T23:21:34.673Z"
+  },
+  {
+    "id": "cmk527gt2000h7h9g356vnykp",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Bahan Baku Alvio KCU Selisih Quantity\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk5270q30001k0fg5qb9734e",
+    "createdAt": "2026-01-07T23:21:35.319Z"
+  },
+  {
+    "id": "cmk52gl6r0009k0fgcilns4az",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Bahan Baku Alvio KCU Selisih Quantity",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk5270q30001k0fg5qb9734e",
+    "createdAt": "2026-01-07T23:28:40.899Z"
+  },
+  {
+    "id": "cmk52gliq000bk0fg4o3g8q6e",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Bahan Baku Alvio KCU Selisih Quantity\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk5270q30001k0fg5qb9734e",
+    "createdAt": "2026-01-07T23:28:41.330Z"
+  },
+  {
+    "id": "cmk52lvi500032jncu28974sf",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer HRD isi tinta ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:32:47.550Z"
+  },
+  {
+    "id": "cmk52m4mt00072jncbg4vc3qm",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer HRD isi tinta ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:32:59.381Z"
+  },
+  {
+    "id": "cmk52m4z200092jnc8kscn7gv",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer HRD isi tinta \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:32:59.822Z"
+  },
+  {
+    "id": "cmk52mbit000112l9wv31wi0v",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer HRD isi tinta ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:33:08.309Z"
+  },
+  {
+    "id": "cmk52mbup000312l9i1u168rp",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer HRD isi tinta \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:33:08.737Z"
+  },
+  {
+    "id": "cmk52mixk000d2jnc50edftp0",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer HRD isi tinta ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:33:17.913Z"
+  },
+  {
+    "id": "cmk52mj3q000f2jncemnfyhbg",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer HRD isi tinta \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:33:18.134Z"
+  },
+  {
+    "id": "cmk52mpqp0001m1z35n1mwabm",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer HRD isi tinta ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:33:26.737Z"
+  },
+  {
+    "id": "cmk52mq2q0003m1z3funy9ord",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer HRD isi tinta \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:33:27.170Z"
+  },
+  {
+    "id": "cmk52o6f4000bm1z3d7kg1rf7",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T23:34:35.009Z"
+  },
+  {
+    "id": "cmk52o6l6000dm1z3zlfgzkun",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-07T23:34:35.226Z"
+  },
+  {
+    "id": "cmk52om50000j2jncxvb33kfd",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer HRD isi tinta ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:34:55.380Z"
+  },
+  {
+    "id": "cmk52omh9000l2jnc1w4z2xp0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer HRD isi tinta \" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:34:55.602Z"
+  },
+  {
+    "id": "cmk52ov2i000p2jncn4f2k7hp",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer HRD isi tinta ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:35:06.955Z"
+  },
+  {
+    "id": "cmk52ov8o000r2jnc8botc14x",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer HRD isi tinta \" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk52lv5y00012jncwi3oe22y",
+    "createdAt": "2026-01-07T23:35:07.176Z"
+  },
+  {
+    "id": "cmk52znu3000hm1z30a2wzubk",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Tagihan Telepon & Internet Corporate",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-07T23:43:30.795Z"
+  },
+  {
+    "id": "cmk52zo6g000jm1z30lj3qpgd",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tagihan Telepon & Internet Corporate\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gs5540001p0wzgi77zp6d",
+    "createdAt": "2026-01-07T23:43:31.240Z"
+  },
+  {
+    "id": "cmk531z48000pm1z3cn69hfx0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Telpon Defi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wpazu00071jywzv36q1j9",
+    "createdAt": "2026-01-07T23:45:18.728Z"
+  },
+  {
+    "id": "cmk531zgf000rm1z3i8hy2c7c",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Telpon Defi\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk1wpazu00071jywzv36q1j9",
+    "createdAt": "2026-01-07T23:45:19.167Z"
+  },
+  {
+    "id": "cmk533f8r000vm1z3xphe0xmu",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Octa KCS 2",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-07T23:46:26.283Z"
+  },
+  {
+    "id": "cmk533fex000xm1z37ub7tfyw",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Octa KCS 2\" is now WAITING_FOR_PART",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk0gcbkt0001kderoznbhaib",
+    "createdAt": "2026-01-07T23:46:26.505Z"
+  },
+  {
+    "id": "cmk537ka2000x2jncjmqrz464",
+    "userId": "cmjwjqyrm0000vdn6mo2zg56f",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Tinta Printer Hitam Habis",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk537jy7000v2jncujowjtld",
+    "createdAt": "2026-01-07T23:49:39.434Z"
+  },
+  {
+    "id": "cmk54ilrc0003qh0lh1hkxh7e",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Irsyad ada selisih",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54il340001qh0lv54kbdm4",
+    "createdAt": "2026-01-08T00:26:14.184Z"
+  },
+  {
+    "id": "cmk54m92i00035zrl59tpk24j",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Sulthon ada selisih",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54m8qn00015zrln6rpaz8c",
+    "createdAt": "2026-01-08T00:29:04.363Z"
+  },
+  {
+    "id": "cmk553vwn00095zrlk3k8nkpp",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari Irsyad ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk553vks00075zrl2j4au22u",
+    "createdAt": "2026-01-08T00:42:47.111Z"
+  },
+  {
+    "id": "cmk554ok4000554ug8w2j03wj",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Update Saldo Awal Januari Irsyad ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk553vks00075zrl2j4au22u",
+    "createdAt": "2026-01-08T00:43:24.245Z"
+  },
+  {
+    "id": "cmk554ovw000754ug9mtct9xq",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Update Saldo Awal Januari Irsyad \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk553vks00075zrl2j4au22u",
+    "createdAt": "2026-01-08T00:43:24.668Z"
+  },
+  {
+    "id": "cmk555u1l0009qh0l385aj96q",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Sulthon ada selisih",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54m8qn00015zrln6rpaz8c",
+    "createdAt": "2026-01-08T00:44:18.009Z"
+  },
+  {
+    "id": "cmk555udi000bqh0lk6yyyl94",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Sulthon ada selisih\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54m8qn00015zrln6rpaz8c",
+    "createdAt": "2026-01-08T00:44:18.439Z"
+  },
+  {
+    "id": "cmk56baq40003gv1sz4h4t7do",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Sulthon ada selisih",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54m8qn00015zrln6rpaz8c",
+    "createdAt": "2026-01-08T01:16:32.525Z"
+  },
+  {
+    "id": "cmk56bb1t0005gv1szely4ozf",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Sulthon ada selisih\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54m8qn00015zrln6rpaz8c",
+    "createdAt": "2026-01-08T01:16:32.945Z"
+  },
+  {
+    "id": "cmk56xl1w0001d63s3qkzn6cg",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Irsyad ada selisih",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54il340001qh0lv54kbdm4",
+    "createdAt": "2026-01-08T01:33:52.340Z"
+  },
+  {
+    "id": "cmk56xldz0003d63s64drn75z",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Irsyad ada selisih\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54il340001qh0lv54kbdm4",
+    "createdAt": "2026-01-08T01:33:52.776Z"
+  },
+  {
+    "id": "cmk56xxdf000134qcm4s891ps",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Irsyad ada selisih",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54il340001qh0lv54kbdm4",
+    "createdAt": "2026-01-08T01:34:08.308Z"
+  },
+  {
+    "id": "cmk56xxp8000334qci16t7mhu",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Irsyad ada selisih\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk54il340001qh0lv54kbdm4",
+    "createdAt": "2026-01-08T01:34:08.732Z"
+  },
+  {
+    "id": "cmk692lo80001hnp003yyi4l2",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC CCTV AIP\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmjxtad990007zgkglcnqtpyj",
+    "createdAt": "2026-01-08T19:21:31.832Z"
+  },
+  {
+    "id": "cmk693d6w0003ss46p9uxw4h9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Pc Mekanik",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T19:22:07.496Z"
+  },
+  {
+    "id": "cmk693n200007ss46l3vyjztk",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Pc Mekanik",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T19:22:20.280Z"
+  },
+  {
+    "id": "cmk693ndz0009ss46a8cfb118",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Pc Mekanik\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T19:22:20.712Z"
+  },
+  {
+    "id": "cmk69tkc10005hnp06d6zpfvo",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Pc Mekanik",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T19:42:29.810Z"
+  },
+  {
+    "id": "cmk69tko60007hnp046kal53x",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Pc Mekanik\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T19:42:30.247Z"
+  },
+  {
+    "id": "cmk69ts3k0001xstcr4pq1t21",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Pc Mekanik",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T19:42:39.872Z"
+  },
+  {
+    "id": "cmk69tsfd0003xstcyjf21ptv",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Pc Mekanik\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T19:42:40.297Z"
+  },
+  {
+    "id": "cmk6ali8y0001vn2nx6q3nw0y",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Pc Mekanik",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T20:04:13.475Z"
+  },
+  {
+    "id": "cmk6alikh0003vn2nt42b8ke0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Pc Mekanik\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk693cv00001ss46g661f6vl",
+    "createdAt": "2026-01-08T20:04:13.889Z"
+  },
+  {
+    "id": "cmk6ne1zx0003llhrftyd8x1f",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-09T02:02:20.828Z"
+  },
+  {
+    "id": "cmk6ne2c40005llhrwn008iwf",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-09T02:02:21.268Z"
+  },
+  {
+    "id": "cmk7mokat0003toq1o1td7cqz",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Lantai 3 ( yeni )",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk7mojys0001toq15f2uf160",
+    "createdAt": "2026-01-09T18:30:17.669Z"
+  },
+  {
+    "id": "cmk7movq8000114kfhj9srdrn",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Lantai 3 ( yeni )",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk7mojys0001toq15f2uf160",
+    "createdAt": "2026-01-09T18:30:32.481Z"
+  },
+  {
+    "id": "cmk7mow26000314kf7i7j948m",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Lantai 3 ( yeni )\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk7mojys0001toq15f2uf160",
+    "createdAt": "2026-01-09T18:30:32.910Z"
+  },
+  {
+    "id": "cmk7mp67p0001p9j73lbfiuil",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Lantai 3 ( yeni )\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk7mojys0001toq15f2uf160",
+    "createdAt": "2026-01-09T18:30:46.069Z"
+  },
+  {
+    "id": "cmk7nboc1000714kf2i6sqq9f",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Lantai 3 ( yeni )\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk7mojys0001toq15f2uf160",
+    "createdAt": "2026-01-09T18:48:15.986Z"
+  },
+  {
+    "id": "cmk7nf0za0005p9j7l6o8sptq",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Lantai 3 ( yeni )",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk7mojys0001toq15f2uf160",
+    "createdAt": "2026-01-09T18:50:52.342Z"
+  },
+  {
+    "id": "cmk7nf1580007p9j7h7avm8is",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Lantai 3 ( yeni )\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk7mojys0001toq15f2uf160",
+    "createdAt": "2026-01-09T18:50:52.556Z"
+  },
+  {
+    "id": "cmk7ovuyf00035k8bpiu0xacu",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-09T19:31:57.304Z"
+  },
+  {
+    "id": "cmk7ovval00055k8b3kyz8fu6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-09T19:31:57.742Z"
+  },
+  {
+    "id": "cmk7uuv6p0001sebdggo542dn",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Rakti PC Cadangan \" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-09T22:19:08.641Z"
+  },
+  {
+    "id": "cmkaghgbl0003sockaugbqckk",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Scanner KCN Makasar Hasil Tidak Tersimpan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:00:06.754Z"
+  },
+  {
+    "id": "cmkaghq5p0007sockmsduxzx6",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Scanner KCN Makasar Hasil Tidak Tersimpan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:00:19.502Z"
+  },
+  {
+    "id": "cmkaghqht0009sockgxqywveo",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Scanner KCN Makasar Hasil Tidak Tersimpan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:00:19.938Z"
+  },
+  {
+    "id": "cmkagi2nf0001wvf73gx9efjc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Scanner KCN Makasar Hasil Tidak Tersimpan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:00:35.691Z"
+  },
+  {
+    "id": "cmkagi2z80003wvf7ngnvlj6o",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Scanner KCN Makasar Hasil Tidak Tersimpan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:00:36.117Z"
+  },
+  {
+    "id": "cmkagltxg0009wvf74pcscql3",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Ekspedisi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkagltlg0007wvf7oqhg389q",
+    "createdAt": "2026-01-11T18:03:31.012Z"
+  },
+  {
+    "id": "cmkagmqll000fwvf77pmyfbh8",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Scanner KCN Makasar Hasil Tidak Tersimpan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:04:13.354Z"
+  },
+  {
+    "id": "cmkagmqrm000hwvf77k9f9utj",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Scanner KCN Makasar Hasil Tidak Tersimpan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:04:13.571Z"
+  },
+  {
+    "id": "cmkagpclu000dsockj04qlths",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Ekspedisi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkagltlg0007wvf7oqhg389q",
+    "createdAt": "2026-01-11T18:06:15.186Z"
+  },
+  {
+    "id": "cmkagpcrr000fsock678lqg1r",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Reni Ekspedisi\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkagltlg0007wvf7oqhg389q",
+    "createdAt": "2026-01-11T18:06:15.399Z"
+  },
+  {
+    "id": "cmkah6or90001ifjo2k0a0xql",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Scanner KCN Makasar Hasil Tidak Tersimpan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:19:44.086Z"
+  },
+  {
+    "id": "cmkah6p370003ifjo7pbjx22v",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Scanner KCN Makasar Hasil Tidak Tersimpan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkaghfzs0001socke0v49af1",
+    "createdAt": "2026-01-11T18:19:44.515Z"
+  },
+  {
+    "id": "cmkahbijg0003u8jks0ygfa1b",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer LT.4 Tidak Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahbi7n0001u8jkloo576l2",
+    "createdAt": "2026-01-11T18:23:29.308Z"
+  },
+  {
+    "id": "cmkahbpy00007u8jkl1dvca4b",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer LT.4 Tidak Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahbi7n0001u8jkloo576l2",
+    "createdAt": "2026-01-11T18:23:38.904Z"
+  },
+  {
+    "id": "cmkahbq3w0009u8jkpnkfild4",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer LT.4 Tidak Nyala\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahbi7n0001u8jkloo576l2",
+    "createdAt": "2026-01-11T18:23:39.116Z"
+  },
+  {
+    "id": "cmkahi83m0001ufrdwbryt2sk",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer LT.4 Tidak Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahbi7n0001u8jkloo576l2",
+    "createdAt": "2026-01-11T18:28:42.371Z"
+  },
+  {
+    "id": "cmkahi8fg0003ufrds2ddw982",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer LT.4 Tidak Nyala\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahbi7n0001u8jkloo576l2",
+    "createdAt": "2026-01-11T18:28:42.797Z"
+  },
+  {
+    "id": "cmkahimov0001x4lzdpxwuzar",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer LT.4 Tidak Nyala",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahbi7n0001u8jkloo576l2",
+    "createdAt": "2026-01-11T18:29:01.279Z"
+  },
+  {
+    "id": "cmkahin0u0003x4lzn46svruf",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer LT.4 Tidak Nyala\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahbi7n0001u8jkloo576l2",
+    "createdAt": "2026-01-11T18:29:01.711Z"
+  },
+  {
+    "id": "cmkahjn580003wuszx2gjofzu",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-11T18:29:48.525Z"
+  },
+  {
+    "id": "cmkahjngq0005wuszwr27aly0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk3c6y2l0005d0rex1pjes9u",
+    "createdAt": "2026-01-11T18:29:48.938Z"
+  },
+  {
+    "id": "cmkahms8p000bwusz3fxr3sid",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Putri KCS-2 Tidak Bisa Print",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T18:32:15.097Z"
+  },
+  {
+    "id": "cmkahn7360007ufrdwia8pdhz",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Putri KCS-2 Tidak Bisa Print",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T18:32:34.338Z"
+  },
+  {
+    "id": "cmkahn7930009ufrdk2jrnusu",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Putri KCS-2 Tidak Bisa Print\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T18:32:34.552Z"
+  },
+  {
+    "id": "cmkahnu9l000fwuszh1kjy55r",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Putri KCS-2 Tidak Bisa Print",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T18:33:04.378Z"
+  },
+  {
+    "id": "cmkahnulm000hwusz9c15p0ph",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Putri KCS-2 Tidak Bisa Print\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T18:33:04.810Z"
+  },
+  {
+    "id": "cmkai1our000pwusz0f7bkhx0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Putri KCS-2 Tidak Bisa Print",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T18:43:50.547Z"
+  },
+  {
+    "id": "cmkai1p0p000rwusznqgvse36",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Putri KCS-2 Tidak Bisa Print\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T18:43:50.762Z"
+  },
+  {
+    "id": "cmkakaw2s0001130kforvf9i1",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Reni Ekspedisi\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkagltlg0007wvf7oqhg389q",
+    "createdAt": "2026-01-11T19:46:59.045Z"
+  },
+  {
+    "id": "cmkakduz70003dcsqpw9hgdv0",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Bu Reni Ekspedisi",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkagltlg0007wvf7oqhg389q",
+    "createdAt": "2026-01-11T19:49:17.588Z"
+  },
+  {
+    "id": "cmkakdvb40005dcsqg7oz01wx",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Bu Reni Ekspedisi\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkagltlg0007wvf7oqhg389q",
+    "createdAt": "2026-01-11T19:49:18.017Z"
+  },
+  {
+    "id": "cmkakthw000014fw23tqdad3g",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Rakti PC Cadangan ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-11T20:01:27.121Z"
+  },
+  {
+    "id": "cmkakti7x00034fw25c98rb7x",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Rakti PC Cadangan \" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk2cj9770001ihkxvs6nqfoh",
+    "createdAt": "2026-01-11T20:01:27.550Z"
+  },
+  {
+    "id": "cmkamc5ow0003k6yqw8gybfee",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Putri KCS-2 Tidak Bisa Print",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T20:43:57.392Z"
+  },
+  {
+    "id": "cmkamc60o0005k6yqyw1k9cgo",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Putri KCS-2 Tidak Bisa Print\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T20:43:57.816Z"
+  },
+  {
+    "id": "cmkamcjcs0009k6yqt3w0xpe5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Putri KCS-2 Tidak Bisa Print",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T20:44:15.100Z"
+  },
+  {
+    "id": "cmkamcjol000bk6yqxgh3c4n7",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Putri KCS-2 Tidak Bisa Print\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkahmrwo0009wuszydxsof3a",
+    "createdAt": "2026-01-11T20:44:15.526Z"
+  },
+  {
+    "id": "cmkas2txl0001b0t1dgsqjace",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tinta Printer Hitam Habis\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk537jy7000v2jncujowjtld",
+    "createdAt": "2026-01-11T23:24:39.946Z"
+  },
+  {
+    "id": "cmkas313j0005b0t18oyux7it",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tinta Printer Hitam Habis\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk537jy7000v2jncujowjtld",
+    "createdAt": "2026-01-11T23:24:49.231Z"
+  },
+  {
+    "id": "cmkas35i30009b0t1bmtv3q5a",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tinta Printer Hitam Habis\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk537jy7000v2jncujowjtld",
+    "createdAt": "2026-01-11T23:24:54.939Z"
+  },
+  {
+    "id": "cmkas3aht000db0t113eqwhcr",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tinta Printer Hitam Habis\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk537jy7000v2jncujowjtld",
+    "createdAt": "2026-01-11T23:25:01.410Z"
+  },
+  {
+    "id": "cmkas3h5i000hb0t1h8gdxxx0",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Tinta Printer Hitam Habis\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmk537jy7000v2jncujowjtld",
+    "createdAt": "2026-01-11T23:25:10.038Z"
+  },
+  {
+    "id": "cmkbxg8mt0003tu8mqgy8fk9i",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-12T18:42:49.782Z"
+  },
+  {
+    "id": "cmkbxgf670007tu8m71h9d6rr",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-12T18:42:58.256Z"
+  },
+  {
+    "id": "cmkbxgfi50009tu8muz8kzekg",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-12T18:42:58.685Z"
+  },
+  {
+    "id": "cmkbxgqac0001nzoo1c0h3z08",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-12T18:43:12.660Z"
+  },
+  {
+    "id": "cmkbxgqm80003nzoosykq5hnv",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-12T18:43:13.089Z"
+  },
+  {
+    "id": "cmkbxh3gp0007nzoo7yj2ko1v",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-12T18:43:29.737Z"
+  },
+  {
+    "id": "cmkbxh3sq0009nzoote5nq9h9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-12T18:43:30.170Z"
+  },
+  {
+    "id": "cmkbxp3la000fyc97czyxkimi",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Service Printer Bu Reni",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxp39f000dyc975uovki9g",
+    "createdAt": "2026-01-12T18:49:43.151Z"
+  },
+  {
+    "id": "cmkbxrspo0001tl5zrkkiz09s",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Service Printer Bu Reni",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxp39f000dyc975uovki9g",
+    "createdAt": "2026-01-12T18:51:49.020Z"
+  },
+  {
+    "id": "cmkbxrt1i0003tl5z4t5uxnfk",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Service Printer Bu Reni\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxp39f000dyc975uovki9g",
+    "createdAt": "2026-01-12T18:51:49.446Z"
+  },
+  {
+    "id": "cmkbygi66000111k3n32o1vnh",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Service Printer Bu Reni\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxp39f000dyc975uovki9g",
+    "createdAt": "2026-01-12T19:11:01.758Z"
+  },
+  {
+    "id": "cmkbzeszw0009tl5ztpcbna1s",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T19:37:42.093Z"
+  },
+  {
+    "id": "cmkbzh16h0003ycwq70s229xa",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T19:39:26.009Z"
+  },
+  {
+    "id": "cmkbzh1im0005ycwq16vm3z1p",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Mas Deden/Feri Golongan item Tidak Ada\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T19:39:26.446Z"
+  },
+  {
+    "id": "cmkdom01n0005z4fu39w7qicj",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"DVR 1 KCS Cannot Playback\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-14T00:10:54.395Z"
+  },
+  {
+    "id": "cmkbzknn6000dycwqwtciaqj1",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mas Toni Jam,Tanggal, dan Tahun Tidak Sesuai",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzknb0000bycwq1x0pciis",
+    "createdAt": "2026-01-12T19:42:15.090Z"
+  },
+  {
+    "id": "cmkbzla62000355v8j8zcisrz",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mas Toni Jam,Tanggal, dan Tahun Tidak Sesuai",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzknb0000bycwq1x0pciis",
+    "createdAt": "2026-01-12T19:42:44.282Z"
+  },
+  {
+    "id": "cmkbzlai0000555v89xvmo0aj",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Mas Toni Jam,Tanggal, dan Tahun Tidak Sesuai\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzknb0000bycwq1x0pciis",
+    "createdAt": "2026-01-12T19:42:44.712Z"
+  },
+  {
+    "id": "cmkc0a8g10003sgdgf0uuvbiv",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:02:08.450Z"
+  },
+  {
+    "id": "cmkc0a8s70005sgdgzct8lrg0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Mas Deden/Feri Golongan item Tidak Ada\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:02:08.887Z"
+  },
+  {
+    "id": "cmkc0agpi0001mf0o0f5ifl97",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:02:19.158Z"
+  },
+  {
+    "id": "cmkc0ah1h0003mf0ouxc6k0ms",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Mas Deden/Feri Golongan item Tidak Ada\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:02:19.590Z"
+  },
+  {
+    "id": "cmkc1rpv40003q751ccy8m6i9",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:43:43.793Z"
+  },
+  {
+    "id": "cmkc1rq6t0005q7519xh1wepx",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Mas Deden/Feri Golongan item Tidak Ada\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:43:44.213Z"
+  },
+  {
+    "id": "cmkc1trww00032xzqdjl404d0",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:45:19.760Z"
+  },
+  {
+    "id": "cmkc1ts8o00052xzqm6tm3to5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Mas Deden/Feri Golongan item Tidak Ada\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:45:20.184Z"
+  },
+  {
+    "id": "cmkc1uizb000b2xzq3zbo31p5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:45:54.840Z"
+  },
+  {
+    "id": "cmkc1ujbc000d2xzq0slpxv3k",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Mas Deden/Feri Golongan item Tidak Ada\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:45:55.272Z"
+  },
+  {
+    "id": "cmkc1xzz9000j2xzqzmg50txs",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Program Mas Deden/Feri Golongan item Tidak Ada",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:48:36.837Z"
+  },
+  {
+    "id": "cmkc1y0b3000l2xzqiryceidh",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Mas Deden/Feri Golongan item Tidak Ada\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzesnx0007tl5z64bahvx5",
+    "createdAt": "2026-01-12T20:48:37.263Z"
+  },
+  {
+    "id": "cmkcbk5ol00037cpycb853ph1",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Mas Toni Jam,Tanggal, dan Tahun Tidak Sesuai",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzknb0000bycwq1x0pciis",
+    "createdAt": "2026-01-13T01:17:47.206Z"
+  },
+  {
+    "id": "cmkcbk60600057cpygapeoqg5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Mas Toni Jam,Tanggal, dan Tahun Tidak Sesuai\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbzknb0000bycwq1x0pciis",
+    "createdAt": "2026-01-13T01:17:47.623Z"
+  },
+  {
+    "id": "cmkcc3vj20001rfobn8hx5h5r",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Service Printer Bu Reni",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxp39f000dyc975uovki9g",
+    "createdAt": "2026-01-13T01:33:07.166Z"
+  },
+  {
+    "id": "cmkcc3vuo0003rfobmsqjioy3",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Service Printer Bu Reni\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxp39f000dyc975uovki9g",
+    "createdAt": "2026-01-13T01:33:07.585Z"
+  },
+  {
+    "id": "cmkdbemb70003u6yv5xkcw2jk",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Drive E VirtualServer KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:01:14.995Z"
+  },
+  {
+    "id": "cmkdbeu2g0007u6yvc8ajfybh",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Drive E VirtualServer KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:01:25.048Z"
+  },
+  {
+    "id": "cmkdbeuec0009u6yv88kmmzff",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Drive E VirtualServer KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:01:25.476Z"
+  },
+  {
+    "id": "cmkdbf2jc0001j9s2ur34vbz7",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Drive E VirtualServer KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:01:36.024Z"
+  },
+  {
+    "id": "cmkdbfdhs0005j9s250m3n4ey",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Drive E VirtualServer KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:01:50.224Z"
+  },
+  {
+    "id": "cmkdbfksq000112oc0p5qb9cz",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Drive E VirtualServer KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:01:59.690Z"
+  },
+  {
+    "id": "cmkdbyhmq000712oc8fvu5efl",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: DVR 1 KCS Cannot Playback",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-13T18:16:42.050Z"
+  },
+  {
+    "id": "cmkdbz9ml000bj9s2cdgmv6zf",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: DVR 1 KCS Cannot Playback",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-13T18:17:18.333Z"
+  },
+  {
+    "id": "cmkdbz9yd000dj9s2mzc45g8v",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"DVR 1 KCS Cannot Playback\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-13T18:17:18.758Z"
+  },
+  {
+    "id": "cmkdcxw87000163a0veleupoq",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Drive E VirtualServer KCP\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:44:13.927Z"
+  },
+  {
+    "id": "cmkdczhh90001ea13s4rmg1t0",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Drive E VirtualServer KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:45:28.126Z"
+  },
+  {
+    "id": "cmkdczht30003ea1324kngpkf",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Drive E VirtualServer KCP\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbelyz0001u6yvk27s6kxd",
+    "createdAt": "2026-01-13T18:45:28.551Z"
+  },
+  {
+    "id": "cmkddjokg0003zykr27mblard",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-13T19:01:10.432Z"
+  },
+  {
+    "id": "cmkddjowo0005zykrfndqtyzn",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-13T19:01:10.873Z"
+  },
+  {
+    "id": "cmkdokncr0001p0olbhvi7r76",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"DVR 1 KCS Cannot Playback\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-14T00:09:51.291Z"
+  },
+  {
+    "id": "cmkdolzon0003z4fuq0w7c2mb",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: DVR 1 KCS Cannot Playback",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-14T00:10:53.927Z"
+  },
+  {
+    "id": "cmkdowu5u0003jjkzlgb2xmkk",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-14T00:19:19.987Z"
+  },
+  {
+    "id": "cmkdowuhd0005jjkzpp7e9sli",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-14T00:19:20.401Z"
+  },
+  {
+    "id": "cmkdphguo0007zt1hfnv3or1h",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Spare Part KCP Error\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdpgx460001zt1hk15onjm4",
+    "createdAt": "2026-01-14T00:35:22.513Z"
+  },
+  {
+    "id": "cmkdphu8a000bzt1h69329bnj",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Spare Part KCP Error\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdpgx460001zt1hk15onjm4",
+    "createdAt": "2026-01-14T00:35:39.850Z"
+  },
+  {
+    "id": "cmkdplm2z0009jjkzo21ba3j0",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Spare Part KCP Error\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdpgx460001zt1hk15onjm4",
+    "createdAt": "2026-01-14T00:38:35.915Z"
+  },
+  {
+    "id": "cmkdr6l11000fzt1hw70qrxjc",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Program Spare Part KCP Error\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdpgx460001zt1hk15onjm4",
+    "createdAt": "2026-01-14T01:22:53.941Z"
+  },
+  {
+    "id": "cmkeqt1dp00038jakdpopg4ni",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: DVR 1 KCS Cannot Playback",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-14T18:00:08.125Z"
+  },
+  {
+    "id": "cmkeqt1pw00058jak9bl20v1k",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"DVR 1 KCS Cannot Playback\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-14T18:00:08.564Z"
+  },
+  {
+    "id": "cmkeslf9n00037movbgyfn12a",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Ganti Pita Printer Bu Rilla ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T18:50:12.107Z"
+  },
+  {
+    "id": "cmkeslmrb0001w2rxdzjgw3km",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Ganti Pita Printer Bu Rilla ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T18:50:21.815Z"
+  },
+  {
+    "id": "cmkesln3h0003w2rxh2lde1ky",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Ganti Pita Printer Bu Rilla \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T18:50:22.253Z"
+  },
+  {
+    "id": "cmkeslto600077movehjexatw",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Ganti Pita Printer Bu Rilla ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T18:50:30.774Z"
+  },
+  {
+    "id": "cmkeslu1900097mov2vi5elrt",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Ganti Pita Printer Bu Rilla \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T18:50:31.245Z"
+  },
+  {
+    "id": "cmkesm2pe000d7movc9un32so",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Ganti Pita Printer Bu Rilla ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T18:50:42.483Z"
+  },
+  {
+    "id": "cmkesm2vy000f7mov1uv90mft",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Ganti Pita Printer Bu Rilla \" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T18:50:42.719Z"
+  },
+  {
+    "id": "cmket35yn0003pf5ewsbb1bqq",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Ganti Pita Printer Bu Rilla ",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T19:03:59.855Z"
+  },
+  {
+    "id": "cmket36ag0005pf5ezqifdgwi",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Ganti Pita Printer Bu Rilla \" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeslexv00017movh7lqhdo1",
+    "createdAt": "2026-01-14T19:04:00.280Z"
+  },
+  {
+    "id": "cmkeukjbl0003hels8rpu1sbc",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: No SJ 000780/26 Tidak Muncul di Program Mbak Sheila",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:45:29.937Z"
+  },
+  {
+    "id": "cmkeup7l30007helsu3pxxit3",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: No SJ 000780/26 Tidak Muncul di Program Mbak Sheila",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:49:08.007Z"
+  },
+  {
+    "id": "cmkeup7xm0009helsvmdcqwn3",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"No SJ 000780/26 Tidak Muncul di Program Mbak Sheila\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:49:08.459Z"
+  },
+  {
+    "id": "cmkeupk4v0001kow4xrmy5o9w",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: No SJ 000780/26 Tidak Muncul di Program Mbak Sheila",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:49:24.272Z"
+  },
+  {
+    "id": "cmkeupkgl0003kow410kwn8dx",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"No SJ 000780/26 Tidak Muncul di Program Mbak Sheila\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:49:24.693Z"
+  },
+  {
+    "id": "cmkeuq85f00011byjojjntdt5",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: No SJ 000780/26 Tidak Muncul di Program Mbak Sheila",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:49:55.395Z"
+  },
+  {
+    "id": "cmkeuq8h200031byjulblzxmk",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"No SJ 000780/26 Tidak Muncul di Program Mbak Sheila\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:49:55.815Z"
+  },
+  {
+    "id": "cmkeuqfs80007kow44mjfbt4l",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: No SJ 000780/26 Tidak Muncul di Program Mbak Sheila",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:50:05.288Z"
+  },
+  {
+    "id": "cmkeuqfy40009kow4my5oqnev",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"No SJ 000780/26 Tidak Muncul di Program Mbak Sheila\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkeukiyx0001helsk2y1qgeh",
+    "createdAt": "2026-01-14T19:50:05.500Z"
+  },
+  {
+    "id": "cmkeyvkvy000hhelsgjf78wzg",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: DVR 1 KCS Cannot Playback",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-14T21:46:03.646Z"
+  },
+  {
+    "id": "cmkeyvl84000jhelskkjfzujq",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"DVR 1 KCS Cannot Playback\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkdbyhaw000512ockyzs2yte",
+    "createdAt": "2026-01-14T21:46:04.085Z"
+  },
+  {
+    "id": "cmkf1ijhf00039x5gqay4hk88",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Parman Lantai 4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf1ij5500019x5g4b44fbqs",
+    "createdAt": "2026-01-14T22:59:54.148Z"
+  },
+  {
+    "id": "cmkf1md7600079x5g4z5g7zt5",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: PC Parman Lantai 4",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf1ij5500019x5g4b44fbqs",
+    "createdAt": "2026-01-14T23:02:52.627Z"
+  },
+  {
+    "id": "cmkf1mdkd00099x5gfc4je0k1",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"PC Parman Lantai 4\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf1ij5500019x5g4b44fbqs",
+    "createdAt": "2026-01-14T23:02:53.101Z"
+  },
+  {
+    "id": "cmkf5h5i800031s0pcvo2ase7",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mas Firdaus Hasil Print Kosongan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:50:47.840Z"
+  },
+  {
+    "id": "cmkf5hdjo0001123bglvxtw1m",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mas Firdaus Hasil Print Kosongan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:50:58.260Z"
+  },
+  {
+    "id": "cmkf5hdwg0003123bw85gbex8",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mas Firdaus Hasil Print Kosongan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:50:58.720Z"
+  },
+  {
+    "id": "cmkf5hl5100071s0pxpkwmzcg",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mas Firdaus Hasil Print Kosongan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:51:08.101Z"
+  },
+  {
+    "id": "cmkf5hlgq00091s0po1be9vbb",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mas Firdaus Hasil Print Kosongan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:51:08.523Z"
+  },
+  {
+    "id": "cmkf5hvbw000d1s0pq11hf57m",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mas Firdaus Hasil Print Kosongan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:51:21.309Z"
+  },
+  {
+    "id": "cmkf5hvnj000f1s0p5gm53cok",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mas Firdaus Hasil Print Kosongan\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:51:21.727Z"
+  },
+  {
+    "id": "cmkf5sdub0005r8yhi0n8bdg2",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Printer Mas Firdaus Hasil Print Kosongan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:59:31.860Z"
+  },
+  {
+    "id": "cmkf5se600007r8yhjn1rtgzn",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Printer Mas Firdaus Hasil Print Kosongan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf5h55t00011s0pub4ieyyh",
+    "createdAt": "2026-01-15T00:59:32.280Z"
+  },
+  {
+    "id": "cmkf6jkja0003xm30x8xp624u",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Acces Point Produksi Depan",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf6jk7c0001xm30rj90ja5w",
+    "createdAt": "2026-01-15T01:20:40.246Z"
+  },
+  {
+    "id": "cmkf6jvp1000j1s0pw58bldk8",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Acces Point Produksi Depan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf6jk7c0001xm30rj90ja5w",
+    "createdAt": "2026-01-15T01:20:54.709Z"
+  },
+  {
+    "id": "cmkf6kekk00013evzw1ycpqh9",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Acces Point Produksi Depan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf6jk7c0001xm30rj90ja5w",
+    "createdAt": "2026-01-15T01:21:19.172Z"
+  },
+  {
+    "id": "cmkf6ruca00073evzwzxluc8h",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-15T01:27:06.203Z"
+  },
+  {
+    "id": "cmkf6ruon00093evzu4lqdvjl",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-15T01:27:06.648Z"
+  },
+  {
+    "id": "cmkf7c44w000n1s0pfqysx969",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Acces Point Produksi Depan\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkf6jk7c0001xm30rj90ja5w",
+    "createdAt": "2026-01-15T01:42:52.016Z"
+  },
+  {
+    "id": "cmkhm134v00035u75mtvdy8wx",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Voucher Wi-fi Mbak Devi Tidak Bisa",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhm12t200015u75c1rt6dqg",
+    "createdAt": "2026-01-16T18:09:44.096Z"
+  },
+  {
+    "id": "cmkhmgeyg00054buu6fw7cx3o",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Voucher Wi-fi Mbak Devi Tidak Bisa",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhm12t200015u75c1rt6dqg",
+    "createdAt": "2026-01-16T18:21:39.257Z"
+  },
+  {
+    "id": "cmkhmgfaa00074buu56atyc3v",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Voucher Wi-fi Mbak Devi Tidak Bisa\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhm12t200015u75c1rt6dqg",
+    "createdAt": "2026-01-16T18:21:39.683Z"
+  },
+  {
+    "id": "cmkhnakeq0003143r7zab1866",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Koneksi Internet KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhnak2o0001143ro8mixzc7",
+    "createdAt": "2026-01-16T18:45:06.003Z"
+  },
+  {
+    "id": "cmkhnplcj0001x9nahaao3el7",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Koneksi Internet KCP\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhnak2o0001143ro8mixzc7",
+    "createdAt": "2026-01-16T18:56:47.060Z"
+  },
+  {
+    "id": "cmkho48wp0005oinpyk63azbn",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Koneksi Internet KCP",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhnak2o0001143ro8mixzc7",
+    "createdAt": "2026-01-16T19:08:10.777Z"
+  },
+  {
+    "id": "cmkho498c0007oinpntrlibus",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Koneksi Internet KCP\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhnak2o0001143ro8mixzc7",
+    "createdAt": "2026-01-16T19:08:11.196Z"
+  },
+  {
+    "id": "cmkhokdz70009143rh064n83t",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "New Ticket Assigned",
+    "message": "You have been assigned to ticket: Koneksi Kantor Gudang Belakang KCU",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhokdmy0007143rsejrci20",
+    "createdAt": "2026-01-16T19:20:43.843Z"
+  },
+  {
+    "id": "cmkhonge3000d143rylsjhz5t",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Koneksi Kantor Gudang Belakang KCU\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhokdmy0007143rsejrci20",
+    "createdAt": "2026-01-16T19:23:06.939Z"
+  },
+  {
+    "id": "cmkhopoys000h143rvcteu58l",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Koneksi Kantor Gudang Belakang KCU",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhokdmy0007143rsejrci20",
+    "createdAt": "2026-01-16T19:24:51.364Z"
+  },
+  {
+    "id": "cmkhopp4x000j143rlmjjhgzm",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Koneksi Kantor Gudang Belakang KCU\" is now IN_PROGRESS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhokdmy0007143rsejrci20",
+    "createdAt": "2026-01-16T19:24:51.585Z"
+  },
+  {
+    "id": "cmkhpmg3i000doinpsk1dvcut",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Koneksi Kantor Gudang Belakang KCU",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhokdmy0007143rsejrci20",
+    "createdAt": "2026-01-16T19:50:19.519Z"
+  },
+  {
+    "id": "cmkhpmgf9000foinpmyvit1dc",
+    "userId": "cmjwjz1180003vdn66juz4av4",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Koneksi Kantor Gudang Belakang KCU\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkhokdmy0007143rsejrci20",
+    "createdAt": "2026-01-16T19:50:19.942Z"
+  },
+  {
+    "id": "cmkhth1hs000511f1d5wymjpl",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Laporan GPS Sales KCS",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-16T21:38:05.777Z"
+  },
+  {
+    "id": "cmkhth1ts000711f16398x1fa",
+    "userId": "cmjwk5krb0002sgs78yu5o4qg",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Laporan GPS Sales KCS\" is now RESOLVED",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmkbxg8am0001tu8ms97ot064",
+    "createdAt": "2026-01-16T21:38:06.208Z"
+  }
+]

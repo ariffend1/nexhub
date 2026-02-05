@@ -753,16 +753,16 @@ function FeatureControl() {
     const { data: session } = useSession()
     const [features, setFeatures] = useState<Record<string, boolean>>({})
     const [menuPermissions, setMenuPermissions] = useState<Record<string, boolean>>({})
-    const [selectedRole, setSelectedRole] = useState<string>('ADMIN')
+    const [selectedRole, setSelectedRole] = useState<string>('EMPLOYEE')
     const [isLoading, setIsLoading] = useState(true)
+    const [expandedCategories, setExpandedCategories] = useState<string[]>(['system', 'ticketing', 'reporting', 'access'])
 
     const userRole = session?.user?.role || 'EMPLOYEE'
 
-    // Roles that current user can manage
     const manageableRoles = userRole === 'SUPER_ADMIN'
-        ? ['ADMIN', 'MANAGER', 'TECHNICIAN', 'EMPLOYEE']
+        ? ['EMPLOYEE', 'TECHNICIAN', 'MANAGER', 'ADMIN']
         : userRole === 'ADMIN'
-            ? ['MANAGER', 'TECHNICIAN', 'EMPLOYEE']
+            ? ['EMPLOYEE', 'TECHNICIAN', 'MANAGER']
             : []
 
     useEffect(() => {
@@ -825,77 +825,169 @@ function FeatureControl() {
         }
     }
 
-    const featureList = [
-        { key: 'MAINTENANCE_MODE', label: 'Maintenance Mode', description: 'Lock system for all users except Admins/Managers.' },
-        { key: 'ENABLE_TICKET_CREATION', label: 'Ticket Creation', description: 'Allow users to create new tickets.' },
-        { key: 'ENABLE_INVENTORY', label: 'Inventory System', description: 'Show Inventory menu and features.' },
-        { key: 'ENABLE_PURCHASE_REQUESTS', label: 'Purchase Requests', description: 'Show Purchase Request menu and features.' },
-        { key: 'ENABLE_USER_MANAGEMENT', label: 'User Management', description: 'Allow Managers to access User Management.' },
-        { key: 'ENABLE_OPNAME_PRINT', label: 'Print Opname', description: 'Allow Managers to print Stock Opname reports.' },
-        { key: 'ENABLE_EXPORT', label: 'Export Data', description: 'Allow users to export data to Excel/CSV files.' },
-        { key: 'ENABLE_PRINT', label: 'Print Reports', description: 'Allow users to print reports and documents.' },
-        { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
-        { key: 'ENABLE_CHAT_SYSTEM', label: 'Chat System', description: 'Enable in-app chat for helpdesk support.' },
-        { key: 'ENABLE_TICKET_TEMPLATES', label: 'Ticket Templates', description: 'Show quick templates in Ticket creation modal.' },
-        { key: 'ENABLE_NOTIFICATIONS', label: 'Notification Center', description: 'Enable system-wide notification center and history.' },
-        { key: 'ENABLE_AUTO_ASSIGN', label: 'Auto-Assignment', description: 'Auto-assign tickets to least busy technician.' },
+    const toggleCategory = (category: string) => {
+        setExpandedCategories(prev =>
+            prev.includes(category)
+                ? prev.filter(c => c !== category)
+                : [...prev, category]
+        )
+    }
+
+    // Grouped feature categories
+    const featureCategories = [
+        {
+            id: 'system',
+            name: '🖥️ System Control',
+            description: 'Core system settings and maintenance',
+            color: 'bg-red-50 border-red-200',
+            features: [
+                { key: 'MAINTENANCE_MODE', label: 'Maintenance Mode', description: 'Lock system for all users except Admins/Managers.' },
+                { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
+                { key: 'ENABLE_NOTIFICATIONS', label: 'Notification Center', description: 'Enable system-wide notification center and history.' },
+            ]
+        },
+        {
+            id: 'ticketing',
+            name: '🎫 Support & Ticketing',
+            description: 'Ticket and helpdesk features',
+            color: 'bg-blue-50 border-blue-200',
+            features: [
+                { key: 'ENABLE_TICKET_CREATION', label: 'Ticket Creation', description: 'Allow users to create new tickets.' },
+                { key: 'ENABLE_TICKET_TEMPLATES', label: 'Ticket Templates', description: 'Show quick templates in Ticket creation modal.' },
+                { key: 'ENABLE_AUTO_ASSIGN', label: 'Auto-Assignment', description: 'Auto-assign tickets to least busy technician.' },
+                { key: 'ENABLE_CHAT_SYSTEM', label: 'Chat System', description: 'Enable in-app chat for helpdesk support.' },
+            ]
+        },
+        {
+            id: 'reporting',
+            name: '📊 Data & Reporting',
+            description: 'Export and print capabilities',
+            color: 'bg-green-50 border-green-200',
+            features: [
+                { key: 'ENABLE_EXPORT', label: 'Export Data', description: 'Allow users to export data to Excel/CSV files.' },
+                { key: 'ENABLE_PRINT', label: 'Print Reports', description: 'Allow users to print reports and documents.' },
+                { key: 'ENABLE_OPNAME_PRINT', label: 'Print Opname', description: 'Allow Managers to print Stock Opname reports.' },
+            ]
+        },
+        {
+            id: 'access',
+            name: '🔐 Module Access',
+            description: 'Control access to major modules',
+            color: 'bg-purple-50 border-purple-200',
+            features: [
+                { key: 'ENABLE_USER_MANAGEMENT', label: 'User Management', description: 'Allow Managers to access User Management.' },
+                { key: 'ENABLE_INVENTORY', label: 'Inventory System', description: 'Show Inventory menu and features.' },
+                { key: 'ENABLE_PURCHASE_REQUESTS', label: 'Purchase Requests', description: 'Show Purchase Request menu and features.' },
+            ]
+        }
     ]
 
-    const menuList = [
-        { key: 'dashboard', label: 'Dashboard', icon: '📊' },
-        { key: 'analytics', label: 'Analytics', icon: '📈' },
-        { key: 'calendar', label: 'Calendar', icon: '📅' },
-        { key: 'assets', label: 'Assets', icon: '📦' },
-        { key: 'tickets', label: 'Tickets', icon: '🎫' },
-        { key: 'tasks', label: 'Tasks', icon: '✅' },
-        { key: 'equipment-checkout', label: 'Equipment Checkout', icon: '📲' },
-        { key: 'maintenance', label: 'Maintenance', icon: '🔧' },
-        { key: 'kb', label: 'Knowledge Base', icon: '📚' },
-        { key: 'inventory', label: 'Inventory', icon: '📦' },
-        { key: 'purchase-requests', label: 'Purchase Requests', icon: '🛒' },
-        { key: 'master-data', label: 'Master Data', icon: '🗄️' },
-        { key: 'settings', label: 'Settings', icon: '⚙️' },
+    // Grouped menu structure matching new Sidebar
+    const menuGroups = [
+        {
+            name: 'Core',
+            items: [
+                { key: 'dashboard', label: 'Dashboard', icon: '📊' },
+                { key: 'analytics', label: 'Analytics', icon: '📈' },
+                { key: 'calendar', label: 'Calendar', icon: '📅' },
+            ]
+        },
+        {
+            name: 'Support',
+            items: [
+                { key: 'tickets', label: 'Tickets', icon: '🎫' },
+                { key: 'tasks', label: 'Tasks', icon: '✅' },
+                { key: 'chat', label: 'Chat Management', icon: '💬' },
+            ]
+        },
+        {
+            name: 'Assets',
+            items: [
+                { key: 'asset-list', label: 'Daftar Aset', icon: '📦' },
+                { key: 'checkouts', label: 'Checkouts', icon: '📲' },
+                { key: 'maintenance', label: 'Maintenance', icon: '🔧' },
+            ]
+        },
+        {
+            name: 'Inventory',
+            items: [
+                { key: 'stock', label: 'Stok Barang', icon: '📦' },
+                { key: 'request-stock', label: 'Request Stock', icon: '📋' },
+                { key: 'request-replacement', label: 'Request Penggantian', icon: '🔄' },
+            ]
+        },
+        {
+            name: 'Procurement',
+            items: [
+                { key: 'purchase-requests', label: 'Purchase Requests', icon: '🛒' },
+                { key: 'goods-receipt', label: 'Goods Receipt', icon: '📥' },
+            ]
+        },
+        {
+            name: 'System',
+            items: [
+                { key: 'kb', label: 'Knowledge Base', icon: '📚' },
+                { key: 'master-data', label: 'Master Data', icon: '🗄️' },
+                { key: 'settings', label: 'Settings', icon: '⚙️' },
+            ]
+        }
     ]
 
     if (isLoading) return <div>Loading features...</div>
 
     return (
         <div className="space-y-6">
-            {/* Global Feature Toggles */}
-            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+            {/* Grouped Feature Toggles */}
+            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
                 <div className="flex items-center gap-3 mb-6">
                     <div className="p-2 bg-purple-100 text-purple-600 rounded-lg">
                         <Cpu className="w-6 h-6" />
                     </div>
                     <div>
                         <h2 className="text-xl font-bold text-slate-900">Feature Control Board</h2>
-                        <p className="text-sm text-slate-500">Master switches to enable or disable system capabilities instantly.</p>
+                        <p className="text-sm text-slate-500">Master switches organized by category.</p>
                     </div>
                 </div>
 
-                <div className="grid gap-4">
-                    {featureList.map((feature) => {
-                        const activeState = feature.key === 'MAINTENANCE_MODE'
-                            ? (features['MAINTENANCE_MODE'] || false)
-                            : (features[feature.key] ?? true)
-
-                        return (
-                            <div key={feature.key} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-purple-200 transition-colors">
+                <div className="space-y-4">
+                    {featureCategories.map((category) => (
+                        <div key={category.id} className={`rounded-xl border ${category.color} overflow-hidden`}>
+                            <button
+                                onClick={() => toggleCategory(category.id)}
+                                className="w-full flex items-center justify-between p-4 hover:bg-white/50 transition-colors"
+                            >
                                 <div>
-                                    <h3 className="font-bold text-slate-900">{feature.label}</h3>
-                                    <p className="text-sm text-slate-500">{feature.description}</p>
+                                    <h3 className="font-bold text-slate-900">{category.name}</h3>
+                                    <p className="text-sm text-slate-500">{category.description}</p>
                                 </div>
-                                <button
-                                    onClick={() => toggleFeature(feature.key, activeState)}
-                                    className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${activeState ? 'bg-purple-600' : 'bg-slate-300'}`}
-                                >
-                                    <span
-                                        className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${activeState ? 'translate-x-6' : 'translate-x-1'}`}
-                                    />
-                                </button>
-                            </div>
-                        )
-                    })}
+                                <span className="text-slate-400">{expandedCategories.includes(category.id) ? '▼' : '▶'}</span>
+                            </button>
+                            {expandedCategories.includes(category.id) && (
+                                <div className="border-t border-slate-200 bg-white/50 p-4 space-y-3">
+                                    {category.features.map((feature) => {
+                                        const activeState = feature.key === 'MAINTENANCE_MODE'
+                                            ? (features['MAINTENANCE_MODE'] || false)
+                                            : (features[feature.key] ?? true)
+
+                                        return (
+                                            <div key={feature.key} className="flex items-center justify-between p-3 bg-white rounded-lg border border-slate-100">
+                                                <div>
+                                                    <h4 className="font-medium text-slate-900 text-sm">{feature.label}</h4>
+                                                    <p className="text-xs text-slate-500">{feature.description}</p>
+                                                </div>
+                                                <button
+                                                    onClick={() => toggleFeature(feature.key, activeState)}
+                                                    className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors ${activeState ? 'bg-purple-600' : 'bg-slate-300'}`}
+                                                >
+                                                    <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${activeState ? 'translate-x-5' : 'translate-x-1'}`} />
+                                                </button>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    ))}
                 </div>
             </div>
 
@@ -926,42 +1018,45 @@ function FeatureControl() {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {menuList.map((menu) => {
-                            const isEnabled = menuPermissions[menu.key] ?? true
+                    <div className="space-y-4">
+                        {menuGroups.map((group) => (
+                            <div key={group.name} className="space-y-2">
+                                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">{group.name}</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                    {group.items.map((menu) => {
+                                        const isEnabled = menuPermissions[menu.key] ?? true
 
-                            return (
-                                <div
-                                    key={menu.key}
-                                    className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${isEnabled
-                                        ? 'bg-slate-50 border-slate-200 hover:border-blue-200'
-                                        : 'bg-red-50 border-red-200'
-                                        }`}
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-xl">{menu.icon}</span>
-                                        <span className={`font-medium ${isEnabled ? 'text-slate-900' : 'text-red-600'}`}>
-                                            {menu.label}
-                                        </span>
-                                    </div>
-                                    <button
-                                        onClick={() => toggleMenuPermission(menu.key, isEnabled)}
-                                        className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${isEnabled ? 'bg-blue-600' : 'bg-slate-300'
-                                            }`}
-                                    >
-                                        <span
-                                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isEnabled ? 'translate-x-5' : 'translate-x-1'
-                                                }`}
-                                        />
-                                    </button>
+                                        return (
+                                            <div
+                                                key={menu.key}
+                                                className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${isEnabled
+                                                    ? 'bg-slate-50 border-slate-200 hover:border-blue-200'
+                                                    : 'bg-red-50 border-red-200'
+                                                    }`}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-lg">{menu.icon}</span>
+                                                    <span className={`font-medium text-sm ${isEnabled ? 'text-slate-900' : 'text-red-600'}`}>
+                                                        {menu.label}
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    onClick={() => toggleMenuPermission(menu.key, isEnabled)}
+                                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${isEnabled ? 'bg-blue-600' : 'bg-slate-300'}`}
+                                                >
+                                                    <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${isEnabled ? 'translate-x-4' : 'translate-x-1'}`} />
+                                                </button>
+                                            </div>
+                                        )
+                                    })}
                                 </div>
-                            )
-                        })}
+                            </div>
+                        ))}
                     </div>
 
                     <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
                         <p className="text-sm text-blue-700">
-                            <strong>Note:</strong> Menu yang di-disable akan tampil greyed out dan tidak bisa diklik oleh role <strong>{selectedRole}</strong>.
+                            <strong>Note:</strong> Menu yang di-hide tidak akan tampil di sidebar untuk role <strong>{selectedRole}</strong>.
                         </p>
                     </div>
                 </div>

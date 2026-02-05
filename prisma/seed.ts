@@ -33,6 +33,54 @@ async function main() {
         },
     })
 
+    // 1.5. Seed Master Data for dropdowns
+    const masterDataItems = [
+        // Brands
+        { category: 'BRAND', name: 'Dell' },
+        { category: 'BRAND', name: 'HP' },
+        { category: 'BRAND', name: 'Lenovo' },
+        { category: 'BRAND', name: 'Apple' },
+        { category: 'BRAND', name: 'Asus' },
+        { category: 'BRAND', name: 'Acer' },
+        { category: 'BRAND', name: 'Fluke' },
+        { category: 'BRAND', name: 'Makita' },
+        { category: 'BRAND', name: 'Cisco' },
+        { category: 'BRAND', name: 'Ubiquiti' },
+        // Asset Types
+        { category: 'ASSET_TYPE', name: 'Laptop' },
+        { category: 'ASSET_TYPE', name: 'Desktop' },
+        { category: 'ASSET_TYPE', name: 'Server' },
+        { category: 'ASSET_TYPE', name: 'Monitor' },
+        { category: 'ASSET_TYPE', name: 'Printer' },
+        { category: 'ASSET_TYPE', name: 'Network Equipment' },
+        { category: 'ASSET_TYPE', name: 'Tool' },
+        { category: 'ASSET_TYPE', name: 'UPS' },
+        // Locations
+        { category: 'LOCATION', name: 'IT Storage Lab' },
+        { category: 'LOCATION', name: 'Maintenance Room' },
+        { category: 'LOCATION', name: 'Data Center B-01' },
+        { category: 'LOCATION', name: 'Warehouse A' },
+        { category: 'LOCATION', name: 'Office Floor 1' },
+        { category: 'LOCATION', name: 'Office Floor 2' },
+        { category: 'LOCATION', name: 'Server Room' },
+        // Categories (for Inventory/Stock)
+        { category: 'CATEGORY', name: 'Cabling' },
+        { category: 'CATEGORY', name: 'Spare Parts' },
+        { category: 'CATEGORY', name: 'Consumables' },
+        { category: 'CATEGORY', name: 'Networking' },
+        { category: 'CATEGORY', name: 'Storage' },
+    ]
+
+    for (const item of masterDataItems) {
+        await prisma.masterData.upsert({
+            where: { category_name: { category: item.category, name: item.name } },
+            update: {},
+            create: { category: item.category, name: item.name },
+        })
+    }
+    console.log('✓ Master Data seeded')
+
+
     // 2. Add some Assets for Checkout & Maintenance
     const tool1 = await prisma.asset.upsert({
         where: { serialNumber: 'TL-FLUKE-001' },

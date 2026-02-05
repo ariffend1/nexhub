@@ -1,21 +1,707 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-enum Role {
-  SUPER_ADMIN
-  ADMIN
-  MANAGER
-  TECHNICIAN
-  EMPLOYEE
+model Article {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  category  String
+  isPublic  Boolean  @default(false)
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author User @relation(fields: [authorId], references: [id])
+}
+
+model Asset {
+  id                                                      String                @id @default(cuid())
+  name                                                    String
+  brand                                                   String?
+  type                                                    String
+  serialNumber                                            String                @unique
+  location                                                String
+  warehousePosition                                       String?
+  status                                                  AssetStatus           @default(AVAILABLE)
+  purchaseDate                                            DateTime?
+  price                                                   Decimal?
+  vendor                                                  String?
+  warrantyExpiry                                          DateTime?
+  ipAddress                                               String?
+  macAddress                                              String?
+  hostname                                                String?
+  osVersion                                               String?
+  processor                                               String?
+  ramSize                                                 String?
+  storageSize                                             String?
+  customSpecs                                             String?
+  parentAssetId                                           String?
+  lastMaintenanceDate                                     DateTime?
+  nextMaintenanceDate                                     DateTime?
+  maintenanceNotes                                        String?
+  createdAt                                               DateTime              @default(now())
+  updatedAt                                               DateTime              @updatedAt
+  isVerified                                              Boolean               @default(true)
+  createdById                                             String?
+  verifiedById                                            String?
+  verifiedAt                                              DateTime?
+  User_Asset_createdByIdToUser                            User?                 @relation("Asset_createdByIdToUser", fields: [createdById], references: [id])
+  Asset                                                   Asset?                @relation("AssetToAsset", fields: [parentAssetId], references: [id])
+  other_Asset                                             Asset[]               @relation("AssetToAsset")
+  User_Asset_verifiedByIdToUser                           User?                 @relation("Asset_verifiedByIdToUser", fields: [verifiedById], references: [id])
+  AssignedAsset                                           AssignedAsset[]
+  MaintenanceSchedule                                     MaintenanceSchedule[]
+  RelocationHistory                                       RelocationHistory[]
+  ReplacementRequest_ReplacementRequest_assetIdToAsset    ReplacementRequest[]  @relation("ReplacementRequest_assetIdToAsset")
+  ReplacementRequest_ReplacementRequest_newAssetIdToAsset ReplacementRequest[]  @relation("ReplacementRequest_newAssetIdToAsset")
+  Ticket                                                  Ticket[]
+
+  @@index([location])
+  @@index([parentAssetId])
+  @@index([serialNumber])
+  @@index([status])
+}
+
+model AssignedAsset {
+  id                                    String           @id
+  assetId                               String
+  userId                                String?
+  assigneeName                          String
+  purpose                               String?
+  location                              String?
+  status                                AssignmentStatus @default(PENDING_APPROVAL)
+  assignedById                          String?
+  approvedById                          String?
+  requestedAt                           DateTime         @default(now())
+  approvedAt                            DateTime?
+  startedAt                             DateTime?
+  returnedAt                            DateTime?
+  returnCondition                       String?
+  returnNotes                           String?
+  createdAt                             DateTime         @default(now())
+  updatedAt                             DateTime
+  User_AssignedAsset_approvedByIdToUser User?            @relation("AssignedAsset_approvedByIdToUser", fields: [approvedById], references: [id])
+  Asset                                 Asset            @relation(fields: [assetId], references: [id])
+  User_AssignedAsset_userIdToUser       User?            @relation("AssignedAsset_userIdToUser", fields: [userId], references: [id])
+
+  @@index([assetId])
+  @@index([status])
+  @@index([userId])
+}
+
+model Attachment {
+  id         String   @id
+  fileName   String
+  fileUrl    String
+  fileType   String
+  fileSize   Int
+  ticketId   String
+  uploadedAt DateTime @default(now())
+  Ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id
+  action    String
+  details   String?
+  userId    String
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id])
+}
+
+model Category {
+  id        String   @id
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+}
+
+model ChatMessage {
+  id          String      @id @default(cuid())
+  sessionId   String
+  senderId    String
+  senderName  String
+  senderRole  String
+  content     String
+  isSystem    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  ChatSession ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([sessionId])
+}
+
+model ChatSession {
+  id               String        @id @default(cuid())
+  employeeId       String
+  employeeName     String        @default("Unknown")
+  handlerId        String?
+  handlerName      String?
+  status           ChatStatus    @default(OPEN)
+  closeRequestedBy String?
+  closeRequestedAt DateTime?
+  firstResponseAt  DateTime?
+  closedAt         DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  messages         ChatMessage[]
+
+  @@index([createdAt])
+  @@index([employeeId])
+  @@index([handlerId])
+  @@index([status])
+}
+
+model Checklist {
+  id          String  @id
+  content     String
+  isCompleted Boolean @default(false)
+  taskId      String
+  Task        Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model CheckoutItem {
+  id                String            @id @default(cuid())
+  checkoutId        String
+  assetId           String?
+  inventoryId       String?
+  quantity          Int               @default(1)
+  scannedOut        Boolean           @default(false)
+  scannedOutAt      DateTime?
+  scannedIn         Boolean           @default(false)
+  scannedInAt       DateTime?
+  conditionOut      String?
+  conditionIn       String?
+  damageNotes       String?
+  isLost            Boolean           @default(false)
+  lostReportedAt    DateTime?
+  lostTicketId      String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  EquipmentCheckout EquipmentCheckout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([checkoutId])
+  @@index([inventoryId])
+}
+
+model Comment {
+  id        String   @id
+  content   String
+  ticketId  String
+  userId    String
+  createdAt DateTime @default(now())
+  Ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  User      User     @relation(fields: [userId], references: [id])
+}
+
+model EquipmentCheckout {
+  id                                        String         @id @default(cuid())
+  checkoutNumber                            String         @unique
+  technicianId                              String
+  ticketId                                  String?
+  taskId                                    String?
+  purpose                                   String
+  status                                    CheckoutStatus @default(PENDING_APPROVAL)
+  approvalStatus                            ApprovalStatus @default(NOT_REQUIRED)
+  approverId                                String?
+  approvedAt                                DateTime?
+  rejectionReason                           String?
+  checkoutTime                              DateTime?
+  expectedReturn                            DateTime
+  actualReturn                              DateTime?
+  notes                                     String?
+  photoOnCheckout                           String?
+  photoOnReturn                             String?
+  createdAt                                 DateTime       @default(now())
+  updatedAt                                 DateTime       @updatedAt
+  items                                     CheckoutItem[]
+  approver                                  User?          @relation("EquipmentCheckout_approverIdToUser", fields: [approverId], references: [id])
+  technician                                User           @relation("EquipmentCheckout_technicianIdToUser", fields: [technicianId], references: [id])
+
+  @@index([checkoutNumber])
+  @@index([expectedReturn])
+  @@index([status])
+  @@index([technicianId])
+}
+
+model GoodsReceipt {
+  id                String               @id
+  receiptNumber     String               @unique
+  purchaseRequestId String
+  itemName          String
+  quantityOrdered   Int
+  quantityReceived  Int
+  destinationType   GoodsDestinationType
+  inventoryId       String?
+  assetId           String?
+  receivedById      String
+  receivedAt        DateTime             @default(now())
+  condition         GoodsCondition       @default(GOOD)
+  notes             String?
+  assetSerialNumber String?
+  assetLocation     String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime
+
+  @@index([destinationType])
+  @@index([purchaseRequestId])
+  @@index([receivedById])
+}
+
+model Holiday {
+  id            String   @id @default(cuid())
+  name          String
+  date          DateTime
+  year          Int
+  isNational    Boolean  @default(true)
+  isCutiBersama Boolean  @default(false)
+  isWeekend     Boolean  @default(false)
+  region        String?
+  source        String   @default("api-harilibur")
+  isEnabled     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([date, name])
+  @@index([date])
+  @@index([year])
+}
+
+model Inventory {
+  id                                String                   @id @default(cuid())
+  name                              String
+  description                       String?
+  sku                               String                   @unique
+  quantity                          Int                      @default(0)
+  minStock                          Int                      @default(5)
+  unit                              String                   @default("pcs")
+  location                          String?
+  createdAt                         DateTime                 @default(now())
+  updatedAt                         DateTime                 @updatedAt
+  isVerified                        Boolean                  @default(true)
+  createdById                       String?
+  verifiedById                      String?
+  verifiedAt                        DateTime?
+  User_Inventory_createdByIdToUser  User?                    @relation("Inventory_createdByIdToUser", fields: [createdById], references: [id])
+  User_Inventory_verifiedByIdToUser User?                    @relation("Inventory_verifiedByIdToUser", fields: [verifiedById], references: [id])
+  InventoryTransaction              InventoryTransaction[]
+  PartRequest                       PartRequest[]
+  StockAdjustmentRequest            StockAdjustmentRequest[]
+  StockOpnameItem                   StockOpnameItem[]
+  StockRequest                      StockRequest[]
+}
+
+model InventoryTransaction {
+  id          String    @id
+  date        DateTime  @default(now())
+  type        String
+  quantity    Int
+  previousQty Int
+  newQty      Int
+  notes       String?
+  referenceId String?
+  inventoryId String
+  userId      String
+  createdAt   DateTime  @default(now())
+  Inventory   Inventory @relation(fields: [inventoryId], references: [id])
+  User        User      @relation(fields: [userId], references: [id])
+}
+
+model Location {
+  id        String   @id
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+}
+
+model MaintenanceSchedule {
+  id               String    @id
+  assetId          String
+  title            String
+  description      String?
+  frequency        String
+  scheduledDate    DateTime
+  lastPerformed    DateTime?
+  isActive         Boolean   @default(true)
+  notifyDaysBefore Int       @default(7)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime
+  Asset            Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([scheduledDate])
+}
+
+model MasterData {
+  id        String   @id @default(cuid())
+  category  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([category, name])
+  @@index([category])
+}
+
+model MenuPermission {
+  id          String   @id
+  menuKey     String
+  role        Role
+  isEnabled   Boolean  @default(true)
+  canDelegate Boolean  @default(false)
+  updatedAt   DateTime
+
+  @@unique([menuKey, role])
+  @@index([role])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      NotificationType @default(TICKET_NEW)
+  isRead    Boolean          @default(false)
+  link      String?
+  createdAt DateTime         @default(now())
+  User      User             @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([userId, isRead])
+}
+
+model PartRequest {
+  id          String    @id
+  ticketId    String
+  inventoryId String
+  quantity    Int
+  status      String    @default("PENDING")
+  requestedBy String
+  approvedBy  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime
+  Inventory   Inventory @relation(fields: [inventoryId], references: [id])
+  Ticket      Ticket    @relation(fields: [ticketId], references: [id])
+}
+
+model Permission {
+  id             String           @id
+  name           String           @unique
+  description    String?
+  category       String
+  createdAt      DateTime         @default(now())
+  RolePermission RolePermission[]
+}
+
+model PurchaseRequest {
+  id                                       String   @id @default(cuid())
+  title                                    String
+  description                              String
+  ticketId                                 String?
+  itemName                                 String
+  quantity                                 Int
+  estimatedCost                            Decimal?
+  status                                   String   @default("PENDING")
+  requestedById                            String
+  approvedById                             String?
+  createdAt                                DateTime @default(now())
+  updatedAt                                DateTime @updatedAt
+  approvedBy  User?    @relation("PurchaseRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  requestedBy User     @relation("PurchaseRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+  ticket      Ticket?  @relation(fields: [ticketId], references: [id])
+}
+
+model RelocationHistory {
+  id            String   @id
+  assetId       String
+  fromLocation  String
+  toLocation    String
+  reason        String?
+  relocatedById String
+  relocatedAt   DateTime @default(now())
+  Asset         Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([relocatedAt])
+}
+
+model ReplacementRequest {
+  id                                          String            @id @default(cuid())
+  requestNumber                               String            @unique
+  ticketId                                    String?
+  assetId                                     String
+  reason                                      ReplacementReason
+  reasonDetails                               String?
+  urgency                                     String            @default("MEDIUM")
+  newAssetId                                  String?
+  status                                      ReplacementStatus @default(PENDING)
+  requestedById                               String
+  approvedById                                String?
+  requestedAt                                 DateTime          @default(now())
+  approvedAt                                  DateTime?
+  completedAt                                 DateTime?
+  rejectionReason                             String?
+  notes                                       String?
+  createdAt                                   DateTime          @default(now())
+  updatedAt                                   DateTime          @updatedAt
+  approvedBy                                  User?             @relation("ReplacementRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  asset                                       Asset             @relation("ReplacementRequest_assetIdToAsset", fields: [assetId], references: [id])
+  newAsset                                    Asset?            @relation("ReplacementRequest_newAssetIdToAsset", fields: [newAssetId], references: [id])
+  requestedBy                                 User              @relation("ReplacementRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+  ticket                                      Ticket?           @relation(fields: [ticketId], references: [id])
+
+  @@index([assetId])
+  @@index([requestedById])
+  @@index([status])
+  @@index([ticketId])
+}
+
+model RolePermission {
+  id           String     @id
+  role         Role
+  permissionId String
+  isAllowed    Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  Permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([role, permissionId])
+  @@index([role])
+}
+
+model StockAdjustmentRequest {
+  id                                              String    @id
+  type                                            String
+  quantity                                        Int
+  reason                                          String
+  status                                          String    @default("PENDING")
+  inventoryId                                     String
+  requestedById                                   String
+  approvedById                                    String?
+  createdAt                                       DateTime  @default(now())
+  updatedAt                                       DateTime
+  User_StockAdjustmentRequest_approvedByIdToUser  User?     @relation("StockAdjustmentRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  Inventory                                       Inventory @relation(fields: [inventoryId], references: [id])
+  User_StockAdjustmentRequest_requestedByIdToUser User      @relation("StockAdjustmentRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+}
+
+model StockOpname {
+  id              String            @id
+  date            DateTime          @default(now())
+  status          String            @default("IN_PROGRESS")
+  notes           String?
+  printCount      Int               @default(0)
+  createdById     String
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime
+  User            User              @relation(fields: [createdById], references: [id])
+  StockOpnameItem StockOpnameItem[]
+}
+
+model StockOpnameItem {
+  id          String      @id
+  opnameId    String
+  inventoryId String
+  systemQty   Int
+  physicalQty Int?
+  difference  Int?
+  reason      String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime
+  Inventory   Inventory   @relation(fields: [inventoryId], references: [id])
+  StockOpname StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+
+  @@unique([opnameId, inventoryId])
+}
+
+model StockRequest {
+  id                                    String             @id @default(cuid())
+  requestNumber                         String             @unique
+  type                                  StockRequestType
+  inventoryId                           String?
+  itemName                              String
+  itemDescription                       String?
+  category                              String?
+  quantity                              Int
+  estimatedPrice                        Decimal?           @db.Decimal(15, 2)
+  reason                                String
+  urgency                               String             @default("MEDIUM")
+  status                                StockRequestStatus @default(PENDING)
+  requestedById                         String
+  approvedById                          String?
+  requestedAt                           DateTime           @default(now())
+  approvedAt                            DateTime?
+  orderedAt                             DateTime?
+  receivedAt                            DateTime?
+  rejectionReason                       String?
+  notes                                 String?
+  createdAt                             DateTime           @default(now())
+  updatedAt                             DateTime           @updatedAt
+  approvedBy  User?      @relation("StockRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  inventory   Inventory? @relation(fields: [inventoryId], references: [id])
+  requestedBy User       @relation("StockRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+
+  @@index([inventoryId])
+  @@index([requestedById])
+  @@index([status])
+  @@index([type])
+}
+
+model SystemSetting {
+  key   String @id
+  value String
+}
+
+model SystemSettings {
+  id        String   @id
+  key       String   @unique
+  value     String
+  updatedAt DateTime
+}
+
+model Task {
+  id                          String         @id @default(cuid())
+  title                       String
+  description                 String?
+  type                        TaskType       @default(TODO)
+  status                      TaskStatus     @default(TODO)
+  priority                    TicketPriority @default(MEDIUM)
+  dueDate                     DateTime?
+  assigneeId                  String?
+  createdById                 String?
+  createdAt                   DateTime       @default(now())
+  updatedAt                   DateTime       @updatedAt
+  Checklist                   Checklist[]
+  User_Task_assigneeIdToUser  User?          @relation("Task_assigneeIdToUser", fields: [assigneeId], references: [id])
+  User_Task_createdByIdToUser User?          @relation("Task_createdByIdToUser", fields: [createdById], references: [id])
+
+  @@index([assigneeId])
+  @@index([createdById])
+  @@index([status])
+}
+
+model TeamMessage {
+  id         String   @id
+  senderId   String
+  senderName String
+  senderRole String
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Ticket {
+  id                           String               @id @default(cuid())
+  ticketNumber                 String               @unique
+  title                        String
+  description                  String
+  status                       TicketStatus         @default(OPEN)
+  priority                     TicketPriority       @default(MEDIUM)
+  reporterId                   String
+  assigneeId                   String?
+  assetId                      String?
+  sparePartRequest             String?
+  sparePartApproved            Boolean              @default(false)
+  category                     String?
+  slaDeadline                  DateTime?
+  resolution                   String?
+  delayReason                  String?
+  assignedAt                   DateTime?
+  resolvedAt                   DateTime?
+  createdAt                    DateTime             @default(now())
+  updatedAt                    DateTime             @updatedAt
+  Attachment                   Attachment[]
+  Comment                      Comment[]
+  PartRequest                  PartRequest[]
+  PurchaseRequest              PurchaseRequest[]
+  ReplacementRequest           ReplacementRequest[]
+  Asset                        Asset?               @relation(fields: [assetId], references: [id])
+  User_Ticket_assigneeIdToUser User?                @relation("Ticket_assigneeIdToUser", fields: [assigneeId], references: [id])
+  User_Ticket_reporterIdToUser User                 @relation("Ticket_reporterIdToUser", fields: [reporterId], references: [id])
+  WorkNote                     WorkNote[]
+
+  @@index([assigneeId])
+  @@index([priority])
+  @@index([reporterId])
+  @@index([status])
+}
+
+model User {
+  id                                                                String                   @id
+  name                                                              String?
+  email                                                             String                   @unique
+  password                                                          String
+  role                                                              Role                     @default(EMPLOYEE)
+  isApproved                                                        Boolean                  @default(true)
+  createdAt                                                         DateTime                 @default(now())
+  updatedAt                                                         DateTime
+  department                                                        String?
+  phone                                                             String?
+  lastLoginAt                                                       DateTime?
+  phoneNumber                                                       String?                  @unique
+  telegramId                                                        String?                  @unique
+  resetToken                                                        String?                  @unique
+  resetTokenExpiry                                                  DateTime?
+  profilePhoto                                                      String?
+  isBlocked                                                         Boolean                  @default(false)
+  Article                                                           Article[]
+  Asset_Asset_createdByIdToUser                                     Asset[]                  @relation("Asset_createdByIdToUser")
+  Asset_Asset_verifiedByIdToUser                                    Asset[]                  @relation("Asset_verifiedByIdToUser")
+  AssignedAsset_AssignedAsset_approvedByIdToUser                    AssignedAsset[]          @relation("AssignedAsset_approvedByIdToUser")
+  AssignedAsset_AssignedAsset_userIdToUser                          AssignedAsset[]          @relation("AssignedAsset_userIdToUser")
+  AuditLog                                                          AuditLog[]
+  Comment                                                           Comment[]
+  EquipmentCheckout_EquipmentCheckout_approverIdToUser              EquipmentCheckout[]      @relation("EquipmentCheckout_approverIdToUser")
+  EquipmentCheckout_EquipmentCheckout_technicianIdToUser            EquipmentCheckout[]      @relation("EquipmentCheckout_technicianIdToUser")
+  Inventory_Inventory_createdByIdToUser                             Inventory[]              @relation("Inventory_createdByIdToUser")
+  Inventory_Inventory_verifiedByIdToUser                            Inventory[]              @relation("Inventory_verifiedByIdToUser")
+  InventoryTransaction                                              InventoryTransaction[]
+  Notification                                                      Notification[]
+  purchaseRequestsApproved  PurchaseRequest[] @relation("PurchaseRequest_approvedByIdToUser")
+  purchaseRequestsCreated   PurchaseRequest[] @relation("PurchaseRequest_requestedByIdToUser")
+  ReplacementRequest_ReplacementRequest_approvedByIdToUser          ReplacementRequest[]     @relation("ReplacementRequest_approvedByIdToUser")
+  ReplacementRequest_ReplacementRequest_requestedByIdToUser         ReplacementRequest[]     @relation("ReplacementRequest_requestedByIdToUser")
+  StockAdjustmentRequest_StockAdjustmentRequest_approvedByIdToUser  StockAdjustmentRequest[] @relation("StockAdjustmentRequest_approvedByIdToUser")
+  StockAdjustmentRequest_StockAdjustmentRequest_requestedByIdToUser StockAdjustmentRequest[] @relation("StockAdjustmentRequest_requestedByIdToUser")
+  StockOpname                                                       StockOpname[]
+  stockRequestsApproved     StockRequest[]    @relation("StockRequest_approvedByIdToUser")
+  stockRequestsCreated      StockRequest[]    @relation("StockRequest_requestedByIdToUser")
+  Task_Task_assigneeIdToUser                                        Task[]                   @relation("Task_assigneeIdToUser")
+  Task_Task_createdByIdToUser                                       Task[]                   @relation("Task_createdByIdToUser")
+  Ticket_Ticket_assigneeIdToUser                                    Ticket[]                 @relation("Ticket_assigneeIdToUser")
+  Ticket_Ticket_reporterIdToUser                                    Ticket[]                 @relation("Ticket_reporterIdToUser")
+  WorkNote                                                          WorkNote[]
+}
+
+model WorkNote {
+  id        String       @id
+  content   String
+  date      DateTime     @default(now())
+  type      WorkNoteType @default(DAILY_LOG)
+  userId    String
+  ticketId  String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime
+  Ticket    Ticket?      @relation(fields: [ticketId], references: [id])
+  User      User         @relation(fields: [userId], references: [id])
+
+  @@index([date])
+  @@index([ticketId])
+  @@index([userId])
+}
+
+enum ApprovalStatus {
+  NOT_REQUIRED
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum AssetStatus {
@@ -26,32 +712,39 @@ enum AssetStatus {
   RETIRED
 }
 
-enum TicketStatus {
+enum AssignmentStatus {
+  PENDING_APPROVAL
+  ACTIVE
+  RETURNED
+  REJECTED
+}
+
+enum ChatStatus {
   OPEN
   IN_PROGRESS
-  WAITING_FOR_PART
-  RESOLVED
+  CLOSE_REQUESTED
   CLOSED
 }
 
-enum TicketPriority {
-  LOW
-  MEDIUM
-  HIGH
-  CRITICAL
+enum CheckoutStatus {
+  PENDING_APPROVAL
+  APPROVED
+  CHECKED_OUT
+  RETURNED
+  OVERDUE
+  PARTIALLY_RETURNED
+  LOST
 }
 
-enum TaskType {
-  MAINTENANCE
-  PROJECT
-  TODO
+enum GoodsCondition {
+  GOOD
+  DAMAGED
+  PARTIAL
 }
 
-enum TaskStatus {
-  TODO
-  IN_PROGRESS
-  REVIEW
-  DONE
+enum GoodsDestinationType {
+  INVENTORY
+  ASSET
 }
 
 enum NotificationType {
@@ -64,980 +757,71 @@ enum NotificationType {
   STOCK_ALERT
 }
 
-model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  password      String    // Hashed password
-  role          Role      @default(EMPLOYEE)
-  isApproved    Boolean   @default(true) // Default true for migration, new users will be false
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
-  // v4.1 New Fields
-  department    String?   // Department grouping (IT, HR, Finance, etc.)
-  phone         String?   // Contact phone number
-  lastLoginAt   DateTime? // Security: Track last login
-  
-  // v5.0 Chat Integration
-  phoneNumber   String?   @unique // For WA integration
-  telegramId    String?   @unique // For Telegram integration
-  
-  resetToken       String?   @unique
-  resetTokenExpiry DateTime?
-  profilePhoto     String?   // URL to profile photo
-  isBlocked        Boolean   @default(false)
-
-  // Relations
-  ticketsReported Ticket[]  @relation("Reporter")
-  ticketsAssigned Ticket[]  @relation("Assignee")
-  tasksAssigned   Task[]    @relation("TaskAssignee")
-  tasksCreated    Task[]    @relation("TaskCreator")
-  auditLogs       AuditLog[]
-  comments        Comment[]
-  notifications   Notification[]
-  articles        Article[]
-  
-  // Phase 4 Relations
-  purchaseRequestsRequested PurchaseRequest[] @relation("PRRequester")
-  purchaseRequestsApproved  PurchaseRequest[] @relation("PRApprover")
-  
-  stockOpnamesCreated StockOpname[]
-  inventoryTransactions InventoryTransaction[]
-  adjustmentRequestsRequested StockAdjustmentRequest[] @relation("AdjustmentRequester")
-  adjustmentRequestsApproved  StockAdjustmentRequest[] @relation("AdjustmentApprover")
-  
-  // Equipment Checkout Relations
-  checkoutsAsTechnician EquipmentCheckout[] @relation("CheckoutTechnician")
-  checkoutsAsApprover   EquipmentCheckout[] @relation("CheckoutApprover")
-
-  // Asset Assignment Relations
-  assignedAssets    AssignedAsset[] @relation("UserAssignedAssets")
-  assignedApproved  AssignedAsset[] @relation("UserAssignmentApprover")
-
-  // Phase 10 & 11: Request Relations
-  replacementRequestsRequested ReplacementRequest[] @relation("ReplacementRequester")
-  replacementRequestsApproved  ReplacementRequest[] @relation("ReplacementApprover")
-  stockRequestsRequested       StockRequest[]       @relation("StockRequester")
-  stockRequestsApproved        StockRequest[]       @relation("StockApprover")
-  
-  // Additions for Asset/Inventory Verification Tracking
-  assetsCreated     Asset[]     @relation("AssetCreator")
-  assetsVerified    Asset[]     @relation("AssetVerifier")
-  inventoryCreated  Inventory[] @relation("InventoryCreator")
-  inventoryVerified Inventory[] @relation("InventoryVerifier")
+enum ReplacementReason {
+  BROKEN
+  WORN_OUT
+  OBSOLETE
+  UPGRADE
+  OTHER
 }
-
-model AuditLog {
-  id        String   @id @default(cuid())
-  action    String
-  details   String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
-}
-
-model Asset {
-  id              String      @id @default(cuid())
-  name            String
-  brand           String?
-  type            String      // Laptop, Server, AC, etc.
-  serialNumber    String      @unique
-  
-  // Location & Status
-  location        String      // "Room 101", "Warehouse A"
-  warehousePosition String?   // "Shelf B-2" (if in warehouse)
-  status          AssetStatus @default(AVAILABLE)
-
-  // Financial Info
-  purchaseDate    DateTime?
-  price           Decimal?
-  vendor          String?
-  warrantyExpiry  DateTime?
-
-  // Technical Specifications (Phase 5)
-  ipAddress       String?     // For network devices
-  macAddress      String?     // For network devices
-  hostname        String?     // Computer hostname
-  osVersion       String?     // Operating system
-  processor       String?     // CPU info
-  ramSize         String?     // RAM size (e.g., "16GB")
-  storageSize     String?     // Storage size (e.g., "512GB SSD")
-  customSpecs     String?     @db.Text // JSON for additional specs
-
-  // Assembly/BOM (Parent-Child relationship)
-  parentAssetId   String?
-  parentAsset     Asset?      @relation("AssetAssembly", fields: [parentAssetId], references: [id])
-  childAssets     Asset[]     @relation("AssetAssembly")
-
-  // Maintenance
-  lastMaintenanceDate DateTime?
-  nextMaintenanceDate DateTime?
-  maintenanceNotes    String?
-  
-  // Phase 9: Asset Assignment (Permanent/Long-term)
-  assignments       AssignedAsset[]
-
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-
-  // Verification Workflow
-  isVerified      Boolean     @default(true) // Default true for legacy data
-  createdById     String?
-  creator         User?       @relation("AssetCreator", fields: [createdById], references: [id])
-  verifiedById    String?
-  verifier        User?       @relation("AssetVerifier", fields: [verifiedById], references: [id])
-  verifiedAt      DateTime?
-
-  // Relations
-  tickets         Ticket[]
-  relocationHistory RelocationHistory[]
-  maintenanceSchedules MaintenanceSchedule[]
-
-  // Phase 10: Replacement Request Relations
-  replacementRequestsOld ReplacementRequest[] @relation("ReplacementOldAsset")
-  replacementRequestsNew ReplacementRequest[] @relation("ReplacementNewAsset")
-
-  @@index([status])
-  @@index([serialNumber])
-  @@index([parentAssetId])
-  @@index([location])
-}
-
-enum AssignmentStatus {
-  PENDING_APPROVAL
-  ACTIVE
-  RETURNED
-  REJECTED
-}
-
-model AssignedAsset {
-  id              String           @id @default(cuid())
-  
-  assetId         String
-  asset           Asset            @relation(fields: [assetId], references: [id])
-  
-  // Flexible Assignment: Can be linked to a User OR just a name
-  userId          String?          // Optional: Only if user has account
-  user            User?            @relation("UserAssignedAssets", fields: [userId], references: [id])
-  
-  assigneeName    String           // Required: Name of the person/entity (e.g. "Pak Budi", "Vendor X")
-  
-  // Usage details
-  purpose         String?          // e.g., "Work Laptop", "Designer PC"
-  location        String?          // e.g., "Home Office", "Desk 404"
-  
-  // Status & Approval
-  status          AssignmentStatus @default(PENDING_APPROVAL)
-  
-  assignedById    String?          // Technician/Admin who initiated
-  approvedById    String?          // Manager who approved
-  approvedBy      User?            @relation("UserAssignmentApprover", fields: [approvedById], references: [id])
-  
-  // Dates
-  requestedAt     DateTime         @default(now())
-  approvedAt      DateTime?
-  startedAt       DateTime?        // When physically given
-  returnedAt      DateTime?        // When returned/ended
-
-  // Return info
-  returnCondition String?
-  returnNotes     String?
-  
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-
-  @@index([userId])
-  @@index([assetId])
-  @@index([status])
-}
-
-// Track asset relocations
-model RelocationHistory {
-  id            String   @id @default(cuid())
-  
-  assetId       String
-  asset         Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
-  
-  fromLocation  String
-  toLocation    String
-  reason        String?
-  
-  relocatedById String   // User who performed the relocation
-  relocatedAt   DateTime @default(now())
-
-  @@index([assetId])
-  @@index([relocatedAt])
-}
-
-// Scheduled maintenance for assets
-model MaintenanceSchedule {
-  id              String   @id @default(cuid())
-  
-  assetId         String
-  asset           Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
-  
-  title           String   // "Monthly Cleaning", "Annual Calibration"
-  description     String?
-  
-  // Schedule
-  frequency       String   // WEEKLY, MONTHLY, QUARTERLY, YEARLY, ONCE
-  scheduledDate   DateTime // Next scheduled date
-  lastPerformed   DateTime?
-  
-  // Status
-  isActive        Boolean  @default(true)
-  
-  // Notification
-  notifyDaysBefore Int     @default(7)
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  @@index([assetId])
-  @@index([scheduledDate])
-}
-
-model Ticket {
-  id              String          @id @default(cuid())
-  ticketNumber    String          @unique @default(cuid()) // Default to cuid for migration safety, will be overridden
-  title           String
-  description     String
-  status          TicketStatus    @default(OPEN)
-  priority        TicketPriority  @default(MEDIUM)
-  
-  // Relations
-  reporterId      String
-  reporter        User            @relation("Reporter", fields: [reporterId], references: [id])
-  
-  assigneeId      String?
-  assignee        User?           @relation("Assignee", fields: [assigneeId], references: [id])
-  
-  assetId         String?
-  asset           Asset?          @relation(fields: [assetId], references: [id])
-
-  // Spare Part Approval
-  sparePartRequest String?        // Description of part needed
-  sparePartApproved Boolean       @default(false)
-
-  // v4.1 SLA & IT Category
-  category        String?         // IT Category (Network, Hardware, Software, Account, Other)
-  slaDeadline     DateTime?       // SLA deadline for resolution
-  resolution      String?         // Resolution notes when closed
-  delayReason     String?         // v4.2: Reason for SLA breach/delay
-
-  // Timestamps
-  assignedAt      DateTime?
-  resolvedAt      DateTime?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-
-  comments        Comment[]
-  
-  // Phase 4 Relations
-  partRequests    PartRequest[]
-  purchaseRequests PurchaseRequest[]
-
-  // Phase 10: Replacement Request
-  replacementRequests ReplacementRequest[]
-
-  @@index([status])
-  @@index([priority])
-  @@index([assigneeId])
-  @@index([reporterId])
-
-  attachments     Attachment[]
-}
-
-model Attachment {
-  id        String   @id @default(cuid())
-  fileName  String
-  fileUrl   String
-  fileType  String
-  fileSize  Int
-  
-  ticketId  String
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  
-  uploadedAt DateTime @default(now())
-}
-
-model Comment {
-  id        String   @id @default(cuid())
-  content   String
-  ticketId  String
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
-}
-
-model Task {
-  id              String      @id @default(cuid())
-  title           String
-  description     String?
-  type            TaskType    @default(TODO)
-  status          TaskStatus  @default(TODO)
-  priority        TicketPriority @default(MEDIUM)
-  dueDate         DateTime?
-  
-  // Relations
-  assigneeId      String?
-  assignee        User?       @relation("TaskAssignee", fields: [assigneeId], references: [id])
-  
-  // Creator tracking
-  createdById     String?
-  createdBy       User?       @relation("TaskCreator", fields: [createdById], references: [id])
-  
-  checklists      Checklist[]
-
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-
-  @@index([assigneeId])
-  @@index([status])
-  @@index([createdById])
-}
-
-model Checklist {
-  id          String    @id @default(cuid())
-  content     String
-  isCompleted Boolean   @default(false)
-  
-  taskId      String
-  task        Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
-}
-
-model Notification {
-  id        String           @id @default(cuid())
-  userId    String
-  user      User             @relation(fields: [userId], references: [id])
-  title     String
-  message   String
-  type      NotificationType @default(TICKET_NEW)
-  isRead    Boolean          @default(false)
-  link      String?          // URL to redirect when clicked
-  createdAt DateTime         @default(now())
-
-  @@index([userId, isRead])
-  @@index([createdAt])
-}
-
-model Location {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Category {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model SystemSetting {
-  key   String @id
-  value String
-}
-
-model Article {
-  id        String   @id @default(cuid())
-  title     String
-  content   String   @db.Text
-  category  String
-  isPublic  Boolean  @default(false) // v4.2: If true, EMPLOYEE can view
-  authorId  String
-  author    User     @relation(fields: [authorId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-// --- Phase 4: Inventory & Master Data ---
-
-model MasterData {
-  id        String   @id @default(cuid())
-  category  String   // e.g., "BRAND", "ASSET_TYPE", "LOCATION", "VENDOR"
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([category, name])
-  @@index([category])
-}
-
-model Inventory {
-  id            String   @id @default(cuid())
-  name          String
-  description   String?
-  sku           String   @unique // Stock Keeping Unit
-  
-  // Stock Levels
-  quantity      Int      @default(0)
-  minStock      Int      @default(5) // Alert level
-  unit          String   @default("pcs") // pcs, meter, box, etc.
-  
-  location      String?
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  // Verification Workflow
-  isVerified    Boolean  @default(true) // Default true for legacy
-  createdById   String?
-  creator       User?    @relation("InventoryCreator", fields: [createdById], references: [id])
-  verifiedById  String?
-  verifier      User?    @relation("InventoryVerifier", fields: [verifiedById], references: [id])
-  verifiedAt    DateTime?
-
-  partRequests  PartRequest[]
-  stockOpnameItems StockOpnameItem[]
-  transactions  InventoryTransaction[]
-  adjustments   StockAdjustmentRequest[]
-  stockRequests StockRequest[]
-}
-
-model PartRequest {
-  id            String   @id @default(cuid())
-  ticketId      String
-  ticket        Ticket   @relation(fields: [ticketId], references: [id])
-  
-  inventoryId   String
-  inventory     Inventory @relation(fields: [inventoryId], references: [id])
-  
-  quantity      Int
-  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED, FULFILLED
-  
-  requestedBy   String
-  approvedBy    String?
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-}
-
-model PurchaseRequest {
-  id            String   @id @default(cuid())
-  title         String
-  description   String
-  
-  ticketId      String?
-  ticket        Ticket?  @relation(fields: [ticketId], references: [id])
-  
-  itemName      String
-  quantity      Int
-  estimatedCost Decimal?
-  
-  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED, ORDERED, RECEIVED
-  
-  requestedById String
-  requestedBy   User     @relation("PRRequester", fields: [requestedById], references: [id])
-  
-  approvedById  String?
-  approvedBy    User?    @relation("PRApprover", fields: [approvedById], references: [id])
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-}
-
-model StockOpname {
-  id          String            @id @default(cuid())
-  date        DateTime          @default(now())
-  status      String            @default("IN_PROGRESS") // IN_PROGRESS, COMPLETED
-  notes       String?
-  printCount  Int               @default(0)
-  
-  createdById String
-  createdBy   User              @relation(fields: [createdById], references: [id])
-  
-  items       StockOpnameItem[]
-  
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-}
-
-model StockOpnameItem {
-  id          String      @id @default(cuid())
-  
-  opnameId    String
-  opname      StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
-  
-  inventoryId String
-  inventory   Inventory   @relation(fields: [inventoryId], references: [id])
-  
-  systemQty   Int         // Snapshot of quantity at start
-  physicalQty Int?        // Actual count input by user
-  difference  Int?        // physicalQty - systemQty
-  reason      String?     // Explanation for difference
-  
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  
-  @@unique([opnameId, inventoryId])
-}
-
-model InventoryTransaction {
-  id          String      @id @default(cuid())
-  date        DateTime    @default(now())
-  type        String      // IN, OUT, ADJUSTMENT, OPNAME
-  quantity    Int         // Change amount (+ or -)
-  previousQty Int
-  newQty      Int
-  
-  notes       String?
-  referenceId String?     // ID of Ticket, PO, Opname, or AdjustmentRequest
-  
-  inventoryId String
-  inventory   Inventory   @relation(fields: [inventoryId], references: [id])
-  
-  userId      String
-  user        User        @relation(fields: [userId], references: [id])
-  
-  createdAt   DateTime    @default(now())
-}
-
-model StockAdjustmentRequest {
-  id          String      @id @default(cuid())
-  type        String      // IN, OUT
-  quantity    Int         // Absolute amount to add/remove
-  reason      String
-  status      String      @default("PENDING") // PENDING, APPROVED, REJECTED
-  
-  inventoryId String
-  inventory   Inventory   @relation(fields: [inventoryId], references: [id])
-  
-  requestedById String
-  requestedBy   User        @relation("AdjustmentRequester", fields: [requestedById], references: [id])
-  
-  approvedById  String?
-  approvedBy    User?       @relation("AdjustmentApprover", fields: [approvedById], references: [id])
-  
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-}
-
-// System Settings for Dynamic Branding
-model SystemSettings {
-  id        String   @id @default(cuid())
-  key       String   @unique
-  value     String
-  updatedAt DateTime @updatedAt
-}
-
-// v4.2: Permission system for future custom roles
-model Permission {
-  id          String           @id @default(cuid())
-  name        String           @unique // e.g., 'ticket.create', 'user.delete'
-  description String?
-  category    String           // e.g., 'tickets', 'users', 'assets'
-  roles       RolePermission[]
-  createdAt   DateTime         @default(now())
-}
-
-model RolePermission {
-  id           String     @id @default(cuid())
-  role         Role
-  permissionId String
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
-  isAllowed    Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-
-  @@unique([role, permissionId])
-  @@index([role])
-}
-
-// ============================================
-// Equipment Checkout System (Phase 5)
-// ============================================
-
-enum CheckoutStatus {
-  PENDING_APPROVAL  // Waiting for manager approval (for expensive items)
-  APPROVED          // Approved, ready for pickup
-  CHECKED_OUT       // Equipment is with technician
-  RETURNED          // All items returned
-  OVERDUE           // Past 5pm deadline, not returned
-  PARTIALLY_RETURNED // Some items returned
-  LOST              // Equipment marked as lost
-}
-
-enum ApprovalStatus {
-  NOT_REQUIRED      // No approval needed (regular items)
-  PENDING           // Waiting for approval
-  APPROVED          // Manager approved
-  REJECTED          // Manager rejected
-}
-
-// Main checkout transaction
-model EquipmentCheckout {
-  id              String          @id @default(cuid())
-  checkoutNumber  String          @unique // Format: CHK-YYYYMMDD-XXX
-  
-  // Who is checking out
-  technicianId    String
-  technician      User            @relation("CheckoutTechnician", fields: [technicianId], references: [id])
-  
-  // Related ticket or task (optional)
-  ticketId        String?
-  taskId          String?
-  purpose         String          // Description of why equipment is needed
-  
-  // Status and approval
-  status          CheckoutStatus  @default(PENDING_APPROVAL)
-  approvalStatus  ApprovalStatus  @default(NOT_REQUIRED)
-  
-  // Approval workflow
-  approverId      String?
-  approver        User?           @relation("CheckoutApprover", fields: [approverId], references: [id])
-  approvedAt      DateTime?
-  rejectionReason String?
-  
-  // Timing
-  checkoutTime    DateTime?       // When actually checked out
-  expectedReturn  DateTime        // Default: same day 5PM
-  actualReturn    DateTime?       // When fully returned
-  
-  // Notes and photos
-  notes           String?
-  photoOnCheckout String?         // URL to photo taken at checkout
-  photoOnReturn   String?         // URL to photo taken at return
-  
-  // Items in this checkout
-  items           CheckoutItem[]
-  
-  // Timestamps
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-
-  @@index([technicianId])
-  @@index([status])
-  @@index([expectedReturn])
-  @@index([checkoutNumber])
-}
-
-// Individual items in a checkout (supports both assets and inventory)
-model CheckoutItem {
-  id              String            @id @default(cuid())
-  
-  checkoutId      String
-  checkout        EquipmentCheckout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
-  
-  // Either asset OR inventory (one must be set)
-  assetId         String?           // For tools/devices that return
-  inventoryId     String?           // For spare parts/consumables
-  
-  quantity        Int               @default(1) // For inventory items
-  
-  // Scan tracking
-  scannedOut      Boolean           @default(false)
-  scannedOutAt    DateTime?
-  scannedIn       Boolean           @default(false)
-  scannedInAt     DateTime?
-  
-  // Condition tracking
-  conditionOut    String?           // Condition when checked out
-  conditionIn     String?           // Condition when returned
-  damageNotes     String?           // If returned damaged
-  
-  // For lost items
-  isLost          Boolean           @default(false)
-  lostReportedAt  DateTime?
-  lostTicketId    String?           // Auto-created ticket for lost equipment
-  
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-
-  @@index([checkoutId])
-  @@index([assetId])
-  @@index([inventoryId])
-}
-
-// ============================================
-// Holiday System (Phase 6)
-// ============================================
-
-model Holiday {
-  id          String   @id @default(cuid())
-  name        String
-  date        DateTime
-  year        Int
-  
-  // Holiday type
-  isNational  Boolean  @default(true)   // National holiday (libur nasional)
-  isCutiBersama Boolean @default(false) // Cuti bersama (optional, can be toggled)
-  isWeekend   Boolean  @default(false)  // Weekend marker
-  
-  // Regional info (optional)
-  region      String?                   // "Bali", "DKI Jakarta", etc. (null = all regions)
-  
-  // Source tracking
-  source      String   @default("api-harilibur") // Where this holiday came from
-  
-  // Admin can disable showing certain holidays
-  isEnabled   Boolean  @default(true)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@unique([date, name])
-  @@index([date])
-  @@index([year])
-}
-
-// ============================================
-// Menu Permission System (Phase 6)
-// ============================================
-
-model MenuPermission {
-  id          String   @id @default(cuid())
-  menuKey     String   // "dashboard", "assets", "tickets", etc.
-  role        Role     // ADMIN, MANAGER, TECHNICIAN, EMPLOYEE
-  isEnabled   Boolean  @default(true)
-  canDelegate Boolean  @default(false) // Whether this role can toggle for lower roles
-  updatedAt   DateTime @updatedAt
-
-  @@unique([menuKey, role])
-  @@index([role])
-}
-
-// ============================================
-// Chat System (Phase 7)
-// ============================================
-
-enum ChatStatus {
-  OPEN            // New chat, no handler yet
-  IN_PROGRESS     // Handler assigned, active
-  CLOSE_REQUESTED // One party requested close, waiting confirmation
-  CLOSED          // Both agreed or timeout
-}
-
-model ChatSession {
-  id               String      @id @default(cuid())
-  employeeId       String      // Who started the chat
-  employeeName     String      @default("Unknown") // Denormalized for listing
-  handlerId        String?     // Technician/Manager handling this chat
-  handlerName      String?     // Denormalized for listing
-  status           ChatStatus  @default(OPEN)
-  closeRequestedBy String?     // User ID who requested close
-  closeRequestedAt DateTime?   // When close was requested (for 6-hour timeout)
-  
-  // SLA Tracking
-  firstResponseAt  DateTime?   // When handler first responded (for SLA)
-  closedAt         DateTime?   // When chat was closed
-  
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
-
-  messages         ChatMessage[]
-
-  @@index([employeeId])
-  @@index([handlerId])
-  @@index([status])
-  @@index([createdAt])
-}
-
-model ChatMessage {
-  id          String      @id @default(cuid())
-  sessionId   String
-  session     ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  senderId    String
-  senderName  String      // Denormalized for display
-  senderRole  String      // Denormalized for display (EMPLOYEE, TECHNICIAN, etc.)
-  content     String
-  isSystem    Boolean     @default(false) // For system messages like "Handler assigned"
-  createdAt   DateTime    @default(now())
-
-  @@index([sessionId])
-  @@index([createdAt])
-}
-
-model TeamMessage {
-  id         String   @id @default(cuid())
-  senderId   String
-  senderName String   // Denormalized for display
-  senderRole String   // Denormalized for display
-  content    String
-  createdAt  DateTime @default(now())
-
-  @@index([createdAt])
-}
-
-// ============================================
-// Phase 10: Replacement Request System
-// ============================================
 
 enum ReplacementStatus {
-  PENDING       // Menunggu approval manager
-  APPROVED      // Disetujui, menunggu pengganti
-  REJECTED      // Ditolak
-  COMPLETED     // Selesai, aset sudah diganti
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
 }
 
-enum ReplacementReason {
-  BROKEN        // Rusak total
-  WORN_OUT      // Aus/sudah usang
-  OBSOLETE      // Sudah ketinggalan (perlu upgrade)
-  UPGRADE       // Upgrade spec
-  OTHER         // Alasan lain
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MANAGER
+  TECHNICIAN
+  EMPLOYEE
 }
-
-model ReplacementRequest {
-  id              String            @id @default(cuid())
-  requestNumber   String            @unique  // REP-001
-  
-  // Sumber permintaan (opsional dari tiket)
-  ticketId        String?
-  ticket          Ticket?           @relation(fields: [ticketId], references: [id])
-  
-  // Aset yang mau diganti
-  assetId         String
-  asset           Asset             @relation("ReplacementOldAsset", fields: [assetId], references: [id])
-  
-  // Detail permintaan
-  reason          ReplacementReason
-  reasonDetails   String?           // Penjelasan tambahan
-  urgency         String            @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
-  
-  // Aset pengganti (diisi setelah selesai)
-  newAssetId      String?
-  newAsset        Asset?            @relation("ReplacementNewAsset", fields: [newAssetId], references: [id])
-  
-  // Workflow
-  status          ReplacementStatus @default(PENDING)
-  
-  requestedById   String
-  requestedBy     User              @relation("ReplacementRequester", fields: [requestedById], references: [id])
-  
-  approvedById    String?
-  approvedBy      User?             @relation("ReplacementApprover", fields: [approvedById], references: [id])
-  
-  // Timestamps
-  requestedAt     DateTime          @default(now())
-  approvedAt      DateTime?
-  completedAt     DateTime?
-  
-  rejectionReason String?
-  notes           String?
-  
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-
-  @@index([assetId])
-  @@index([ticketId])
-  @@index([status])
-  @@index([requestedById])
-}
-
-// ============================================
-// Phase 11: Stock Request System
-// ============================================
 
 enum StockRequestStatus {
-  PENDING       // Menunggu approval
-  APPROVED      // Disetujui
-  REJECTED      // Ditolak
-  ORDERED       // Sudah dipesan ke supplier
-  RECEIVED      // Sudah diterima
+  PENDING
+  APPROVED
+  REJECTED
+  ORDERED
+  RECEIVED
 }
 
 enum StockRequestType {
-  RESTOCK       // Item sudah ada, minta tambah stok
-  NEW_ITEM      // Item baru yang belum ada di inventory
+  RESTOCK
+  NEW_ITEM
 }
 
-model StockRequest {
-  id              String              @id @default(cuid())
-  requestNumber   String              @unique  // STK-001
-  
-  type            StockRequestType
-  
-  // Untuk RESTOCK: link ke inventory item yang ada
-  inventoryId     String?
-  inventory       Inventory?          @relation(fields: [inventoryId], references: [id])
-  
-  // Detail item (untuk NEW_ITEM atau deskripsi restock)
-  itemName        String
-  itemDescription String?
-  category        String?
-  quantity        Int                 // Jumlah yang diminta
-  estimatedPrice  Decimal?            @db.Decimal(15, 2)
-  
-  // Justifikasi
-  reason          String              // Kenapa butuh item ini
-  urgency         String              @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
-  
-  // Workflow
-  status          StockRequestStatus  @default(PENDING)
-  
-  requestedById   String
-  requestedBy     User                @relation("StockRequester", fields: [requestedById], references: [id])
-  
-  approvedById    String?
-  approvedBy      User?               @relation("StockApprover", fields: [approvedById], references: [id])
-  
-  // Timestamps
-  requestedAt     DateTime            @default(now())
-  approvedAt      DateTime?
-  orderedAt       DateTime?           // Kapan dipesan
-  receivedAt      DateTime?           // Kapan diterima
-  
-  rejectionReason String?
-  notes           String?
-  
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
-
-  @@index([inventoryId])
-  @@index([status])
-  @@index([type])
-  @@index([requestedById])
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
 }
 
-// ============================================
-// Goods Receipt System (Penerimaan Barang)
-// ============================================
-
-enum GoodsDestinationType {
-  INVENTORY   // Add to stock
-  ASSET       // Create new asset
+enum TaskType {
+  MAINTENANCE
+  PROJECT
+  TODO
 }
 
-enum GoodsCondition {
-  GOOD        // Barang baik
-  DAMAGED     // Barang rusak
-  PARTIAL     // Sebagian diterima
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
 }
 
-model GoodsReceipt {
-  id                String              @id @default(cuid())
-  receiptNumber     String              @unique // Format: GR-YYYYMMDD-XXX
-  
-  // Link to Purchase Request
-  purchaseRequestId String
-  
-  // What was received
-  itemName          String
-  quantityOrdered   Int
-  quantityReceived  Int
-  
-  // Where it goes
-  destinationType   GoodsDestinationType
-  inventoryId       String?             // If goes to Inventory
-  assetId           String?             // If creates new Asset
-  
-  // Verification
-  receivedById      String
-  receivedAt        DateTime            @default(now())
-  condition         GoodsCondition      @default(GOOD)
-  notes             String?
-  
-  // For Asset creation
-  assetSerialNumber String?             // If creating asset
-  assetLocation     String?             // If creating asset
-  
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_PART
+  RESOLVED
+  CLOSED
+}
 
-  @@index([purchaseRequestId])
-  @@index([receivedById])
-  @@index([destinationType])
+enum WorkNoteType {
+  DAILY_LOG
+  SCRATCHPAD
 }

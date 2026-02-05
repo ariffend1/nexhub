@@ -88,8 +88,8 @@ async function getManagerStats(): Promise<ManagerStats> {
             take: 5,
             orderBy: { updatedAt: 'desc' },
             include: {
-                reporter: { select: { name: true } },
-                assignee: { select: { name: true } }
+                User_Ticket_reporterIdToUser: { select: { name: true } },
+                User_Ticket_assigneeIdToUser: { select: { name: true } }
             }
         }),
         prisma.ticket.groupBy({
@@ -108,7 +108,7 @@ async function getManagerStats(): Promise<ManagerStats> {
             take: 5,
             orderBy: { createdAt: 'desc' },
             include: {
-                requestedBy: { select: { name: true } }
+                User_PurchaseRequest_requestedByIdToUser: { select: { name: true } }
             }
         }),
         prisma.asset.count({ where: { isVerified: false } }),
@@ -138,10 +138,18 @@ async function getManagerStats(): Promise<ManagerStats> {
         unverifiedAssets,
         unverifiedInventory,
         ticketsByPriority: ticketsByPriority as any,
-        recentTickets: recentTickets as DashboardTicket[],
+        ticketsByPriority: ticketsByPriority as any,
+        recentTickets: recentTickets.map((t: any) => ({
+            ...t,
+            reporter: t.User_Ticket_reporterIdToUser,
+            assignee: t.User_Ticket_assigneeIdToUser
+        })) as DashboardTicket[],
         technicianPerformance,
         pendingRequestsCount,
-        recentRequests: recentRequests as unknown as DashboardPR[]
+        recentRequests: recentRequests.map((r: any) => ({
+            ...r,
+            requestedBy: r.User_PurchaseRequest_requestedByIdToUser
+        })) as unknown as DashboardPR[]
     }
 }
 
@@ -152,7 +160,7 @@ async function getTechnicianData(userId: string): Promise<TechnicianData> {
             status: { not: 'CLOSED' }
         },
         orderBy: { updatedAt: 'desc' },
-        include: { reporter: { select: { name: true } } }
+        include: { User_Ticket_reporterIdToUser: { select: { name: true } } }
     })
 
     const myTasks = await prisma.task.findMany({
@@ -164,7 +172,10 @@ async function getTechnicianData(userId: string): Promise<TechnicianData> {
     })
 
     return {
-        myTickets: myTickets as DashboardTicket[],
+        myTickets: myTickets.map((t: any) => ({
+            ...t,
+            reporter: t.User_Ticket_reporterIdToUser
+        })) as DashboardTicket[],
         myTasks: myTasks as unknown as DashboardTask[]
     }
 }
@@ -174,10 +185,10 @@ async function getEmployeeData(userId: string): Promise<EmployeeData> {
         where: { reporterId: userId },
         orderBy: { createdAt: 'desc' },
         take: 10,
-        include: { reporter: { select: { name: true } } }
+        include: { User_Ticket_reporterIdToUser: { select: { name: true } } }
     })
 
-    return { myTickets: myTickets as DashboardTicket[] }
+    return { myTickets: myTickets.map((t: any) => ({ ...t, reporter: t.User_Ticket_reporterIdToUser })) as DashboardTicket[] }
 }
 
 // --- Admin Data Fetching ---
@@ -215,7 +226,7 @@ interface AdminStats {
         id: string
         action: string
         details: string
-        user: { name: string | null }
+        User: { name: string | null }
         createdAt: Date
     }[]
     // New module stats
@@ -284,7 +295,7 @@ async function getAdminStats(): Promise<AdminStats> {
         prisma.user.findMany({ select: { role: true, isApproved: true } }),
         prisma.ticket.count({ where: { status: 'OPEN' } }),
         prisma.ticket.count({ where: { priority: 'CRITICAL', status: { not: 'CLOSED' } } }),
-        prisma.auditLog.findMany({ take: 5, orderBy: { createdAt: 'desc' }, include: { user: { select: { name: true } } } }),
+        prisma.auditLog.findMany({ take: 5, orderBy: { createdAt: 'desc' }, include: { User: { select: { name: true } } } }),
         prisma.inventory.count(),
         prisma.inventory.count({ where: { quantity: { lte: 5, gt: 0 } } }),
         prisma.inventory.count({ where: { quantity: 0 } }),
@@ -435,7 +446,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
         <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex justify-between items-center">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
+                    <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-700 tracking-tight flex items-center gap-3 drop-shadow-sm">
                         <Shield className="w-8 h-8 text-slate-900" />
                         System Command Center
                     </h1>
@@ -471,7 +482,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
             {/* Executive Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {/* Asset Valuation */}
-                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:border-emerald-200">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <DollarSign className="w-24 h-24 text-emerald-600" />
                     </div>
@@ -488,7 +499,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                 </div>
 
                 {/* User Population */}
-                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:border-blue-200">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <Users className="w-24 h-24 text-blue-600" />
                     </div>
@@ -513,7 +524,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                 </div>
 
                 {/* Critical Alerts */}
-                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:border-red-200">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <ShieldAlert className="w-24 h-24 text-red-600" />
                     </div>
@@ -533,7 +544,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                 </div>
 
                 {/* System Status (Enhanced) */}
-                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden group hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:border-slate-300">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <Server className="w-24 h-24 text-slate-600" />
                     </div>
@@ -610,7 +621,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                 )}
 
                 {/* Ticket Volume Trends */}
-                <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div className="lg:col-span-2 bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col hover:shadow-lg transition-all duration-300">
                     <div className="flex justify-between items-center mb-6">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -637,7 +648,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                 </div>
 
                 {/* Activity History Timeline */}
-                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col hover:shadow-lg transition-all duration-300">
                     <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
                         <History className="w-5 h-5 text-indigo-500" />
                         Activity History
@@ -661,7 +672,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                                         <div className="w-4 h-4 rounded-full bg-slate-100 flex items-center justify-center">
                                             <Users className="w-2.5 h-2.5 text-slate-400" />
                                         </div>
-                                        <span className="text-[10px] font-semibold text-slate-600">{log.user.name || 'System'}</span>
+                                        <span className="text-[10px] font-semibold text-slate-600">{log.User.name || 'System'}</span>
                                     </div>
                                 </div>
                             </div>
@@ -682,7 +693,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                 </h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                     {/* Inventory */}
-                    <Link href="/dashboard/inventory" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition-all group">
+                    <Link href="/dashboard/inventory" className="bg-white/90 backdrop-blur rounded-xl p-4 border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-xl hover:scale-105 transition-all group duration-300">
                         <div className="flex items-center gap-2 text-purple-600 mb-2">
                             <Box className="w-5 h-5" />
                             <span className="font-bold text-sm">Inventory</span>
@@ -703,7 +714,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                     </Link>
 
                     {/* Chat Sessions */}
-                    <Link href="/dashboard/chat" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all group">
+                    <Link href="/dashboard/chat" className="bg-white/90 backdrop-blur rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-xl hover:scale-105 transition-all group duration-300">
                         <div className="flex items-center gap-2 text-blue-600 mb-2">
                             <MessageSquare className="w-5 h-5" />
                             <span className="font-bold text-sm">Chat</span>
@@ -717,7 +728,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                     </Link>
 
                     {/* Stock Requests */}
-                    <Link href="/dashboard/stock-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-md transition-all group">
+                    <Link href="/dashboard/stock-requests" className="bg-white/90 backdrop-blur rounded-xl p-4 border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-xl hover:scale-105 transition-all group duration-300">
                         <div className="flex items-center gap-2 text-orange-600 mb-2">
                             <ShoppingCart className="w-5 h-5" />
                             <span className="font-bold text-sm">Stock Req</span>
@@ -727,7 +738,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                     </Link>
 
                     {/* Replacement Requests */}
-                    <Link href="/dashboard/replacement-requests" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all group">
+                    <Link href="/dashboard/replacement-requests" className="bg-white/90 backdrop-blur rounded-xl p-4 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-xl hover:scale-105 transition-all group duration-300">
                         <div className="flex items-center gap-2 text-amber-600 mb-2">
                             <AlertTriangle className="w-5 h-5" />
                             <span className="font-bold text-sm">Replace Req</span>
@@ -737,7 +748,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                     </Link>
 
                     {/* Equipment Checkouts */}
-                    <Link href="/dashboard/equipment-checkout" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group">
+                    <Link href="/dashboard/equipment-checkout" className="bg-white/90 backdrop-blur rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-xl hover:scale-105 transition-all group duration-300">
                         <div className="flex items-center gap-2 text-teal-600 mb-2">
                             <ClipboardList className="w-5 h-5" />
                             <span className="font-bold text-sm">Checkouts</span>
@@ -751,7 +762,7 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
                     </Link>
 
                     {/* Tasks */}
-                    <Link href="/dashboard/tasks" className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-green-400 hover:shadow-md transition-all group">
+                    <Link href="/dashboard/tasks" className="bg-white/90 backdrop-blur rounded-xl p-4 border border-slate-200 shadow-sm hover:border-green-400 hover:shadow-xl hover:scale-105 transition-all group duration-300">
                         <div className="flex items-center gap-2 text-green-600 mb-2">
                             <CheckSquare className="w-5 h-5" />
                             <span className="font-bold text-sm">Tasks</span>

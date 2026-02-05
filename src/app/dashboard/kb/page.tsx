@@ -40,9 +40,11 @@ export default function KnowledgeBasePage() {
             if (search) params.append('search', search)
             const res = await fetch(`/api/kb?${params}`)
             const data = await res.json()
-            setArticles(data)
+            // Ensure we always set an array, even if API returns error object
+            setArticles(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch articles')
+            setArticles([])
         } finally {
             setLoading(false)
         }

@@ -1,0 +1,292 @@
+[
+  {
+    "id": "cmjayqlt20001u4edgn6z8w1s",
+    "userId": "cmj9iapk80001wf70t1hx1mpe",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Server Down - Production",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmj9t0l2g0001sya3wkymx7hu",
+    "createdAt": "2025-12-17T21:51:24.518Z"
+  },
+  {
+    "id": "cmjayqm510003u4edn7bm8kf6",
+    "userId": "cmj9iapk80001wf70t1hx1mpe",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Server Down - Production\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmj9t0l2g0001sya3wkymx7hu",
+    "createdAt": "2025-12-17T21:51:24.949Z"
+  },
+  {
+    "id": "cmjaysovz0001ssz70hkykvbm",
+    "userId": "cmj9iapdf0000wf70lzv53lqu",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Server Down - Production",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmj9t0l2g0001sya3wkymx7hu",
+    "createdAt": "2025-12-17T21:53:01.824Z"
+  },
+  {
+    "id": "cmjaysp800003ssz7i1utb5rg",
+    "userId": "cmj9iapk80001wf70t1hx1mpe",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Server Down - Production\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmj9t0l2g0001sya3wkymx7hu",
+    "createdAt": "2025-12-17T21:53:02.256Z"
+  },
+  {
+    "id": "cmjayu5g00007ssz7vt0w4o72",
+    "userId": "cmj9iapk80001wf70t1hx1mpe",
+    "title": "Ticket Assigned",
+    "message": "You have been assigned to ticket: Server Down - Production",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmj9t0l2g0001sya3wkymx7hu",
+    "createdAt": "2025-12-17T21:54:09.936Z"
+  },
+  {
+    "id": "cmjayu5s60009ssz72spfk9gi",
+    "userId": "cmj9iapk80001wf70t1hx1mpe",
+    "title": "Ticket Status Updated",
+    "message": "Ticket \"Server Down - Production\" is now OPEN",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": "/dashboard/tickets?id=cmj9t0l2g0001sya3wkymx7hu",
+    "createdAt": "2025-12-17T21:54:10.374Z"
+  },
+  {
+    "id": "cmjjl2bpe00029ynmd0qh2urk",
+    "userId": "cmj8dihzl0000cy8vwtnt6n84",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Monitor 24 inch LED\" (STK-0001)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:38:32.259Z"
+  },
+  {
+    "id": "cmjjl2bpe00049ynma73gq4is",
+    "userId": "cmj9iapdf0000wf70lzv53lqu",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Monitor 24 inch LED\" (STK-0001)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:38:32.259Z"
+  },
+  {
+    "id": "cmjjl2bpe00059ynm1w6nri4d",
+    "userId": "cmjeh915v00006zg9guibnsbc",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Monitor 24 inch LED\" (STK-0001)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:38:32.259Z"
+  },
+  {
+    "id": "cmjjl2bpe00069ynmgju18nha",
+    "userId": "cmjjjlpn90000dk2196vre96c",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Monitor 24 inch LED\" (STK-0001)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:38:32.259Z"
+  },
+  {
+    "id": "cmjjljviy0003141gt7iry4q6",
+    "userId": "cmjjjlpn90000dk2196vre96c",
+    "title": "Permintaan Stok Disetujui",
+    "message": "Permintaan stok STK-0001 telah disetujui",
+    "type": "STATUS_CHANGE",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:52:11.099Z"
+  },
+  {
+    "id": "cmjjlo2fz0002ra9615j8xv0j",
+    "userId": "cmj8dihzl0000cy8vwtnt6n84",
+    "title": "Permintaan Penggantian Baru",
+    "message": "Admin mengajukan penggantian aset \"Production Server A1\" (REP-0001)",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:55:26.687Z"
+  },
+  {
+    "id": "cmjjlo2fz0004ra96wc9qup4m",
+    "userId": "cmj9iapdf0000wf70lzv53lqu",
+    "title": "Permintaan Penggantian Baru",
+    "message": "Admin mengajukan penggantian aset \"Production Server A1\" (REP-0001)",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:55:26.687Z"
+  },
+  {
+    "id": "cmjjlo2fz0005ra96hzyfz6rk",
+    "userId": "cmjeh915v00006zg9guibnsbc",
+    "title": "Permintaan Penggantian Baru",
+    "message": "Admin mengajukan penggantian aset \"Production Server A1\" (REP-0001)",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:55:26.687Z"
+  },
+  {
+    "id": "cmjjlo2fz0006ra96086kwtnk",
+    "userId": "cmjjjlpn90000dk2196vre96c",
+    "title": "Permintaan Penggantian Baru",
+    "message": "Admin mengajukan penggantian aset \"Production Server A1\" (REP-0001)",
+    "type": "TICKET_NEW",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T22:55:26.687Z"
+  },
+  {
+    "id": "cmjjlxuhw0001108a0odscunx",
+    "userId": "cmjjjlpn90000dk2196vre96c",
+    "title": "Permintaan Disetujui",
+    "message": "Permintaan penggantian REP-0001 telah disetujui",
+    "type": "STATUS_CHANGE",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T23:03:02.949Z"
+  },
+  {
+    "id": "cmjjm49ll0002dlngyzrlx2s8",
+    "userId": "cmj8dihzl0000cy8vwtnt6n84",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Kabel Lan Cat 6\" (STK-0002)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T23:08:02.458Z"
+  },
+  {
+    "id": "cmjjm49ll0004dlngvg0dat21",
+    "userId": "cmj9iapdf0000wf70lzv53lqu",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Kabel Lan Cat 6\" (STK-0002)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T23:08:02.458Z"
+  },
+  {
+    "id": "cmjjm49ll0005dlngv0i70v9l",
+    "userId": "cmjeh915v00006zg9guibnsbc",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Kabel Lan Cat 6\" (STK-0002)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T23:08:02.458Z"
+  },
+  {
+    "id": "cmjjm49ll0006dlngm57k2lor",
+    "userId": "cmjjjlpn90000dk2196vre96c",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Kabel Lan Cat 6\" (STK-0002)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T23:08:02.458Z"
+  },
+  {
+    "id": "cmjjm4kpn0003w77v8y1qn04p",
+    "userId": "cmjjjlpn90000dk2196vre96c",
+    "title": "Permintaan Stok Disetujui",
+    "message": "Permintaan stok STK-0002 telah disetujui",
+    "type": "STATUS_CHANGE",
+    "isRead": false,
+    "link": null,
+    "createdAt": "2025-12-23T23:08:16.859Z"
+  },
+  {
+    "id": "cmjjql43h000211ac7a28uqef",
+    "userId": "cmj8dihzl0000cy8vwtnt6n84",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Test Keyboard Wireless\" (STK-0003)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": "/dashboard/stock-requests",
+    "createdAt": "2025-12-24T01:13:06.942Z"
+  },
+  {
+    "id": "cmjjql43h000411actgpwh5t8",
+    "userId": "cmj9iapdf0000wf70lzv53lqu",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Test Keyboard Wireless\" (STK-0003)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": "/dashboard/stock-requests",
+    "createdAt": "2025-12-24T01:13:06.942Z"
+  },
+  {
+    "id": "cmjjql43h000511ac2rd9krqr",
+    "userId": "cmjeh915v00006zg9guibnsbc",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Test Keyboard Wireless\" (STK-0003)",
+    "type": "STOCK_ALERT",
+    "isRead": false,
+    "link": "/dashboard/stock-requests",
+    "createdAt": "2025-12-24T01:13:06.942Z"
+  },
+  {
+    "id": "cmjjql43h000611acp6cqtf60",
+    "userId": "cmjjjlpn90000dk2196vre96c",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Test Keyboard Wireless\" (STK-0003)",
+    "type": "STOCK_ALERT",
+    "isRead": true,
+    "link": "/dashboard/stock-requests",
+    "createdAt": "2025-12-24T01:13:06.942Z"
+  },
+  {
+    "id": "cmjjql43h000311ac2vnw07h1",
+    "userId": "cmj8bl20e0000iyw8xgzh09qt",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Test Keyboard Wireless\" (STK-0003)",
+    "type": "STOCK_ALERT",
+    "isRead": true,
+    "link": "/dashboard/stock-requests",
+    "createdAt": "2025-12-24T01:13:06.942Z"
+  },
+  {
+    "id": "cmjjl2bpe00039ynmf7idp9wg",
+    "userId": "cmj8bl20e0000iyw8xgzh09qt",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Monitor 24 inch LED\" (STK-0001)",
+    "type": "STOCK_ALERT",
+    "isRead": true,
+    "link": null,
+    "createdAt": "2025-12-23T22:38:32.259Z"
+  },
+  {
+    "id": "cmjjlo2fz0003ra96p37jh4tx",
+    "userId": "cmj8bl20e0000iyw8xgzh09qt",
+    "title": "Permintaan Penggantian Baru",
+    "message": "Admin mengajukan penggantian aset \"Production Server A1\" (REP-0001)",
+    "type": "TICKET_NEW",
+    "isRead": true,
+    "link": null,
+    "createdAt": "2025-12-23T22:55:26.687Z"
+  },
+  {
+    "id": "cmjjm49ll0003dlngyllsatve",
+    "userId": "cmj8bl20e0000iyw8xgzh09qt",
+    "title": "Permintaan Stok Baru",
+    "message": "Admin mengajukan permintaan item baru: \"Kabel Lan Cat 6\" (STK-0002)",
+    "type": "STOCK_ALERT",
+    "isRead": true,
+    "link": null,
+    "createdAt": "2025-12-23T23:08:02.458Z"
+  }
+]
