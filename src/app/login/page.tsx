@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Lock, Mail, ArrowRight, ShieldCheck } from 'lucide-react'
+import { Lock, Mail, ArrowRight, ShieldCheck, Loader2 } from 'lucide-react'
 
 export default function LoginPage() {
     const router = useRouter()
@@ -41,98 +41,157 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen flex bg-slate-900">
-            {/* Left Side - Visuals */}
-            <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-blue-900 to-slate-900 items-center justify-center">
-                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
+        <div className="min-h-screen flex bg-slate-950 relative overflow-hidden">
+            {/* Animated Background Gradients */}
+            <div className="absolute inset-0 overflow-hidden">
+                <div className="absolute top-[-50%] left-[-25%] w-[80%] h-[80%] bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-full blur-[120px] animate-float" />
+                <div className="absolute bottom-[-50%] right-[-25%] w-[80%] h-[80%] bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-[120px] animate-float" style={{ animationDelay: '-4s' }} />
+                <div className="absolute top-[30%] right-[20%] w-[40%] h-[40%] bg-gradient-to-r from-blue-600/10 to-indigo-600/10 rounded-full blur-[100px] animate-float" style={{ animationDelay: '-2s' }} />
+            </div>
+
+            {/* Grid Pattern Overlay */}
+            <div
+                className="absolute inset-0 opacity-[0.02]"
+                style={{
+                    backgroundImage: `linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+                                      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px)`,
+                    backgroundSize: '50px 50px'
+                }}
+            />
+
+            {/* Left Side - Branding */}
+            <div className="hidden lg:flex lg:w-1/2 relative items-center justify-center">
                 <div className="relative z-10 text-center px-12">
-                    <div className="mb-8 inline-flex p-4 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl">
-                        <ShieldCheck className="w-16 h-16 text-blue-400" />
+                    {/* Glowing Logo Container */}
+                    <div className="mb-8 inline-flex relative">
+                        <div className="absolute inset-0 bg-cyan-500 rounded-3xl blur-2xl opacity-30 animate-pulse" />
+                        <div className="relative p-6 rounded-3xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-xl border border-white/10 shadow-2xl">
+                            <ShieldCheck className="w-20 h-20 text-cyan-400" />
+                        </div>
                     </div>
-                    <h1 className="text-5xl font-bold text-white mb-6 tracking-tight">NexHub</h1>
-                    <p className="text-xl text-blue-200 font-light leading-relaxed">
+
+                    <h1 className="text-6xl font-black text-slate-900 dark:text-slate-100 mb-6 tracking-tight">
+                        NexHub
+                    </h1>
+                    <p className="text-xl text-slate-400 font-light leading-relaxed max-w-md mx-auto">
                         Modern Operations Platform.
                         <br />
-                        Secure. Efficient. Future-ready.
+                        <span className="text-slate-500">Secure. Efficient. Future-ready.</span>
                     </p>
-                </div>
 
-                {/* Abstract Shapes */}
-                <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-                <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+                    {/* Feature Pills */}
+                    <div className="mt-10 flex flex-wrap gap-3 justify-center">
+                        <span className="px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-sm font-medium">
+                            Asset Management
+                        </span>
+                        <span className="px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-sm font-medium">
+                            Support Center
+                        </span>
+                        <span className="px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium">
+                            Operations Control
+                        </span>
+                    </div>
+                </div>
             </div>
 
             {/* Right Side - Login Form */}
-            <div className="flex-1 flex items-center justify-center p-8 bg-slate-50 lg:bg-gradient-to-br lg:from-slate-50 lg:to-blue-50 relative overflow-hidden">
-                {/* Decorative Blobs for Right Side */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div className="flex-1 flex items-center justify-center p-6 sm:p-8 relative">
+                <div className="w-full max-w-md relative">
+                    {/* Glow behind form */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 rounded-3xl blur-2xl opacity-50" />
 
-                <div className="w-full max-w-md space-y-8 bg-white/60 backdrop-blur-lg p-8 rounded-3xl shadow-xl border border-white/20 relative z-10">
-                    <div className="text-center lg:text-left">
-                        <h2 className="text-3xl font-bold text-slate-900">Welcome back</h2>
-                        <p className="mt-2 text-slate-600">Please sign in to your account</p>
-                    </div>
-
-                    <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <Mail className="h-5 w-5 text-slate-400" />
-                                    </div>
-                                    <input
-                                        type="email"
-                                        required
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 bg-white/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                                        placeholder="name@company.com"
-                                    />
-                                </div>
+                    {/* Form Card */}
+                    <div className="relative bg-slate-900/80 backdrop-blur-2xl p-8 sm:p-10 rounded-3xl border border-white/10 shadow-2xl">
+                        {/* Mobile Logo */}
+                        <div className="lg:hidden text-center mb-8">
+                            <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-500/20 mb-4">
+                                <ShieldCheck className="w-10 h-10 text-cyan-400" />
                             </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <Lock className="h-5 w-5 text-slate-400" />
-                                    </div>
-                                    <input
-                                        type="password"
-                                        required
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
-                                        className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 bg-white/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                                        placeholder="••••••••"
-                                    />
-                                </div>
-                            </div>
+                            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                                NexHub
+                            </h1>
                         </div>
 
-                        {error && (
-                            <div className="bg-red-50/80 backdrop-blur-sm border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm flex items-center">
-                                <AlertTriangle className="w-4 h-4 mr-2" />
-                                {error}
+                        <div className="text-center lg:text-left mb-8">
+                            <h2 className="text-2xl sm:text-3xl font-bold text-white">Welcome back</h2>
+                            <p className="mt-2 text-slate-400">Sign in to access your dashboard</p>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div className="space-y-5">
+                                {/* Email Input */}
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                            <Mail className="h-5 w-5 text-slate-500 group-focus-within:text-cyan-400 transition-colors" />
+                                        </div>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            required
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            className="block w-full pl-12 pr-4 py-3.5 bg-slate-800/50 border border-slate-700/50 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 focus:shadow-[0_0_20px_rgba(0,212,255,0.15)] transition-all duration-300"
+                                            placeholder="name@company.com"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Password Input */}
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                            <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-cyan-400 transition-colors" />
+                                        </div>
+                                        <input
+                                            type="password"
+                                            name="password"
+                                            required
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            className="block w-full pl-12 pr-4 py-3.5 bg-slate-800/50 border border-slate-700/50 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 focus:shadow-[0_0_20px_rgba(0,212,255,0.15)] transition-all duration-300"
+                                            placeholder="••••••••"
+                                        />
+                                    </div>
+                                </div>
                             </div>
-                        )}
 
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-lg shadow-blue-500/30 text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            {loading ? 'Signing in...' : (
-                                <>
-                                    Sign in <ArrowRight className="ml-2 w-4 h-4" />
-                                </>
+                            {/* Error Message */}
+                            {error && (
+                                <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm flex items-center backdrop-blur-sm">
+                                    <AlertTriangle className="w-4 h-4 mr-2 flex-shrink-0" />
+                                    {error}
+                                </div>
                             )}
-                        </button>
-                    </form>
 
-                    <div className="mt-6 text-center">
-                        Secured by NexHub &copy; 2025
+                            {/* Submit Button */}
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full relative group flex justify-center items-center py-4 px-6 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-all duration-300 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                            >
+                                {loading ? (
+                                    <>
+                                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                                        Signing in...
+                                    </>
+                                ) : (
+                                    <>
+                                        Sign in
+                                        <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                    </>
+                                )}
+                            </button>
+                        </form>
+
+                        {/* Footer */}
+                        <div className="mt-8 pt-6 border-t border-slate-800 text-center">
+                            <p className="text-slate-500 text-sm">
+                                Secured by <span className="text-slate-400 font-medium">NexHub</span> © {new Date().getFullYear()}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

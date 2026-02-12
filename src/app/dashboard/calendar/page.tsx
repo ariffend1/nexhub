@@ -17,10 +17,11 @@ interface CalendarEvent {
     start: Date
     end: Date
     allDay: boolean
-    type: 'TASK' | 'TICKET' | 'HOLIDAY'
+    type: 'TASK' | 'TICKET' | 'HOLIDAY' | 'MAINTENANCE'
     status: string
     isNational?: boolean
     isCutiBersama?: boolean
+    assetId?: string
 }
 
 interface Holiday {
@@ -142,6 +143,12 @@ export default function CalendarPage() {
             } else {
                 backgroundColor = '#f59e0b' // amber-500
             }
+        } else if (event.type === 'MAINTENANCE') {
+            if (event.status === 'COMPLETED') {
+                backgroundColor = '#10b981' // green-500
+            } else {
+                backgroundColor = '#f97316' // orange-500
+            }
         }
 
         return {
@@ -168,6 +175,8 @@ export default function CalendarPage() {
             router.push(`/dashboard/tickets/${event.id}`)
         } else if (event.type === 'TASK') {
             router.push('/dashboard/tasks')
+        } else if (event.type === 'MAINTENANCE' && event.assetId) {
+            router.push(`/dashboard/assets/${event.assetId}`)
         }
     }
 
@@ -245,6 +254,10 @@ export default function CalendarPage() {
                         🇮🇩 Cuti Bersama
                     </div>
                 )}
+                <div className="flex items-center text-sm text-slate-600">
+                    <span className="w-3 h-3 rounded-full bg-orange-500 mr-2"></span>
+                    Maintenance
+                </div>
             </div>
 
             <div className="flex-1 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">

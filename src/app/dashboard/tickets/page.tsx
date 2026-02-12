@@ -313,7 +313,7 @@ export default function TicketsPage() {
 
         return (
             <div
-                className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group cursor-pointer hover:border-blue-400 flex flex-col relative overflow-hidden"
+                className="bg-white dark:bg-slate-800/80 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700/50 p-4 hover:shadow-md hover:-translate-y-1 transition-all duration-200 group cursor-pointer hover:border-blue-400 dark:hover:border-blue-500/50 flex flex-col relative overflow-hidden backdrop-blur-sm"
                 onClick={() => handleEdit(ticket)}
             >
                 {/* Priority Strip */}
@@ -403,11 +403,11 @@ export default function TicketsPage() {
 
     function EmptyState() {
         return (
-            <div className="text-center py-12 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm border border-slate-100">
-                    <TicketIcon className="w-6 h-6 text-slate-300" />
+            <div className="text-center py-12 border-2 border-dashed border-slate-300/30 dark:border-slate-600/30 rounded-lg">
+                <div className="w-12 h-12 bg-slate-100/50 dark:bg-slate-700/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <TicketIcon className="w-6 h-6 text-slate-400 dark:text-slate-500" />
                 </div>
-                <p className="text-sm font-medium text-slate-500">No tickets found</p>
+                <p className="text-sm font-medium text-slate-400 dark:text-slate-500">No tickets found</p>
             </div>
         )
     }
@@ -432,10 +432,12 @@ export default function TicketsPage() {
         <div className="space-y-8 animate-in fade-in duration-500 h-[calc(100vh-100px)] flex flex-col">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 flex-shrink-0">
                 <div className="flex items-center gap-2">
-                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Tickets Board</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">
+                        <span className="text-slate-900 dark:text-slate-100">Tickets Board</span>
+                    </h1>
                     <HelpButton pageKey="tickets" />
                 </div>
-                <p className="text-slate-500">Manage support requests by status.</p>
+                <p className="text-slate-500 dark:text-slate-400">Manage support requests by status.</p>
                 <div className="flex gap-3">
                     <button
                         onClick={() => {
@@ -451,14 +453,14 @@ export default function TicketsPage() {
                             }))
                             exportToExcel(exportData, ExportConfigs.tickets)
                         }}
-                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-colors shadow-sm font-medium"
+                        className="flex items-center rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm font-medium"
                     >
                         <FileSpreadsheet className="mr-2 h-4 w-4" />
                         Export Excel
                     </button>
                     <button
                         onClick={() => generatePDFReport(filteredTickets.map(t => ({ ...t, assignee: t.assignee || null })))}
-                        className="flex items-center rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors shadow-sm font-medium"
+                        className="flex items-center rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm font-medium"
                     >
                         <FileText className="mr-2 h-4 w-4" />
                         Export PDF
@@ -466,17 +468,17 @@ export default function TicketsPage() {
                     <button
                         onClick={openCreateModal}
                         disabled={!isTicketCreationEnabled}
-                        className={`flex items-center rounded-xl px-5 py-2.5 text-white transition-all shadow-lg font-medium hover:-translate-y-0.5 ${isTicketCreationEnabled ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/30' : 'bg-slate-400 cursor-not-allowed shadow-none hover:translate-y-0'}`}
-                        title={!isTicketCreationEnabled ? "Ticket creation is currently disabled by Administrator" : "Create new ticket"}
+                        className={`flex items-center rounded-md px-5 py-2.5 text-white transition-all shadow-sm font-medium hover:-translate-y-0.5 ${isTicketCreationEnabled ? 'bg-blue-600 hover:bg-blue-700' : 'bg-slate-400 cursor-not-allowed shadow-none hover:translate-y-0'}`}
+                        title={!isTicketCreationEnabled ? "Ticket creation is disabled" : "Create new ticket"}
                     >
                         <Plus className="mr-2 h-4 w-4" />
-                        {isTicketCreationEnabled ? 'Create Ticket' : 'Creation Disabled'}
+                        {isTicketCreationEnabled ? 'Create Ticket' : 'Disabled'}
                     </button>
                 </div>
             </div>
 
             {/* Filters */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex-shrink-0">
+            <div className="p-4 rounded-2xl border border-slate-200/50 dark:border-slate-700/50 flex-shrink-0">
                 <div className="flex flex-col md:flex-row gap-4">
                     <div className="flex-1 relative">
                         <input
@@ -484,16 +486,16 @@ export default function TicketsPage() {
                             placeholder="Search tickets..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                            className="w-full pl-10 pr-4 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                         />
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
                     </div>
 
                     <div className="relative">
                         <select
                             value={filterPriority}
                             onChange={(e) => setFilterPriority(e.target.value)}
-                            className="appearance-none pl-4 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 font-medium outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer min-w-[140px]"
+                            className="appearance-none pl-4 pr-10 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 font-medium outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer min-w-[140px]"
                         >
                             <option value="ALL">All Priorities</option>
                             <option value="CRITICAL">Critical</option>
@@ -501,13 +503,13 @@ export default function TicketsPage() {
                             <option value="MEDIUM">Medium</option>
                             <option value="LOW">Low</option>
                         </select>
-                        <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                        <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
                     </div>
 
                     {(filterPriority !== 'ALL' || searchQuery) && (
                         <button
                             onClick={() => { setFilterPriority('ALL'); setSearchQuery('') }}
-                            className="px-4 py-2.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
+                            className="px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 rounded-md transition-colors"
                         >
                             Reset
                         </button>
@@ -519,12 +521,12 @@ export default function TicketsPage() {
             <div className="flex-1 overflow-x-auto overflow-y-hidden pb-4">
                 <div className="flex h-full gap-6 min-w-[1000px] px-1">
                     {/* Column 1: Open */}
-                    <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
-                        <div className="p-4 border-b border-blue-100 flex justify-between items-center bg-blue-50/50 rounded-t-2xl sticky top-0 z-10 backdrop-blur-sm">
-                            <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
-                                <h3 className="font-bold text-slate-800">Open</h3>
-                                <span className="bg-white text-blue-700 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm border border-blue-100">{kanbanColumns.open.length}</span>
+                    <div className="flex-1 flex flex-col rounded-2xl border border-slate-200/50 dark:border-slate-700/50 h-full">
+                        <div className="p-4 border-b border-slate-200/50 dark:border-slate-700/50 flex justify-between items-center rounded-t-2xl">
+                            <div className="flex items-center gap-3">
+                                <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div>
+                                <h3 className="font-semibold text-slate-700 dark:text-slate-100">Open</h3>
+                                <span className="bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full text-xs font-medium">{kanbanColumns.open.length}</span>
                             </div>
                         </div>
                         <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
@@ -536,12 +538,12 @@ export default function TicketsPage() {
                     </div>
 
                     {/* Column 2: In Progress */}
-                    <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
-                        <div className="p-4 border-b border-amber-100 flex justify-between items-center bg-amber-50/50 rounded-t-2xl sticky top-0 z-10 backdrop-blur-sm">
-                            <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></div>
-                                <h3 className="font-bold text-slate-800">In Progress</h3>
-                                <span className="bg-white text-amber-700 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm border border-amber-100">{kanbanColumns.inProgress.length}</span>
+                    <div className="flex-1 flex flex-col rounded-2xl border border-slate-200/50 dark:border-slate-700/50 h-full">
+                        <div className="p-4 border-b border-slate-200/50 dark:border-slate-700/50 flex justify-between items-center rounded-t-2xl">
+                            <div className="flex items-center gap-3">
+                                <div className="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+                                <h3 className="font-semibold text-slate-700 dark:text-slate-100">In Progress</h3>
+                                <span className="bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full text-xs font-medium">{kanbanColumns.inProgress.length}</span>
                             </div>
                         </div>
                         <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
@@ -553,12 +555,12 @@ export default function TicketsPage() {
                     </div>
 
                     {/* Column 3: Completed */}
-                    <div className="flex-1 flex flex-col bg-slate-100/50 rounded-2xl border border-slate-200 h-full shadow-sm">
-                        <div className="p-4 border-b border-emerald-100 flex justify-between items-center bg-emerald-50/50 rounded-t-2xl sticky top-0 z-10 backdrop-blur-sm">
-                            <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
-                                <h3 className="font-bold text-slate-800">Completed</h3>
-                                <span className="bg-white text-emerald-700 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm border border-emerald-100">{kanbanColumns.completed.length}</span>
+                    <div className="flex-1 flex flex-col rounded-2xl border border-slate-200/50 dark:border-slate-700/50 h-full">
+                        <div className="p-4 border-b border-slate-200/50 dark:border-slate-700/50 flex justify-between items-center rounded-t-2xl">
+                            <div className="flex items-center gap-3">
+                                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+                                <h3 className="font-semibold text-slate-700 dark:text-slate-100">Completed</h3>
+                                <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full text-xs font-medium">{kanbanColumns.completed.length}</span>
                             </div>
                         </div>
                         <div className="p-3 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
@@ -685,7 +687,7 @@ export default function TicketsPage() {
                                                         placeholder="E.g., Printer not working"
                                                         required
                                                         readOnly={isContentReadOnly}
-                                                        className={`w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none ${isContentReadOnly ? 'cursor-not-allowed opacity-70 bg-slate-100' : ''}`}
+                                                        className={`w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none ${isContentReadOnly ? 'cursor-not-allowed opacity-70 bg-slate-100' : ''}`}
                                                     />
                                                 </div>
 
@@ -701,7 +703,7 @@ export default function TicketsPage() {
                                                         placeholder="Describe the issue in detail..."
                                                         required
                                                         readOnly={isContentReadOnly}
-                                                        className={`w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-32 resize-none ${isContentReadOnly ? 'cursor-not-allowed opacity-70 bg-slate-100' : ''}`}
+                                                        className={`w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-32 resize-none ${isContentReadOnly ? 'cursor-not-allowed opacity-70 bg-slate-100' : ''}`}
                                                     />
                                                 </div>
 
@@ -758,7 +760,7 @@ export default function TicketsPage() {
                                                                 name="assigneeId"
                                                                 value={editingTicket.assignee?.id || ''}
                                                                 onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, assignee: { ...prev.assignee, id: e.target.value, name: '' } }) : null)}
-                                                                className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                                className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
                                                             >
                                                                 <option value="">Unassigned</option>
                                                                 {/* Filter users based on role hierarchy:
@@ -814,7 +816,7 @@ export default function TicketsPage() {
                                             <p className="text-sm text-slate-400 italic">No comments yet.</p>
                                         ) : (
                                             comments.map(comment => (
-                                                <div key={comment.id} className="bg-slate-50 rounded-xl p-3 text-sm">
+                                                <div key={comment.id} className="bg-slate-50 rounded-lg p-3 text-sm">
                                                     <div className="flex justify-between items-center mb-1">
                                                         <span className="font-semibold text-slate-700">{comment.user.name}</span>
                                                         <span className="text-xs text-slate-400">{new Date(comment.createdAt).toLocaleString()}</span>
@@ -831,7 +833,7 @@ export default function TicketsPage() {
                                             value={newComment}
                                             onChange={(e) => setNewComment(e.target.value)}
                                             placeholder="Write a comment..."
-                                            className="flex-1 rounded-xl border-slate-200 bg-slate-50 px-4 py-2 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                            className="flex-1 rounded-md border-slate-200 bg-slate-50 px-4 py-2 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                                             onKeyDown={(e) => {
                                                 if (e.key === 'Enter') {
                                                     e.preventDefault()
@@ -843,7 +845,7 @@ export default function TicketsPage() {
                                             type="button"
                                             onClick={handleAddComment}
                                             disabled={!newComment.trim()}
-                                            className="px-4 py-2 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                            className="px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                         >
                                             Send
                                         </button>
@@ -856,7 +858,7 @@ export default function TicketsPage() {
                             <button
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
-                                className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors"
+                                className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors"
                             >
                                 Cancel
                             </button>
@@ -866,7 +868,7 @@ export default function TicketsPage() {
                                     type="submit"
                                     form="ticketForm"
                                     disabled={isSubmitting}
-                                    className={`px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-lg shadow-blue-500/30 ${isSubmitting ? 'opacity-50 cursor-wait' : ''}`}
+                                    className={`px-5 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-sm ${isSubmitting ? 'opacity-50 cursor-wait' : ''}`}
                                 >
                                     {isSubmitting ? 'Submitting...' : (editingTicket?.id ? 'Save Changes' : 'Submit Ticket')}
                                 </button>
@@ -897,7 +899,7 @@ export default function TicketsPage() {
                                         value={selectedPartId}
                                         onChange={(e) => setSelectedPartId(e.target.value)}
                                         required
-                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                        className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
                                     >
                                         <option value="">-- Select Item --</option>
                                         {inventoryItems.map(item => (
@@ -915,21 +917,21 @@ export default function TicketsPage() {
                                         value={partQuantity}
                                         onChange={(e) => setPartQuantity(parseInt(e.target.value))}
                                         required
-                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                        className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
                                     />
                                 </div>
                                 <div className="pt-2 flex justify-end gap-3">
                                     <button
                                         type="button"
                                         onClick={() => setIsPartRequestModalOpen(false)}
-                                        className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors"
+                                        className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={requestingPart}
-                                        className="px-4 py-2 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all flex items-center"
+                                        className="px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 transition-all flex items-center"
                                     >
                                         {requestingPart ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
                                         Confirm Request

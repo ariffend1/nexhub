@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
+import { checkAndAlertLowStock } from '@/lib/inventory/alerts'
 
 export async function GET() {
     try {
@@ -89,6 +90,9 @@ export async function PUT(request: Request) {
                     data: { status: 'APPROVED', approvedById: session.user.id }
                 })
             ])
+
+            // Check for low stock alert
+            await checkAndAlertLowStock(req.inventoryId)
 
             await logActivity(session.user.id, 'APPROVE_ADJUSTMENT', `Approved stock adjustment for ${req.inventory.name}`)
         } else {

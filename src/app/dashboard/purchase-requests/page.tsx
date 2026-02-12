@@ -129,7 +129,7 @@ export default function PurchaseRequestsPage() {
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 hover:-translate-y-0.5"
+                    className="flex items-center rounded-md bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition-all shadow-sm hover:-translate-y-0.5"
                 >
                     <Plus className="mr-2 h-5 w-5" />
                     New Request
@@ -145,7 +145,7 @@ export default function PurchaseRequestsPage() {
                         placeholder="Search requests..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                        className="w-full rounded-md border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                     />
                 </div>
             </div>
@@ -155,7 +155,7 @@ export default function PurchaseRequestsPage() {
                 {loading ? (
                     <div className="text-center py-12 text-slate-500">Loading requests...</div>
                 ) : filteredRequests.length === 0 ? (
-                    <div className="text-center py-12 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <div className="text-center py-12 text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
                         No purchase requests found.
                     </div>
                 ) : (

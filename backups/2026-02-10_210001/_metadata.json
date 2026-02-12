@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-02-10T14:00:06.312Z",
+  "tables": [
+    "User",
+    "Ticket",
+    "TicketComment",
+    "TicketAttachment",
+    "Asset",
+    "AssetRequest",
+    "KnowledgeBase",
+    "PersonalNote",
+    "Notification",
+    "ActivityLog"
+  ],
+  "totalRows": 728,
+  "successCount": 10,
+  "duration": 4682
+}

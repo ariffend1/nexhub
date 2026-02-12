@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
+import { checkAndAlertLowStock } from '@/lib/inventory/alerts'
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
@@ -92,6 +93,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
                     data: { status: 'COMPLETED' }
                 })
             })
+
+            // Check for low stock alerts for all updated items
+            for (const item of opnameItems) {
+                if (item.physicalQty !== null) {
+                    await checkAndAlertLowStock(item.inventoryId)
+                }
+            }
 
             await logActivity(session.user.id, 'FINALIZE_OPNAME', `Finalized Stock Opname #${id}`)
             return NextResponse.json({ success: true })

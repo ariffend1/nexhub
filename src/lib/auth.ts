@@ -15,8 +15,8 @@ export const authOptions: NextAuthOptions = {
                 portal: { label: "Portal", type: "text" } // 'standard' or 'root'
             },
             async authorize(credentials) {
-                console.log("LOGIN ATTEMPT: Starting authorize...")
-                console.log("DEBUG ENV: DB_URL Starts With", process.env.DATABASE_URL?.substring(0, 25))
+                // console.log("LOGIN ATTEMPT: Starting authorize...")
+                // console.log("DEBUG ENV: DB_URL Starts With", process.env.DATABASE_URL?.substring(0, 25))
 
                 if (!credentials?.email || !credentials?.password) {
                     console.log("LOGIN FAIL: Missing credentials")
@@ -36,7 +36,7 @@ export const authOptions: NextAuthOptions = {
                 }
 
                 if (!user) {
-                    console.log("LOGIN FAIL: User not found", credentials.email)
+                    console.log("LOGIN FAIL: User not found " + credentials.email)
                     return null
                 }
 

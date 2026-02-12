@@ -32,6 +32,15 @@ export async function GET() {
             }
         })
 
+        const maintenance = await prisma.maintenanceSchedule.findMany({
+            where: { isActive: true },
+            include: {
+                asset: {
+                    select: { name: true }
+                }
+            }
+        })
+
         const events = [
             ...tasks.map(task => ({
                 id: task.id,
@@ -50,6 +59,16 @@ export async function GET() {
                 allDay: true,
                 type: 'TICKET',
                 status: ticket.status
+            })),
+            ...maintenance.map(m => ({
+                id: m.id,
+                title: `🔧 ${m.title} (${m.asset.name})`,
+                start: m.scheduledDate,
+                end: m.scheduledDate,
+                allDay: true,
+                type: 'MAINTENANCE',
+                status: m.lastPerformed ? 'COMPLETED' : 'SCHEDULED',
+                assetId: m.assetId // Pass assetId for navigation
             }))
         ]
 

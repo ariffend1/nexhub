@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Shield, Activity, Save, Plus, Database, Cpu, Building, Lock, Clock, MessageSquare } from 'lucide-react'
+import { User, Shield, Activity, Save, Plus, Database, Cpu, Building, Lock, Clock, MessageSquare, FolderOpen, Pencil, Trash2, GripVertical } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 
 interface UserData {
@@ -31,16 +31,16 @@ export default function SettingsPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Settings</h1>
 
             <div className="flex gap-6">
                 {/* Sidebar Settings Menu */}
                 <div className="w-64 flex-shrink-0">
-                    <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+                    <div className="bg-white dark:bg-slate-800/50 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                         <nav className="flex flex-col">
                             <button
                                 onClick={() => setActiveTab('profile')}
-                                className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'profile' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'profile' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                     }`}
                             >
                                 <User className="w-5 h-5 mr-3" />
@@ -51,7 +51,7 @@ export default function SettingsPage() {
                                     {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                         <button
                                             onClick={() => setActiveTab('admin')}
-                                            className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'admin' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                            className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'admin' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                                 }`}
                                         >
                                             <Shield className="w-5 h-5 mr-3" />
@@ -65,7 +65,7 @@ export default function SettingsPage() {
                                 <>
                                     <button
                                         onClick={() => setActiveTab('audit')}
-                                        className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'audit' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                        className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'audit' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                             }`}
                                     >
                                         <Activity className="w-5 h-5 mr-3" />
@@ -73,7 +73,7 @@ export default function SettingsPage() {
                                     </button>
                                     <button
                                         onClick={() => setActiveTab('system')}
-                                        className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'system' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                        className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'system' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                             }`}
                                     >
                                         <Shield className="w-5 h-5 mr-3" />
@@ -84,7 +84,7 @@ export default function SettingsPage() {
                             {session?.user?.role === 'SUPER_ADMIN' && (
                                 <button
                                     onClick={() => setActiveTab('branding')}
-                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'branding' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'branding' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                         }`}
                                 >
                                     <Building className="w-5 h-5 mr-3" />
@@ -94,7 +94,7 @@ export default function SettingsPage() {
                             {session?.user?.role === 'SUPER_ADMIN' && (
                                 <button
                                     onClick={() => setActiveTab('features')}
-                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'features' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'features' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                         }`}
                                 >
                                     <Cpu className="w-5 h-5 mr-3" />
@@ -104,7 +104,7 @@ export default function SettingsPage() {
                             {(session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                 <button
                                     onClick={() => setActiveTab('sla')}
-                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'sla' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'sla' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                         }`}
                                 >
                                     <Clock className="w-5 h-5 mr-3" />
@@ -114,11 +114,21 @@ export default function SettingsPage() {
                             {(session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
                                 <button
                                     onClick={() => setActiveTab('chatbot')}
-                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'chatbot' ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50'
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'chatbot' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                                         }`}
                                 >
                                     <MessageSquare className="w-5 h-5 mr-3" />
                                     Chat Integration
+                                </button>
+                            )}
+                            {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                <button
+                                    onClick={() => setActiveTab('directory-categories')}
+                                    className={`flex items-center px-4 py-3 text-sm font-medium ${activeTab === 'directory-categories' ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 border-l-4 border-cyan-600 dark:border-cyan-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                                        }`}
+                                >
+                                    <FolderOpen className="w-5 h-5 mr-3" />
+                                    Directory Categories
                                 </button>
                             )}
                         </nav>
@@ -135,6 +145,7 @@ export default function SettingsPage() {
                     {activeTab === 'features' && session?.user?.role === 'SUPER_ADMIN' && <FeatureControl />}
                     {activeTab === 'sla' && (session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <SLASettings />}
                     {activeTab === 'chatbot' && (session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <ChatIntegrationSettings />}
+                    {activeTab === 'directory-categories' && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && <DirectoryCategorySettings />}
                 </div>
             </div>
         </div>
@@ -839,7 +850,7 @@ function FeatureControl() {
             id: 'system',
             name: '🖥️ System Control',
             description: 'Core system settings and maintenance',
-            color: 'bg-red-50 border-red-200',
+            color: 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700',
             features: [
                 { key: 'MAINTENANCE_MODE', label: 'Maintenance Mode', description: 'Lock system for all users except Admins/Managers.' },
                 { key: 'ENABLE_ADMIN_MAINTENANCE', label: 'Admin Maintenance Access', description: 'Allow Admins to toggle Maintenance Mode.' },
@@ -850,7 +861,7 @@ function FeatureControl() {
             id: 'ticketing',
             name: '🎫 Support & Ticketing',
             description: 'Ticket and helpdesk features',
-            color: 'bg-blue-50 border-blue-200',
+            color: 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700',
             features: [
                 { key: 'ENABLE_TICKET_CREATION', label: 'Ticket Creation', description: 'Allow users to create new tickets.' },
                 { key: 'ENABLE_TICKET_TEMPLATES', label: 'Ticket Templates', description: 'Show quick templates in Ticket creation modal.' },
@@ -862,7 +873,7 @@ function FeatureControl() {
             id: 'reporting',
             name: '📊 Data & Reporting',
             description: 'Export and print capabilities',
-            color: 'bg-green-50 border-green-200',
+            color: 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700',
             features: [
                 { key: 'ENABLE_EXPORT', label: 'Export Data', description: 'Allow users to export data to Excel/CSV files.' },
                 { key: 'ENABLE_PRINT', label: 'Print Reports', description: 'Allow users to print reports and documents.' },
@@ -873,7 +884,7 @@ function FeatureControl() {
             id: 'access',
             name: '🔐 Module Access',
             description: 'Control access to major modules',
-            color: 'bg-purple-50 border-purple-200',
+            color: 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700',
             features: [
                 { key: 'ENABLE_USER_MANAGEMENT', label: 'User Management', description: 'Allow Managers to access User Management.' },
                 { key: 'ENABLE_INVENTORY', label: 'Inventory System', description: 'Show Inventory menu and features.' },
@@ -951,7 +962,7 @@ function FeatureControl() {
 
                 <div className="space-y-4">
                     {featureCategories.map((category) => (
-                        <div key={category.id} className={`rounded-xl border ${category.color} overflow-hidden`}>
+                        <div key={category.id} className={`rounded-lg border ${category.color} overflow-hidden`}>
                             <button
                                 onClick={() => toggleCategory(category.id)}
                                 className="w-full flex items-center justify-between p-4 hover:bg-white/50 transition-colors"
@@ -1179,7 +1190,7 @@ function CompanyBranding() {
     return (
         <div className="space-y-6">
             {/* License Information Card */}
-            <div className={`p-6 rounded-xl border ${licenseInfo.tier === 'PRO' ? 'bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`p-6 rounded-lg border ${licenseInfo.tier === 'PRO' ? 'bg-indigo-50 border-purple-200' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="flex justify-between items-start mb-4">
                     <div>
                         <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -1224,7 +1235,7 @@ function CompanyBranding() {
             <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6 relative">
                 {!isLoading && licenseInfo.tier !== 'PRO' && (
                     <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-lg">
-                        <div className="bg-white p-6 rounded-xl shadow-xl border border-blue-100 text-center max-w-sm mx-4">
+                        <div className="bg-white p-6 rounded-lg shadow-md border border-blue-100 text-center max-w-sm mx-4">
                             <Lock className="w-8 h-8 text-blue-500 mx-auto mb-3" />
                             <h3 className="font-bold text-slate-900 mb-2">Custom Branding Locked</h3>
                             <p className="text-sm text-slate-500 mb-4">Upgrade to PRO license to customize your company details on reports.</p>
@@ -1386,8 +1397,8 @@ function SLASettings() {
             <div className="space-y-4">
                 <h3 className="font-bold text-slate-900">Response Time by Priority</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="p-4 bg-red-50 rounded-lg border border-red-200">
-                        <label className="block text-sm font-bold text-red-700 mb-2">HIGH / CRITICAL</label>
+                    <div className="p-4 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-200 dark:border-red-900/50">
+                        <label className="block text-sm font-bold text-red-700 dark:text-red-400 mb-2">HIGH / CRITICAL</label>
                         <div className="flex items-center gap-2">
                             <input
                                 type="number"
@@ -1395,13 +1406,13 @@ function SLASettings() {
                                 max="24"
                                 value={settings.slaHigh}
                                 onChange={e => setSettings({ ...settings, slaHigh: parseInt(e.target.value) || 2 })}
-                                className="w-20 border border-red-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                                className="w-20 border border-red-300 dark:border-red-800 dark:bg-slate-800 rounded-md px-3 py-2 text-slate-900 dark:text-slate-100 text-center"
                             />
-                            <span className="text-sm text-red-600">hours</span>
+                            <span className="text-sm text-red-600 dark:text-red-400">hours</span>
                         </div>
                     </div>
-                    <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                        <label className="block text-sm font-bold text-yellow-700 mb-2">MEDIUM</label>
+                    <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900/50">
+                        <label className="block text-sm font-bold text-amber-700 dark:text-amber-400 mb-2">MEDIUM</label>
                         <div className="flex items-center gap-2">
                             <input
                                 type="number"
@@ -1409,13 +1420,13 @@ function SLASettings() {
                                 max="48"
                                 value={settings.slaMedium}
                                 onChange={e => setSettings({ ...settings, slaMedium: parseInt(e.target.value) || 4 })}
-                                className="w-20 border border-yellow-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                                className="w-20 border border-amber-300 dark:border-amber-800 dark:bg-slate-800 rounded-md px-3 py-2 text-slate-900 dark:text-slate-100 text-center"
                             />
-                            <span className="text-sm text-yellow-600">hours</span>
+                            <span className="text-sm text-amber-600 dark:text-amber-400">hours</span>
                         </div>
                     </div>
-                    <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                        <label className="block text-sm font-bold text-green-700 mb-2">LOW</label>
+                    <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-lg border border-emerald-200 dark:border-emerald-900/50">
+                        <label className="block text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-2">LOW</label>
                         <div className="flex items-center gap-2">
                             <input
                                 type="number"
@@ -1423,19 +1434,19 @@ function SLASettings() {
                                 max="168"
                                 value={settings.slaLow}
                                 onChange={e => setSettings({ ...settings, slaLow: parseInt(e.target.value) || 24 })}
-                                className="w-20 border border-green-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                                className="w-20 border border-emerald-300 dark:border-emerald-800 dark:bg-slate-800 rounded-md px-3 py-2 text-slate-900 dark:text-slate-100 text-center"
                             />
-                            <span className="text-sm text-green-600">hours</span>
+                            <span className="text-sm text-emerald-600 dark:text-emerald-400">hours</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* SLA Mode */}
-            <div className="space-y-4 pt-4 border-t border-slate-200">
-                <h3 className="font-bold text-slate-900">SLA Calculation Mode</h3>
+            <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">SLA Calculation Mode</h3>
                 <div className="flex gap-4">
-                    <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all ${settings.slaMode === '24_7' ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}>
+                    <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all ${settings.slaMode === '24_7' ? 'bg-cyan-50 dark:bg-cyan-950/30 border-cyan-500 dark:border-cyan-700 ring-2 ring-cyan-200 dark:ring-cyan-900/50' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'}`}>
                         <input
                             type="radio"
                             name="slaMode"
@@ -1444,10 +1455,10 @@ function SLASettings() {
                             onChange={e => setSettings({ ...settings, slaMode: e.target.value })}
                             className="sr-only"
                         />
-                        <div className="font-bold text-slate-900">24/7 Mode</div>
-                        <div className="text-sm text-slate-500">SLA runs continuously, every hour counts.</div>
+                        <div className="font-bold text-slate-900 dark:text-slate-100">24/7 Mode</div>
+                        <div className="text-sm text-slate-500 dark:text-slate-400">SLA runs continuously, every hour counts.</div>
                     </label>
-                    <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all ${settings.slaMode === 'WORK_HOURS' ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}>
+                    <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all ${settings.slaMode === 'WORK_HOURS' ? 'bg-cyan-50 dark:bg-cyan-950/30 border-cyan-500 dark:border-cyan-700 ring-2 ring-cyan-200 dark:ring-cyan-900/50' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'}`}>
                         <input
                             type="radio"
                             name="slaMode"
@@ -1456,8 +1467,8 @@ function SLASettings() {
                             onChange={e => setSettings({ ...settings, slaMode: e.target.value })}
                             className="sr-only"
                         />
-                        <div className="font-bold text-slate-900">Work Hours Mode</div>
-                        <div className="text-sm text-slate-500">SLA only counts during business hours.</div>
+                        <div className="font-bold text-slate-900 dark:text-slate-100">Work Hours Mode</div>
+                        <div className="text-sm text-slate-500 dark:text-slate-400">SLA only counts during business hours.</div>
                     </label>
                 </div>
             </div>
@@ -1500,8 +1511,8 @@ function SLASettings() {
             <div className="space-y-4 pt-4 border-t border-slate-200">
                 <h3 className="font-bold text-slate-900">Alert Thresholds</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                        <label className="block text-sm font-bold text-yellow-700 mb-2">Warning Alert</label>
+                    <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900/50">
+                        <label className="block text-sm font-bold text-amber-700 dark:text-amber-400 mb-2">Warning Alert</label>
                         <div className="flex items-center gap-2">
                             <input
                                 type="number"
@@ -1509,14 +1520,14 @@ function SLASettings() {
                                 max="95"
                                 value={settings.warningThreshold}
                                 onChange={e => setSettings({ ...settings, warningThreshold: parseInt(e.target.value) || 75 })}
-                                className="w-20 border border-yellow-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                                className="w-20 border border-amber-300 dark:border-amber-800 dark:bg-slate-800 rounded-md px-3 py-2 text-slate-900 dark:text-slate-100 text-center"
                             />
-                            <span className="text-sm text-yellow-600">% of SLA time</span>
+                            <span className="text-sm text-amber-600 dark:text-amber-400">% of SLA time</span>
                         </div>
-                        <p className="text-xs text-yellow-600 mt-1">Yellow warning badge appears</p>
+                        <p className="text-xs text-amber-600 dark:text-amber-500 mt-1">Yellow warning badge appears</p>
                     </div>
-                    <div className="p-4 bg-red-50 rounded-lg border border-red-200">
-                        <label className="block text-sm font-bold text-red-700 mb-2">Escalation Alert</label>
+                    <div className="p-4 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-200 dark:border-red-900/50">
+                        <label className="block text-sm font-bold text-red-700 dark:text-red-400 mb-2">Escalation Alert</label>
                         <div className="flex items-center gap-2">
                             <input
                                 type="number"
@@ -1524,11 +1535,11 @@ function SLASettings() {
                                 max="99"
                                 value={settings.escalationThreshold}
                                 onChange={e => setSettings({ ...settings, escalationThreshold: parseInt(e.target.value) || 90 })}
-                                className="w-20 border border-red-300 rounded-md px-3 py-2 text-slate-900 text-center"
+                                className="w-20 border border-red-300 dark:border-red-800 dark:bg-slate-800 rounded-md px-3 py-2 text-slate-900 dark:text-slate-100 text-center"
                             />
-                            <span className="text-sm text-red-600">% of SLA time</span>
+                            <span className="text-sm text-red-600 dark:text-red-400">% of SLA time</span>
                         </div>
-                        <p className="text-xs text-red-600 mt-1">Notification sent to Manager</p>
+                        <p className="text-xs text-red-600 dark:text-red-500 mt-1">Notification sent to Manager</p>
                     </div>
                 </div>
             </div>
@@ -1719,3 +1730,339 @@ function ChatIntegrationSettings() {
     )
 }
 
+// Directory Category Management
+interface DirCategory {
+    id: string
+    name: string
+    icon: string
+    color: string
+    order: number
+    visibility: string
+    _count?: { entries: number }
+}
+
+const ICON_OPTIONS = [
+    { value: 'monitor', label: '🖥️ Monitor' },
+    { value: 'phone', label: '📞 Phone' },
+    { value: 'wifi', label: '📶 WiFi' },
+    { value: 'server', label: '🗄️ Server' },
+    { value: 'mail', label: '✉️ Mail' },
+    { value: 'folder', label: '📁 Folder' },
+    { value: 'more-horizontal', label: '⋯ Other' },
+    { value: 'printer', label: '🖨️ Printer' },
+    { value: 'hard-drive', label: '💾 Storage' },
+    { value: 'globe', label: '🌐 Web' },
+    { value: 'shield', label: '🛡️ Security' },
+    { value: 'key', label: '🔑 Key' },
+]
+
+const COLOR_OPTIONS = [
+    '#3B82F6', '#22C55E', '#F97316', '#A855F7', '#EF4444',
+    '#06B6D4', '#EC4899', '#F59E0B', '#6366F1', '#6B7280',
+]
+
+function DirectoryCategorySettings() {
+    const [categories, setCategories] = useState<DirCategory[]>([])
+    const [isLoading, setIsLoading] = useState(true)
+    const [showAddForm, setShowAddForm] = useState(false)
+    const [editingId, setEditingId] = useState<string | null>(null)
+    const [saving, setSaving] = useState(false)
+
+    // Add form state
+    const [newName, setNewName] = useState('')
+    const [newIcon, setNewIcon] = useState('folder')
+    const [newColor, setNewColor] = useState('#3B82F6')
+    const [newVisibility, setNewVisibility] = useState('PUBLIC')
+
+    // Edit form state
+    const [editName, setEditName] = useState('')
+    const [editIcon, setEditIcon] = useState('')
+    const [editColor, setEditColor] = useState('')
+    const [editVisibility, setEditVisibility] = useState('PUBLIC')
+
+    useEffect(() => { fetchCategories() }, [])
+
+    async function fetchCategories() {
+        try {
+            const res = await fetch('/api/directory/categories')
+            if (res.ok) {
+                const data = await res.json()
+                setCategories(data)
+            }
+        } catch {
+            console.error('Failed to fetch categories')
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    async function handleAdd() {
+        if (!newName.trim()) return
+        setSaving(true)
+        try {
+            const res = await fetch('/api/directory/categories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: newName.trim(), icon: newIcon, color: newColor, visibility: newVisibility })
+            })
+            if (!res.ok) {
+                const err = await res.json()
+                alert(err.error || 'Gagal menambah kategori')
+                return
+            }
+            setNewName('')
+            setNewIcon('folder')
+            setNewColor('#3B82F6')
+            setNewVisibility('PUBLIC')
+            setShowAddForm(false)
+            await fetchCategories()
+        } catch {
+            alert('Gagal menambah kategori')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    function startEdit(cat: DirCategory) {
+        setEditingId(cat.id)
+        setEditName(cat.name)
+        setEditIcon(cat.icon)
+        setEditColor(cat.color)
+        setEditVisibility(cat.visibility || 'PUBLIC')
+    }
+
+    async function handleUpdate() {
+        if (!editingId || !editName.trim()) return
+        setSaving(true)
+        try {
+            const res = await fetch(`/api/directory/categories/${editingId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: editName.trim(), icon: editIcon, color: editColor, visibility: editVisibility })
+            })
+            if (!res.ok) {
+                const err = await res.json()
+                alert(err.error || 'Gagal update kategori')
+                return
+            }
+            setEditingId(null)
+            await fetchCategories()
+        } catch {
+            alert('Gagal update kategori')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    async function handleDelete(cat: DirCategory) {
+        if (cat.name === 'Lainnya') {
+            alert('Kategori "Lainnya" tidak bisa dihapus')
+            return
+        }
+        const count = cat._count?.entries || 0
+        const msg = count > 0
+            ? `Hapus "${cat.name}"? ${count} entry akan dipindahkan ke "Lainnya".`
+            : `Hapus kategori "${cat.name}"?`
+        if (!confirm(msg)) return
+
+        try {
+            const res = await fetch(`/api/directory/categories/${cat.id}`, { method: 'DELETE' })
+            if (!res.ok) {
+                const err = await res.json()
+                alert(err.error || 'Gagal menghapus')
+                return
+            }
+            await fetchCategories()
+        } catch {
+            alert('Gagal menghapus kategori')
+        }
+    }
+
+    if (isLoading) return <div className="text-center py-8 text-slate-500">Loading...</div>
+
+    return (
+        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+            <div className="flex justify-between items-center">
+                <div>
+                    <h2 className="text-xl font-bold text-slate-900">Directory Categories</h2>
+                    <p className="text-sm text-slate-500">Kelola kategori untuk IT Directory</p>
+                </div>
+                <button
+                    onClick={() => setShowAddForm(!showAddForm)}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm flex items-center hover:bg-blue-700 transition-colors"
+                >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Tambah Kategori
+                </button>
+            </div>
+
+            {/* Add Form */}
+            {showAddForm && (
+                <div className="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-3">
+                    <h3 className="text-sm font-semibold text-blue-900">Kategori Baru</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input
+                            type="text"
+                            value={newName}
+                            onChange={(e) => setNewName(e.target.value)}
+                            placeholder="Nama kategori..."
+                            className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700 bg-white"
+                        />
+                        <select
+                            value={newIcon}
+                            onChange={(e) => setNewIcon(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700 bg-white"
+                        >
+                            {ICON_OPTIONS.map(opt => (
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            ))}
+                        </select>
+                        <div className="flex gap-4 items-center">
+                            <div className="flex-1 flex gap-1 items-center flex-wrap">
+                                {COLOR_OPTIONS.map(c => (
+                                    <button
+                                        key={c}
+                                        onClick={() => setNewColor(c)}
+                                        className={`w-7 h-7 rounded-full border-2 transition-all ${newColor === c ? 'border-slate-900 scale-110' : 'border-transparent hover:scale-105'}`}
+                                        style={{ backgroundColor: c }}
+                                        title={c}
+                                    />
+                                ))}
+                            </div>
+                            <div className="flex bg-white rounded-lg border border-blue-200 p-1 shrink-0">
+                                <button
+                                    onClick={() => setNewVisibility('PUBLIC')}
+                                    className={`px-3 py-1 text-xs rounded-md transition-colors ${newVisibility === 'PUBLIC' ? 'bg-blue-100 text-blue-700 font-bold' : 'text-slate-500 hover:text-blue-600'}`}
+                                >
+                                    Public
+                                </button>
+                                <button
+                                    onClick={() => setNewVisibility('INTERNAL')}
+                                    className={`px-3 py-1 text-xs rounded-md transition-colors ${newVisibility === 'INTERNAL' ? 'bg-amber-100 text-amber-700 font-bold' : 'text-slate-500 hover:text-amber-600'}`}
+                                >
+                                    Internal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex gap-2 justify-end">
+                        <button onClick={() => setShowAddForm(false)} className="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+                        <button onClick={handleAdd} disabled={saving || !newName.trim()} className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                            {saving ? 'Menyimpan...' : 'Simpan'}
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Category List */}
+            <div className="space-y-2">
+                {categories.map((cat, index) => (
+                    <div key={cat.id} className="flex items-center gap-3 p-3 rounded-lg border border-slate-100 hover:border-slate-200 hover:bg-slate-50/50 transition-colors group">
+
+                        {/* Order number */}
+                        <span className="text-xs text-slate-400 font-mono w-6 text-center">{index + 1}</span>
+
+                        {/* Icon badge */}
+                        <div
+                            className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+                            style={{ backgroundColor: cat.color + '20' }}
+                        >
+                            <span className="text-lg">{ICON_OPTIONS.find(i => i.value === cat.icon)?.label.split(' ')[0] || '📁'}</span>
+                        </div>
+
+                        {editingId === cat.id ? (
+                            /* Edit Mode */
+                            <div className="flex-1 flex flex-col md:flex-row gap-2">
+                                <input
+                                    type="text"
+                                    value={editName}
+                                    onChange={(e) => setEditName(e.target.value)}
+                                    className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-700"
+                                />
+                                <select
+                                    value={editIcon}
+                                    onChange={(e) => setEditIcon(e.target.value)}
+                                    className="px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-700"
+                                >
+                                    {ICON_OPTIONS.map(opt => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
+                                </select>
+                                <div className="flex gap-1 items-center">
+                                    {COLOR_OPTIONS.map(c => (
+                                        <button
+                                            key={c}
+                                            onClick={() => setEditColor(c)}
+                                            className={`w-6 h-6 rounded-full border-2 transition-all ${editColor === c ? 'border-slate-900 scale-110' : 'border-transparent'}`}
+                                            style={{ backgroundColor: c }}
+                                        />
+                                    ))}
+                                </div>
+                                <div className="flex bg-slate-100 rounded-lg p-1">
+                                    <button
+                                        onClick={() => setEditVisibility('PUBLIC')}
+                                        className={`px-2 py-1 text-[10px] rounded-md transition-colors ${editVisibility === 'PUBLIC' ? 'bg-white shadow text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-700'}`}
+                                    >
+                                        Public
+                                    </button>
+                                    <button
+                                        onClick={() => setEditVisibility('INTERNAL')}
+                                        className={`px-2 py-1 text-[10px] rounded-md transition-colors ${editVisibility === 'INTERNAL' ? 'bg-amber-100 text-amber-700 font-bold' : 'text-slate-500 hover:text-amber-600'}`}
+                                    >
+                                        Internal
+                                    </button>
+                                </div>
+                                <div className="flex gap-1">
+                                    <button onClick={() => setEditingId(null)} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+                                    <button onClick={handleUpdate} disabled={saving} className="px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                                        {saving ? '...' : 'Simpan'}
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            /* View Mode */
+                            <>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <div className="font-medium text-slate-900">{cat.name}</div>
+                                        {cat.visibility === 'INTERNAL' && (
+                                            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700 rounded border border-amber-200">INTERNAL</span>
+                                        )}
+                                    </div>
+                                    <div className="text-xs text-slate-500">
+                                        {cat._count?.entries || 0} entries
+                                        <span className="mx-1">·</span>
+                                        <span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ backgroundColor: cat.color }} />
+                                        {cat.color}
+                                    </div>
+                                </div>
+                                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button
+                                        onClick={() => startEdit(cat)}
+                                        className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                                        title="Edit"
+                                    >
+                                        <Pencil className="w-4 h-4" />
+                                    </button>
+                                    {cat.name !== 'Lainnya' && (
+                                        <button
+                                            onClick={() => handleDelete(cat)}
+                                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                            title="Hapus"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                ))}
+            </div>
+
+            <div className="text-xs text-slate-400 text-center pt-2">
+                Total {categories.length} kategori. Kategori &quot;Lainnya&quot; adalah fallback dan tidak bisa dihapus.
+            </div>
+        </div>
+    )
+}

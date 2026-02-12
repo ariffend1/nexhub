@@ -235,18 +235,22 @@ export default function TasksPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-3xl font-bold text-slate-900">Tasks Board</h1>
+                        <h1 className="text-3xl font-bold tracking-tight">
+                            <span className="text-slate-900 dark:text-slate-100">Tasks Board</span>
+                        </h1>
                         <HelpButton pageKey="tasks" />
                     </div>
-                    <p className="text-slate-500">Manage projects and tasks</p>
+                    <p className="text-slate-500 dark:text-slate-400">Manage projects and tasks</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="flex bg-slate-100 p-1 rounded-xl">
+                    <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
                         {TASK_TYPES.map(type => (
                             <button
                                 key={type}
                                 onClick={() => setFilterType(type)}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filterType === type ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${filterType === type
+                                    ? 'bg-white dark:bg-blue-600 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-blue-500'
+                                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-slate-200'
                                     }`}
                             >
                                 {type === 'ALL' ? 'All' : type.charAt(0) + type.slice(1).toLowerCase()}
@@ -254,7 +258,7 @@ export default function TasksPage() {
                         ))}
                     </div>
 
-                    <div className="flex bg-slate-100 p-1 rounded-xl">
+                    <div className="flex bg-slate-100 p-1 rounded-md">
                         <button
                             onClick={() => setViewMode('kanban')}
                             className={`p-2 rounded-lg transition-all ${viewMode === 'kanban' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
@@ -273,7 +277,7 @@ export default function TasksPage() {
                     {['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') && (
                         <button
                             onClick={openCreateModal}
-                            className="flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30 font-medium"
+                            className="flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition-colors shadow-sm font-medium hover:-translate-y-0.5"
                         >
                             <Plus className="mr-2 h-4 w-4" />
                             New Task
@@ -288,20 +292,20 @@ export default function TasksPage() {
                 <div className="flex-1 overflow-x-auto pb-4">
                     <div className="flex gap-6 min-w-[1000px] h-full">
                         {TASK_STATUSES.map(status => (
-                            <div key={status} className={`flex-1 min-w-[280px] flex flex-col rounded-2xl border ${getStatusColor(status)} p-4 h-fit max-h-full`}>
+                            <div key={status} className={`flex-1 min-w-[280px] flex flex-col rounded-2xl border ${getStatusColor(status)} dark:bg-slate-800/30 dark:border-slate-700/50 p-4 h-fit max-h-full backdrop-blur-sm`}>
                                 <div className="flex items-center justify-between mb-4 px-1">
-                                    <h3 className="font-bold text-slate-700 flex items-center">
-                                        <span className={`w-2 h-2 rounded-full mr-2 ${status === 'TODO' ? 'bg-slate-400' :
+                                    <h3 className="font-bold text-slate-700 dark:text-slate-200 flex items-center">
+                                        <span className={`w-3 h-3 rounded-full mr-2 ${status === 'TODO' ? 'bg-slate-500' :
                                             status === 'IN_PROGRESS' ? 'bg-blue-500' :
                                                 status === 'REVIEW' ? 'bg-purple-500' :
-                                                    'bg-green-500'
+                                                    'bg-emerald-500'
                                             }`} />
                                         {getStatusTitle(status)}
-                                        <span className="ml-2 bg-white/50 px-2 py-0.5 rounded-full text-xs text-slate-500 border border-slate-200/50">
+                                        <span className="ml-2 bg-white/70 dark:bg-slate-700 px-2 py-0.5 rounded-full text-xs text-slate-500 dark:text-slate-300 border border-slate-200/50 dark:border-slate-600">
                                             {filteredTasks.filter(t => t.status === status).length}
                                         </span>
                                     </h3>
-                                    <button className="text-slate-400 hover:text-slate-600"><MoreHorizontal className="w-4 h-4" /></button>
+                                    <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><MoreHorizontal className="w-4 h-4" /></button>
                                 </div>
 
                                 <div className="flex-1 overflow-y-auto space-y-3 pr-1 custom-scrollbar">
@@ -318,7 +322,7 @@ export default function TasksPage() {
                                             setNewChecklistItems([])
                                             setIsModalOpen(true)
                                         }}
-                                        className="mt-3 flex items-center justify-center py-2 rounded-xl border border-dashed border-slate-300 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/50 transition-all text-sm font-medium"
+                                        className="mt-3 flex items-center justify-center py-2 rounded-md border border-dashed border-slate-300 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/50 transition-all text-sm font-medium"
                                     >
                                         <Plus className="w-4 h-4 mr-1.5" />
                                         Add Task
@@ -339,7 +343,7 @@ export default function TasksPage() {
                         {['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') && (
                             <button
                                 onClick={openCreateModal}
-                                className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-slate-300 text-slate-400 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50/50 transition-all group min-h-[200px]"
+                                className="flex flex-col items-center justify-center p-6 rounded-lg border-2 border-dashed border-slate-300 text-slate-400 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50/50 transition-all group min-h-[200px]"
                             >
                                 <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-blue-100 flex items-center justify-center mb-3 transition-colors">
                                     <Plus className="w-6 h-6" />
@@ -408,7 +412,7 @@ export default function TasksPage() {
                                         defaultValue={editingTask?.title}
                                         placeholder="E.g., Server Maintenance"
                                         required
-                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                        className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                                     />
                                 </div>
 
@@ -418,7 +422,7 @@ export default function TasksPage() {
                                         name="description"
                                         defaultValue={editingTask?.description}
                                         placeholder="Task details..."
-                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-24 resize-none"
+                                        className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-24 resize-none"
                                     />
                                 </div>
 
@@ -428,7 +432,7 @@ export default function TasksPage() {
                                         <select
                                             name="type"
                                             defaultValue={editingTask?.type}
-                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                            className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                                         >
                                             <option value="TODO">To-Do</option>
                                             <option value="PROJECT">Project</option>
@@ -441,7 +445,7 @@ export default function TasksPage() {
                                             type="date"
                                             name="dueDate"
                                             defaultValue={editingTask?.dueDate ? new Date(editingTask.dueDate).toISOString().split('T')[0] : ''}
-                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                            className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                                         />
                                     </div>
                                 </div>
@@ -454,7 +458,7 @@ export default function TasksPage() {
                                         <select
                                             name="assigneeId"
                                             defaultValue={editingTask?.assigneeId || ''}
-                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                            className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
                                         >
                                             <option value="">Unassigned</option>
                                             {users.map(user => (
@@ -470,7 +474,7 @@ export default function TasksPage() {
                                     <select
                                         name="status"
                                         defaultValue={editingTask?.status || 'TODO'}
-                                        className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                                        className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                                     >
                                         <option value="TODO">To Do</option>
                                         <option value="IN_PROGRESS">In Progress</option>
@@ -480,7 +484,7 @@ export default function TasksPage() {
                                 </div>
 
                                 {/* Checklist Builder */}
-                                <div className="bg-slate-50/50 rounded-xl p-4 border border-slate-200/60">
+                                <div className="bg-slate-50/50 rounded-lg p-4 border border-slate-200/60">
                                     <div className="flex items-center justify-between mb-3">
                                         <label className="block text-sm font-semibold text-slate-700">Checklist</label>
                                         {/* Progress Bar for existing tasks */}
@@ -559,14 +563,14 @@ export default function TasksPage() {
                                             value={checklistItemInput}
                                             onChange={(e) => setChecklistItemInput(e.target.value)}
                                             placeholder="Add a step..."
-                                            className="flex-1 rounded-xl border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all shadow-sm group-hover:border-slate-300"
+                                            className="flex-1 rounded-md border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all shadow-sm group-hover:border-slate-300"
                                             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddChecklistItem())}
                                         />
                                         <button
                                             type="button"
                                             onClick={handleAddChecklistItem}
                                             disabled={!checklistItemInput.trim()}
-                                            className="px-4 py-2 bg-slate-900 text-white rounded-xl hover:bg-blue-600 disabled:opacity-50 disabled:hover:bg-slate-900 transition-all shadow-lg shadow-slate-200 active:scale-95"
+                                            className="px-4 py-2 bg-slate-900 text-white rounded-md hover:bg-blue-600 disabled:opacity-50 disabled:hover:bg-slate-900 transition-all shadow-sm active:scale-95"
                                         >
                                             <Plus className="w-5 h-5" />
                                         </button>
@@ -574,8 +578,8 @@ export default function TasksPage() {
                                 </div>
                             </div>
                             <div className="pt-2 flex justify-end gap-3">
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancel</button>
-                                <button type="submit" className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-500/30 transition-all">
+                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors">Cancel</button>
+                                <button type="submit" className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 shadow-sm transition-all">
                                     {editingTask ? 'Save Changes' : 'Create Task'}
                                 </button>
                             </div>
@@ -589,7 +593,7 @@ export default function TasksPage() {
 
 function TaskCard({ task, onClick, onDelete, className = '' }: { task: Task, onClick: () => void, onDelete: (id: string) => void, className?: string }) {
     return (
-        <div className={`bg-white p-4 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-all group cursor-pointer flex flex-col ${className}`} onClick={onClick}>
+        <div className={`bg-white dark:bg-slate-800/80 p-4 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700/50 hover:shadow-md hover:-translate-y-1 transition-all group cursor-pointer flex flex-col backdrop-blur-sm ${className}`} onClick={onClick}>
             <div className="flex justify-between items-start mb-2">
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${task.type === 'PROJECT' ? 'bg-purple-100 text-purple-700' :
                     task.type === 'MAINTENANCE' ? 'bg-orange-100 text-orange-700' :

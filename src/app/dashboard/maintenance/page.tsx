@@ -96,7 +96,7 @@ export default function MaintenancePage() {
                 <div className="flex gap-3">
                     <button
                         onClick={() => setShowAddModal(true)}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-colors"
                     >
                         <Plus className="w-4 h-4" />
                         New Schedule
@@ -104,7 +104,7 @@ export default function MaintenancePage() {
                     <select
                         value={daysFilter}
                         onChange={(e) => setDaysFilter(parseInt(e.target.value))}
-                        className="rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-700"
+                        className="rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     >
                         <option value="7">Next 7 days</option>
                         <option value="14">Next 14 days</option>
@@ -179,7 +179,7 @@ export default function MaintenancePage() {
                                     </div>
                                     <button
                                         onClick={() => markPerformed(item.id)}
-                                        className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700"
+                                        className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors"
                                     >
                                         <CheckCircle className="w-4 h-4 inline mr-1" />
                                         Done
@@ -243,7 +243,7 @@ export default function MaintenancePage() {
                                             </span>
                                             <button
                                                 onClick={() => markPerformed(item.id)}
-                                                className="px-3 py-1.5 bg-green-100 text-green-700 text-sm font-medium rounded-lg hover:bg-green-200"
+                                                className="px-3 py-1.5 bg-green-100 text-green-700 text-sm font-medium rounded-md hover:bg-green-200 transition-colors"
                                             >
                                                 Done
                                             </button>

@@ -13,6 +13,7 @@ async function main() {
         where: { email: 'manager@ithub.com' },
         update: {},
         create: {
+            id: 'user-manager-001',
             email: 'manager@ithub.com',
             name: 'Manager Test',
             password,
@@ -25,11 +26,28 @@ async function main() {
         where: { email: 'tech@ithub.com' },
         update: {},
         create: {
+            id: 'user-tech-001',
             email: 'tech@ithub.com',
             name: 'Teknisi Test',
             password,
             role: 'TECHNICIAN',
             department: 'IT Support',
+        },
+    })
+
+    // ...
+
+    const schedule1 = await prisma.maintenanceSchedule.upsert({
+        where: { id: 'seed-schedule-01' },
+        update: {},
+        create: {
+            id: 'seed-schedule-01',
+            assetId: server1.id,
+            title: 'Server Clean-up & Dusting',
+            description: 'General cleaning of server hardware and checking fans.',
+            frequency: 'MONTHLY',
+            scheduledDate: nextWeek,
+            notifyDaysBefore: 3,
         },
     })
 
@@ -161,16 +179,7 @@ async function main() {
     const nextWeek = new Date()
     nextWeek.setDate(today.getDate() + 7)
 
-    const schedule1 = await prisma.maintenanceSchedule.create({
-        data: {
-            assetId: server1.id,
-            title: 'Server Clean-up & Dusting',
-            description: 'General cleaning of server hardware and checking fans.',
-            frequency: 'MONTHLY',
-            scheduledDate: nextWeek,
-            notifyDaysBefore: 3,
-        },
-    })
+
 
     const schedule2 = await prisma.maintenanceSchedule.upsert({
         where: { id: 'seed-overdue-maint' },
@@ -214,6 +223,30 @@ async function main() {
             }
         },
     })
+
+    // 6. Seed Directory Entries (New Module)
+    console.log('Seeding Directory Entries...')
+    const directoryData = [
+        { type: 'IP_ADDRESS', value: '192.168.1.10', name: 'Printer Lobby', location: 'Lobby Utama', description: 'HP LaserJet Pro' },
+        { type: 'IP_ADDRESS', value: '192.168.1.254', name: 'Gateway Utama', location: 'Server Room', description: 'Mikrotik CCR' },
+        { type: 'PHONE_EXTENSION', value: '101', name: 'Resepsionis', location: 'Lobby', description: 'Emergency Call' },
+        { type: 'PHONE_EXTENSION', value: '205', name: 'Pak Budi (HRD)', location: 'Lt. 2', description: 'Head of HR' },
+        { type: 'WIFI_ACCOUNT', value: 'Guest_WiFi', name: 'Tamu Kantor', location: 'All Area', description: 'Voucher: Tamu2024' },
+    ]
+
+    for (const entry of directoryData) {
+        await prisma.directoryEntry.create({
+            data: {
+                type: entry.type as any,
+                value: entry.value,
+                name: entry.name,
+                location: entry.location,
+                description: entry.description,
+                isPublic: true
+            }
+        })
+    }
+    console.log('✓ Directory seeded')
 
     console.log('Seeding completed successfully!')
 }

@@ -116,7 +116,7 @@ export default function ArticleDetailPage() {
             {/* Article Card */}
             <div className="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
                 {/* Article Header */}
-                <div className="p-8 border-b border-slate-100 bg-gradient-to-br from-blue-50 to-white">
+                <div className="p-8 border-b border-slate-100 bg-slate-50">
                     <div className="flex items-center gap-3 mb-4">
                         <span className="px-4 py-1.5 rounded-full bg-blue-600 text-white text-sm font-bold uppercase tracking-wider">
                             {article.category}

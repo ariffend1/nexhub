@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Edit, Save, X, MapPin, Wrench, Package, Network, ChevronRight, UserPlus, Check, XCircle, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Edit, Save, X, MapPin, Wrench, Package, Network, ChevronRight, UserPlus, Check, XCircle, RotateCcw, Link as LinkIcon, Trash2, Plus, History } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 import { QRCodeSVG } from 'qrcode.react'
@@ -42,6 +42,26 @@ interface Assignment {
     approvedAt?: string
     startedAt?: string
     returnedAt?: string
+}
+
+interface ComponentHistory {
+    id: string
+    action: string
+    note?: string
+    createdAt: string
+    performedBy: { name: string }
+    asset: { name: string; serialNumber: string }
+    component: { name: string; serialNumber: string; type: string }
+}
+
+interface MaintenanceLog {
+    id: string
+    itemName: string
+    action: string
+    reason?: string
+    cost?: number
+    createdAt: string
+    loggedBy: { name: string }
 }
 
 interface Asset {
@@ -102,6 +122,16 @@ export default function AssetDetailPage() {
     const [submittingAssign, setSubmittingAssign] = useState(false)
     const [assignments, setAssignments] = useState<Assignment[]>([])
 
+    // Component System State
+    const [componentHistory, setComponentHistory] = useState<ComponentHistory[]>([])
+    const [maintenanceLogs, setMaintenanceLogs] = useState<MaintenanceLog[]>([])
+    const [showLinkModal, setShowLinkModal] = useState(false)
+    const [linkComponentId, setLinkComponentId] = useState('')
+    const [linkNote, setLinkNote] = useState('')
+    const [showMaintenanceForm, setShowMaintenanceForm] = useState(false)
+    const [maintenanceForm, setMaintenanceForm] = useState({ itemName: '', action: 'REPLACED', reason: '', cost: '' })
+    const [availableComponents, setAvailableComponents] = useState<Asset[]>([])
+
     useEffect(() => {
         if (params.id) {
             fetchAsset()
@@ -140,6 +170,130 @@ export default function AssetDetailPage() {
             console.error('Failed to fetch assignments:', err)
         }
     }
+
+    async function fetchComponentHistory() {
+        try {
+            const res = await fetch(`/api/assets/${params.id}/components`)
+            if (res.ok) {
+                const data = await res.json()
+                setComponentHistory(data)
+            }
+        } catch (err) {
+            console.error('Failed to fetch component history:', err)
+        }
+    }
+
+    async function fetchMaintenanceLogs() {
+        try {
+            const res = await fetch(`/api/assets/${params.id}/maintenance-log`)
+            if (res.ok) {
+                const data = await res.json()
+                setMaintenanceLogs(data)
+            }
+        } catch (err) {
+            console.error('Failed to fetch maintenance logs:', err)
+        }
+    }
+
+    async function fetchAvailableComponents() {
+        try {
+            // Fetch assets that are AVAILABLE and not assigned to anyone/anything
+            // Reuse existing asset API with status filter? 
+            // Better to have a dedicated query or filtered list.
+            // For now, let's assume we can filter client side or backend supports it?
+            // Existing API: /api/assets?status=AVAILABLE (need to implement status filter in GET API if not exists)
+            // Or use existing list and filter.
+            // Let's rely on standard GET and client filter for now as MVP.
+            // Wait, standard GET returns all.
+            const res = await fetch('/api/assets')
+            if (res.ok) {
+                const data: Asset[] = await res.json()
+                // Filter: Status AVAILABLE, limit fields? 
+                // We need to filter assets that are NOT this asset, and have no parent.
+                setAvailableComponents(data.filter(a => a.status === 'AVAILABLE' && !a.parentAssetId && a.id !== params.id))
+            }
+        } catch (err) {
+            console.error('Failed to fetch available components:', err)
+        }
+    }
+
+    async function handleLinkComponent() {
+        if (!linkComponentId) return
+        try {
+            const res = await fetch(`/api/assets/${params.id}/components`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ componentId: linkComponentId, note: linkNote })
+            })
+            if (res.ok) {
+                alert('Component linked successfully')
+                setShowLinkModal(false)
+                setLinkComponentId('')
+                setLinkNote('')
+                fetchAsset()
+                fetchComponentHistory()
+            } else {
+                alert('Failed to link component')
+            }
+        } catch (err) {
+            console.error(err)
+            alert('Failed to link component')
+        }
+    }
+
+    async function handleUnlinkComponent(componentId: string) {
+        if (!confirm('Are you sure you want to unlink this component?')) return
+        try {
+            const res = await fetch(`/api/assets/${params.id}/components?componentId=${componentId}`, {
+                method: 'DELETE'
+            })
+            if (res.ok) {
+                alert('Component unlinked successfully')
+                fetchAsset()
+                fetchComponentHistory()
+            } else {
+                alert('Failed to unlink component')
+            }
+        } catch (err) {
+            console.error(err)
+            alert('Failed to unlink component')
+        }
+    }
+
+    async function handleMaintenanceSubmit() {
+        if (!maintenanceForm.itemName) {
+            alert('Item Name is required')
+            return
+        }
+        try {
+            const res = await fetch(`/api/assets/${params.id}/maintenance-log`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(maintenanceForm)
+            })
+            if (res.ok) {
+                alert('Log added successfully')
+                setShowMaintenanceForm(false)
+                setMaintenanceForm({ itemName: '', action: 'REPLACED', reason: '', cost: '' })
+                fetchMaintenanceLogs()
+            } else {
+                alert('Failed to add log')
+            }
+        } catch (err) {
+            console.error(err)
+            alert('Failed to add log')
+        }
+    }
+
+    useEffect(() => {
+        if (activeTab === 'assembly') {
+            fetchComponentHistory()
+        }
+        if (activeTab === 'maintenance') {
+            fetchMaintenanceLogs()
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTab])
 
     async function handleAssignSubmit() {
         if (!asset || !assigneeName.trim()) {
@@ -422,72 +576,189 @@ export default function AssetDetailPage() {
                             )}
 
                             {activeTab === 'maintenance' && (
-                                <div className="space-y-3">
-                                    {asset.maintenanceSchedules.length === 0 ? (
-                                        <p className="text-center text-slate-500 py-8">No maintenance schedules</p>
-                                    ) : (
-                                        asset.maintenanceSchedules.map(m => {
-                                            const isPastDue = new Date(m.scheduledDate) < new Date()
-                                            return (
-                                                <div key={m.id} className={`flex items-center gap-4 p-3 rounded-xl ${isPastDue ? 'bg-red-50' : 'bg-slate-50'}`}>
-                                                    <Wrench className={`w-5 h-5 ${isPastDue ? 'text-red-500' : 'text-slate-400'}`} />
-                                                    <div className="flex-1">
-                                                        <p className="text-sm font-medium text-slate-900">{m.title}</p>
-                                                        <p className="text-xs text-slate-500">{m.frequency}</p>
+                                <div className="space-y-6">
+                                    {/* Schedules Section */}
+                                    <div>
+                                        <div className="flex items-center justify-between mb-3">
+                                            <h4 className="font-bold text-slate-900">Schedules</h4>
+                                            {/* Add Schedule Button could go here */}
+                                        </div>
+                                        <div className="space-y-3">
+                                            {asset.maintenanceSchedules.length === 0 ? (
+                                                <p className="text-center text-slate-500 py-4 bg-slate-50 rounded-xl">No maintenance schedules</p>
+                                            ) : (
+                                                asset.maintenanceSchedules.map(m => {
+                                                    const isPastDue = new Date(m.scheduledDate) < new Date()
+                                                    return (
+                                                        <div key={m.id} className={`flex items-center gap-4 p-3 rounded-xl ${isPastDue ? 'bg-red-50' : 'bg-slate-50'}`}>
+                                                            <Wrench className={`w-5 h-5 ${isPastDue ? 'text-red-500' : 'text-slate-400'}`} />
+                                                            <div className="flex-1">
+                                                                <p className="text-sm font-medium text-slate-900">{m.title}</p>
+                                                                <p className="text-xs text-slate-500">{m.frequency}</p>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <p className={`text-sm ${isPastDue ? 'text-red-600' : 'text-slate-600'}`}>
+                                                                    {new Date(m.scheduledDate).toLocaleDateString('id-ID')}
+                                                                </p>
+                                                            </div>
+                                                            <button
+                                                                onClick={() => markMaintenancePerformed(m.id)}
+                                                                className="px-3 py-1.5 text-xs bg-green-100 text-green-700 rounded-lg hover:bg-green-200"
+                                                            >
+                                                                Done
+                                                            </button>
+                                                        </div>
+                                                    )
+                                                })
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Logs Section */}
+                                    <div>
+                                        <div className="flex items-center justify-between mb-3">
+                                            <h4 className="font-bold text-slate-900">Maintenance Logs</h4>
+                                            {canEdit && (
+                                                <button
+                                                    onClick={() => setShowMaintenanceForm(true)}
+                                                    className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
+                                                >
+                                                    <Plus className="w-4 h-4 inline mr-1" /> Add Log
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="space-y-3">
+                                            {maintenanceLogs.length === 0 ? (
+                                                <p className="text-center text-slate-500 py-4 bg-slate-50 rounded-xl">No maintenance logs</p>
+                                            ) : (
+                                                maintenanceLogs.map(log => (
+                                                    <div key={log.id} className="p-3 bg-slate-50 rounded-xl">
+                                                        <div className="flex justify-between items-start mb-1">
+                                                            <p className="font-medium text-slate-900">{log.itemName}</p>
+                                                            <span className={`px-2 py-0.5 text-xs rounded ${log.action === 'REPLACED' ? 'bg-orange-100 text-orange-700' :
+                                                                log.action === 'ADDED' ? 'bg-green-100 text-green-700' :
+                                                                    'bg-red-100 text-red-700'
+                                                                }`}>{log.action}</span>
+                                                        </div>
+                                                        {log.reason && <p className="text-sm text-slate-600 mb-1">{log.reason}</p>}
+                                                        <div className="flex justify-between items-center text-xs text-slate-500 mt-2">
+                                                            <span>By {log.loggedBy.name} • {new Date(log.createdAt).toLocaleDateString('id-ID')}</span>
+                                                            {log.cost && <span className="font-medium text-slate-700">Rp {log.cost.toLocaleString('id-ID')}</span>}
+                                                        </div>
                                                     </div>
-                                                    <div className="text-right">
-                                                        <p className={`text-sm ${isPastDue ? 'text-red-600' : 'text-slate-600'}`}>
-                                                            {new Date(m.scheduledDate).toLocaleDateString('id-ID')}
-                                                        </p>
-                                                    </div>
-                                                    <button
-                                                        onClick={() => markMaintenancePerformed(m.id)}
-                                                        className="px-3 py-1.5 text-xs bg-green-100 text-green-700 rounded-lg hover:bg-green-200"
-                                                    >
-                                                        Done
-                                                    </button>
-                                                </div>
-                                            )
-                                        })
-                                    )}
+                                                ))
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
                             )}
 
                             {activeTab === 'assembly' && (
-                                <div className="space-y-4">
+                                <div className="space-y-6">
                                     {asset.parentAsset && (
                                         <div className="p-4 bg-blue-50 rounded-xl">
                                             <p className="text-xs text-blue-600 font-medium mb-1">PART OF:</p>
                                             <button
                                                 onClick={() => router.push(`/dashboard/assets/${asset.parentAsset!.id}`)}
-                                                className="text-blue-700 font-medium hover:underline"
+                                                className="text-blue-700 font-medium hover:underline flex items-center gap-2"
                                             >
-                                                {asset.parentAsset.name}
+                                                <Package className="w-4 h-4" /> {asset.parentAsset.name}
+                                                <span className="text-blue-500 font-normal text-sm">({asset.parentAsset.serialNumber})</span>
                                             </button>
                                         </div>
                                     )}
 
                                     <div>
-                                        <p className="text-sm font-medium text-slate-700 mb-2">Components ({asset.childAssets.length})</p>
+                                        <div className="flex items-center justify-between mb-3">
+                                            <p className="text-sm font-medium text-slate-700">Components ({asset.childAssets.length})</p>
+                                            {canEdit && (
+                                                <button
+                                                    onClick={() => {
+                                                        setShowLinkModal(true)
+                                                        fetchAvailableComponents()
+                                                    }}
+                                                    className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                                                >
+                                                    <LinkIcon className="w-4 h-4" /> Link Component
+                                                </button>
+                                            )}
+                                        </div>
                                         {asset.childAssets.length === 0 ? (
-                                            <p className="text-center text-slate-500 py-4">No components</p>
+                                            <p className="text-center text-slate-500 py-4 bg-slate-50 rounded-xl">No components linked</p>
                                         ) : (
                                             <div className="space-y-2">
                                                 {asset.childAssets.map(child => (
                                                     <div
                                                         key={child.id}
-                                                        onClick={() => router.push(`/dashboard/assets/${child.id}`)}
-                                                        className="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100 cursor-pointer"
+                                                        className="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100"
                                                     >
-                                                        <div>
-                                                            <p className="font-medium text-slate-900">{child.name}</p>
-                                                            <p className="text-xs text-slate-500">{child.type}</p>
+                                                        <div
+                                                            onClick={() => router.push(`/dashboard/assets/${child.id}`)}
+                                                            className="cursor-pointer flex-1"
+                                                        >
+                                                            <div className="flex items-center gap-2">
+                                                                <p className="font-medium text-slate-900">{child.name}</p>
+                                                                <span className={`px-2 py-0.5 text-xs rounded ${STATUS_COLORS[child.status]}`}>{child.status}</span>
+                                                            </div>
+                                                            <p className="text-xs text-slate-500">{child.type} • {child.serialNumber}</p>
                                                         </div>
-                                                        <span className={`px-2 py-0.5 text-xs rounded ${STATUS_COLORS[child.status]}`}>{child.status}</span>
+                                                        {canEdit && (
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation()
+                                                                    handleUnlinkComponent(child.id)
+                                                                }}
+                                                                className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                                                title="Unlink Component"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 ))}
                                             </div>
                                         )}
+                                    </div>
+
+                                    {/* Component History Timeline */}
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
+                                            <History className="w-4 h-4" /> Component History
+                                        </p>
+                                        <div className="space-y-3 pl-2 border-l-2 border-slate-100 ml-2">
+                                            {componentHistory.length === 0 ? (
+                                                <p className="text-sm text-slate-500 pl-4">No history recorded</p>
+                                            ) : (
+                                                componentHistory.map(h => {
+                                                    const isParent = h.asset.name === asset.name // Am I the parent?
+                                                    // If I am parent, action refers to Child.
+                                                    // If "LINKED": Child X linked to Me.
+                                                    // If "UNLINKED": Child X unlinked from Me.
+
+                                                    // If I am child (component), action refers to Parent.
+                                                    // If "LINKED": I was linked to Parent Y.
+
+                                                    return (
+                                                        <div key={h.id} className="relative pl-6 pb-2">
+                                                            <div className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white ${h.action === 'LINKED' ? 'bg-green-500' : 'bg-red-500'
+                                                                }`}></div>
+                                                            <div className="text-sm">
+                                                                <span className={`font-medium ${h.action === 'LINKED' ? 'text-green-700' : 'text-red-700'}`}>
+                                                                    {h.action}
+                                                                </span>
+                                                                <span className="text-slate-600 mx-1">
+                                                                    {isParent ? h.component.name : `to ${h.asset.name}`}
+                                                                </span>
+                                                                {h.note && <span className="text-slate-400 italic">- {h.note}</span>}
+                                                            </div>
+                                                            <p className="text-xs text-slate-400 mt-0.5">
+                                                                {new Date(h.createdAt).toLocaleDateString('id-ID')} • by {h.performedBy.name}
+                                                            </p>
+                                                        </div>
+                                                    )
+                                                })
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             )}
@@ -691,6 +962,119 @@ export default function AssetDetailPage() {
                     )}
                 </div>
             </div>
+
+            {/* Link Component Modal */}
+            {showLinkModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white rounded-2xl w-full max-w-md p-6">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="font-bold text-lg text-slate-900">Link Component</h3>
+                            <button onClick={() => setShowLinkModal(false)} className="p-2 hover:bg-slate-100 rounded-full">
+                                <X className="w-5 h-5 text-slate-500" />
+                            </button>
+                        </div>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Select Component</label>
+                                <select
+                                    value={linkComponentId}
+                                    onChange={e => setLinkComponentId(e.target.value)}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+                                >
+                                    <option value="">-- Select Asset --</option>
+                                    {availableComponents.map(a => (
+                                        <option key={a.id} value={a.id}>
+                                            {a.name} ({a.serialNumber})
+                                        </option>
+                                    ))}
+                                </select>
+                                <p className="text-xs text-slate-500 mt-1">Only showing AVAILABLE assets not currently linked.</p>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Note (Optional)</label>
+                                <textarea
+                                    value={linkNote}
+                                    onChange={e => setLinkNote(e.target.value)}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+                                    rows={3}
+                                    placeholder="e.g. Installed in slot 2"
+                                />
+                            </div>
+                            <button
+                                onClick={handleLinkComponent}
+                                disabled={!linkComponentId}
+                                className="w-full py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 font-medium"
+                            >
+                                Link Component
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Maintenance Log Modal */}
+            {showMaintenanceForm && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white rounded-2xl w-full max-w-md p-6">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="font-bold text-lg text-slate-900">Add Maintenance Log</h3>
+                            <button onClick={() => setShowMaintenanceForm(false)} className="p-2 hover:bg-slate-100 rounded-full">
+                                <X className="w-5 h-5 text-slate-500" />
+                            </button>
+                        </div>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Item Name *</label>
+                                <input
+                                    value={maintenanceForm.itemName}
+                                    onChange={e => setMaintenanceForm({ ...maintenanceForm, itemName: e.target.value })}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+                                    placeholder="e.g. Logitech Mouse M330"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Action *</label>
+                                <select
+                                    value={maintenanceForm.action}
+                                    onChange={e => setMaintenanceForm({ ...maintenanceForm, action: e.target.value })}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+                                >
+                                    <option value="REPLACED">Replaced (Ganti)</option>
+                                    <option value="ADDED">Added (Tambah)</option>
+                                    <option value="REMOVED">Removed (Copot)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Reason</label>
+                                <textarea
+                                    value={maintenanceForm.reason}
+                                    onChange={e => setMaintenanceForm({ ...maintenanceForm, reason: e.target.value })}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+                                    rows={2}
+                                    placeholder="e.g. Klik kiri rusak / Macet"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Cost (Rp)</label>
+                                <input
+                                    type="number"
+                                    value={maintenanceForm.cost}
+                                    onChange={e => setMaintenanceForm({ ...maintenanceForm, cost: e.target.value })}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+                                    placeholder="0"
+                                />
+                            </div>
+                            <button
+                                onClick={handleMaintenanceSubmit}
+                                disabled={!maintenanceForm.itemName}
+                                className="w-full py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 font-medium"
+                            >
+                                Save Log
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

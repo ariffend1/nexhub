@@ -26,13 +26,39 @@ export default withAuth(
         callbacks: {
             authorized({ req, token }) {
                 const isLoggedIn = !!token
-                const isOnDashboard = req.nextUrl.pathname.startsWith('/dashboard')
-                const isOnApi = req.nextUrl.pathname.startsWith('/api') && !req.nextUrl.pathname.startsWith('/api/auth')
+                const nextUrl = req.nextUrl
+                const pathname = nextUrl.pathname
 
-                if (isOnDashboard || isOnApi) {
+                console.log(`[Middleware] Checking auth for: ${pathname}, isLoggedIn: ${isLoggedIn}`)
+
+                // Dashboard protection
+                if (pathname.startsWith('/dashboard')) {
+                    if (!isLoggedIn) {
+                        console.log(`[Middleware] Redirecting to login for: ${pathname}`)
+                        return false
+                    }
+
+                    // RBAC for Admin routes
+                    if (pathname.startsWith('/dashboard/admin')) {
+                        const role = (token as any).role as string
+                        const allowedRoles = ['SUPER_ADMIN', 'ADMIN']
+                        if (!allowedRoles.includes(role)) {
+                            console.log(`[Middleware] Access denied for ${role} to ${pathname}`)
+                            return false // Redirect to login (or 404/403 handled by NextAuth - usually redirects to signIn)
+                        }
+                    }
+
+                    return true
+                }
+
+                // API protection (allow auth endpoints)
+                if (pathname.startsWith('/api')) {
+                    if (pathname.startsWith('/api/auth')) return true
+                    if (pathname.startsWith('/api/scan')) return true // Public scan endpoint
                     if (isLoggedIn) return true
                     return false
                 }
+
                 return true
             },
         },
@@ -40,5 +66,5 @@ export default withAuth(
 )
 
 export const config = {
-    matcher: ['/dashboard/:path*', '/api/((?!scan|auth|holidays|admin/).*)'],
+    matcher: ['/dashboard/:path*', '/api/:path*']
 }

@@ -194,7 +194,7 @@ export default function ReplacementRequestsPage() {
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 hover:-translate-y-0.5"
+                    className="flex items-center rounded-md bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition-all shadow-sm hover:-translate-y-0.5"
                 >
                     <Plus className="mr-2 h-5 w-5" />
                     Permintaan Baru
@@ -210,13 +210,13 @@ export default function ReplacementRequestsPage() {
                         placeholder="Cari permintaan..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                        className="w-full rounded-md border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                     />
                 </div>
                 <select
                     value={filterStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
-                    className="rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                    className="rounded-md border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
                 >
                     <option value="all">Semua Status</option>
                     <option value="PENDING">Pending</option>
@@ -230,7 +230,7 @@ export default function ReplacementRequestsPage() {
             <div className="grid gap-4">
                 {loading ? (
                     Array.from({ length: 3 }).map((_, i) => (
-                        <div key={i} className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4 animate-pulse">
+                        <div key={i} className="bg-white rounded-lg p-5 border border-slate-200 shadow-sm space-y-4 animate-pulse">
                             <div className="flex justify-between">
                                 <div className="space-y-3">
                                     <SkeletonText className="w-32" />
@@ -248,12 +248,12 @@ export default function ReplacementRequestsPage() {
                         </div>
                     ))
                 ) : filteredRequests.length === 0 ? (
-                    <div className="text-center py-12 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <div className="text-center py-12 text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
                         Tidak ada permintaan penggantian.
                     </div>
                 ) : (
                     filteredRequests.map((req) => (
-                        <div key={req.id} className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                        <div key={req.id} className="bg-white rounded-lg p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all">
                             <div className="flex justify-between items-start mb-4">
                                 <div>
                                     <div className="flex items-center gap-3 mb-1">
@@ -306,7 +306,7 @@ export default function ReplacementRequestsPage() {
                                 </div>
                             </div>
 
-                            <div className="bg-slate-50 rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                            <div className="bg-slate-50 rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
                                 <div>
                                     <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Alasan</span>
                                     <div className="font-medium text-slate-700 flex items-center gap-1">
@@ -369,7 +369,7 @@ export default function ReplacementRequestsPage() {
                                     value={selectedAsset}
                                     onChange={(e) => setSelectedAsset(e.target.value)}
                                     required
-                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                    className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
                                 >
                                     <option value="">-- Pilih Aset --</option>
                                     {assets.map(asset => (
@@ -383,7 +383,7 @@ export default function ReplacementRequestsPage() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Alasan Penggantian *</label>
-                                    <select name="reason" required className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                                    <select name="reason" required className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
                                         <option value="BROKEN">Rusak</option>
                                         <option value="WORN_OUT">Aus/Usang</option>
                                         <option value="OBSOLETE">Ketinggalan</option>
@@ -393,7 +393,7 @@ export default function ReplacementRequestsPage() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Urgensi *</label>
-                                    <select name="urgency" defaultValue="MEDIUM" className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                                    <select name="urgency" defaultValue="MEDIUM" className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
                                         <option value="LOW">Rendah</option>
                                         <option value="MEDIUM">Medium</option>
                                         <option value="HIGH">Tinggi</option>
@@ -404,12 +404,12 @@ export default function ReplacementRequestsPage() {
 
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1">Detail Tambahan</label>
-                                <textarea name="reasonDetails" className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none resize-none h-24" placeholder="Jelaskan kondisi aset atau alasan detail..." />
+                                <textarea name="reasonDetails" className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none resize-none h-24" placeholder="Jelaskan kondisi aset atau alasan detail..." />
                             </div>
 
                             <div className="pt-4 flex justify-end gap-3">
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Batal</button>
-                                <button type="submit" disabled={isSubmitting || !selectedAsset} className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 flex items-center disabled:opacity-50 disabled:cursor-not-allowed">
+                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors">Batal</button>
+                                <button type="submit" disabled={isSubmitting || !selectedAsset} className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all shadow-sm flex items-center disabled:opacity-50 disabled:cursor-not-allowed">
                                     {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                                     Kirim Permintaan
                                 </button>

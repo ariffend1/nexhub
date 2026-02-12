@@ -15,7 +15,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nexhub"]
+      test: [ "CMD-SHELL", "pg_isready -U nexhub" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -32,7 +32,8 @@ services:
     environment:
       - DATABASE_URL=postgresql://nexhub:nexhub_password@postgres:5432/nexhub?schema=public
       - NEXTAUTH_URL=http://localhost:3000
-      - NEXTAUTH_SECRET=your-secret-key-change-this-in-production
+      - NEXTAUTH_SECRET=changeme_in_production_123!
+      - HOSTNAME=0.0.0.0
     depends_on:
       postgres:
         condition: service_healthy

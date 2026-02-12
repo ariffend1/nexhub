@@ -37,8 +37,17 @@ interface AnalyticsData {
     techPerformance?: { name: string; resolved: number }[]
 }
 
+interface AssetAnalyticsData {
+    totalAssets: number
+    totalValue: number
+    statusDistribution: { name: string; value: number }[]
+    categoryDistribution: { name: string; value: number }[]
+    upcomingMaintenance: { id: string; title: string; date: string; assetName: string; assetSerial: string }[]
+}
+
 export default function AnalyticsPage() {
     const [data, setData] = useState<AnalyticsData | null>(null)
+    const [assetData, setAssetData] = useState<AssetAnalyticsData | null>(null)
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
@@ -48,9 +57,10 @@ export default function AnalyticsPage() {
     async function fetchAnalytics() {
         try {
             // Try new enhanced analytics API first
-            const [oldRes, newRes] = await Promise.all([
+            const [oldRes, newRes, assetRes] = await Promise.all([
                 fetch('/api/analytics'),
-                fetch('/api/dashboard/analytics')
+                fetch('/api/dashboard/analytics'),
+                fetch('/api/analytics/assets')
             ])
 
             const oldJson = await oldRes.json()
@@ -63,6 +73,10 @@ export default function AnalyticsPage() {
                 priorityDistribution: newJson.priorityDistribution,
                 techPerformance: newJson.techPerformance
             })
+
+            if (assetRes.ok) {
+                setAssetData(await assetRes.json())
+            }
         } catch {
             console.error('Failed to fetch analytics')
         } finally {
@@ -84,6 +98,75 @@ export default function AnalyticsPage() {
                 <h1 className="text-3xl font-bold text-slate-900">Analytics Dashboard</h1>
                 <p className="text-slate-500 mt-1">Real-time insights into IT operations.</p>
             </div>
+
+            {/* Asset Analytics Section */}
+            {assetData && (
+                <div className="space-y-6">
+                    <h2 className="text-xl font-bold text-slate-800">Asset Overview</h2>
+
+                    {/* Summary Cards */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">Total Asset Value</p>
+                            <p className="text-2xl font-bold text-emerald-600">
+                                {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(assetData.totalValue)}
+                            </p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">Total Active Assets</p>
+                            <p className="text-2xl font-bold text-blue-600">{assetData.totalAssets}</p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">Maintenance Upcoming</p>
+                            <p className="text-2xl font-bold text-amber-600">{assetData.upcomingMaintenance.length}</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Asset Category Distribution */}
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <h3 className="text-lg font-bold text-slate-900 mb-4">Asset Categories</h3>
+                            <div className="h-64">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={assetData.categoryDistribution} layout="vertical" margin={{ left: 20 }}>
+                                        <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                                        <XAxis type="number" hide />
+                                        <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 12 }} />
+                                        <Tooltip />
+                                        <Bar dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]} name="Count" />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
+
+                        {/* Upcoming Maintenance List */}
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <h3 className="text-lg font-bold text-slate-900 mb-4">Upcoming Maintenance</h3>
+                            <div className="space-y-3">
+                                {assetData.upcomingMaintenance.length === 0 ? (
+                                    <p className="text-slate-500 text-center py-4">No working maintenance scheduled.</p>
+                                ) : (
+                                    assetData.upcomingMaintenance.map(m => (
+                                        <div key={m.id} className="flex items-center justify-between p-3 bg-amber-50 rounded-lg border border-amber-100">
+                                            <div>
+                                                <p className="font-medium text-slate-800 text-sm">{m.title}</p>
+                                                <p className="text-xs text-slate-500">{m.assetName} ({m.assetSerial})</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs font-bold text-amber-700">
+                                                    {new Date(m.date).toLocaleDateString('id-ID', { month: 'short', day: 'numeric' })}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <div className="border-t border-slate-200 my-8"></div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Ticket Status */}

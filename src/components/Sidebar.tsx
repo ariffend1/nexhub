@@ -6,7 +6,7 @@ import {
     LayoutDashboard, Box, Boxes, Ticket, CheckSquare, LogOut, User, Settings,
     Calendar, BarChart2, Book, Package, ShoppingCart, Database, ClipboardCheck,
     Wrench, MessageCircle, ArrowLeftRight, PackagePlus, ChevronDown, ChevronRight,
-    LifeBuoy, Layers, FileText, PackageCheck
+    LifeBuoy, Layers, FileText, PackageCheck, Globe, Users
 } from 'lucide-react'
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
@@ -15,9 +15,9 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 // Role-based menu configuration
 const ROLE_MENU_ACCESS: Record<string, string[]> = {
-    EMPLOYEE: ['dashboard', 'calendar', 'tickets', 'chat', 'kb', 'settings'],
+    EMPLOYEE: ['dashboard', 'calendar', 'tickets', 'chat', 'kb', 'settings', 'directory'],
     TECHNICIAN: ['dashboard', 'analytics', 'calendar', 'support', 'tickets', 'tasks', 'chat',
-        'assets', 'asset-list', 'checkouts', 'maintenance', 'kb',
+        'assets', 'asset-list', 'checkouts', 'maintenance', 'kb', 'directory',
         'inventory', 'stock', 'request-stock', 'request-replacement',
         'procurement', 'purchase-requests', 'goods-receipt', 'settings'],
     MANAGER: ['all'],
@@ -37,6 +37,8 @@ interface NavItem {
 const navigation: NavItem[] = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
     { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart2, key: 'analytics' },
+    { name: 'Reports', href: '/dashboard/reports', icon: FileText, key: 'reports' },
+    { name: 'Users', href: '/dashboard/admin/users', icon: Users, key: 'users' },
     { name: 'Calendar', href: '/dashboard/calendar', icon: Calendar, key: 'calendar' },
     {
         name: 'Support',
@@ -58,6 +60,7 @@ const navigation: NavItem[] = [
             { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench, key: 'maintenance' },
         ]
     },
+    { name: 'IT Directory', href: '/dashboard/directory', icon: Globe, key: 'directory' },
     {
         name: 'Inventory',
         icon: Package,
@@ -135,6 +138,12 @@ export function Sidebar() {
     // Check if menu is enabled (dynamic permissions override)
     const isMenuEnabled = (menuKey: string): boolean => {
         if (user?.role === 'SUPER_ADMIN') return true
+
+        // Security Hardcheck: Users menu ONLY for ADMIN and SUPER_ADMIN
+        if (menuKey === 'users' && user?.role !== 'ADMIN') {
+            return false
+        }
+
         // Check dynamic permissions first
         if (menuPermissions[menuKey] === false) return false
         // Then check role-based access
@@ -175,15 +184,14 @@ export function Sidebar() {
             <Link
                 key={item.key}
                 href={item.href}
-                className={`group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 relative overflow-hidden ${isChild ? 'ml-6 py-2' : ''} ${isActive
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.3)] border border-blue-400/30'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white hover:translate-x-1'
+                className={`group flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${isChild ? 'ml-6 py-2' : ''} ${isActive
+                    ? 'bg-slate-800 text-white border-l-2 border-blue-500'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                     }`}
             >
-                {isActive && <div className="absolute inset-0 bg-white/20 blur-md pointer-events-none" />}
-                <item.icon className={`${isChild ? 'mr-2 h-4 w-4' : 'mr-3 h-5 w-5'} flex-shrink-0 transition-colors relative z-10 ${isActive ? 'text-white drop-shadow-md' : 'text-slate-500 group-hover:text-blue-400'
+                <item.icon className={`${isChild ? 'mr-2 h-4 w-4' : 'mr-3 h-5 w-5'} flex-shrink-0 transition-colors ${isActive ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300'
                     }`} />
-                <span className="relative z-10">{t(`menu.${item.key}`) || item.name}</span>
+                <span>{t(`menu.${item.key}`) || item.name}</span>
             </Link>
         )
     }
@@ -200,23 +208,23 @@ export function Sidebar() {
             <div key={item.key} className="space-y-1">
                 <button
                     onClick={() => toggleGroup(item.key)}
-                    className={`w-full group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
-                        ? 'bg-white/10 text-white border border-white/5'
-                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                    className={`w-full group flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
+                        ? 'bg-slate-800/80 text-slate-200'
+                        : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
                         }`}
                 >
                     <div className="flex items-center">
-                        <item.icon className={`mr-3 h-5 w-5 flex-shrink-0 transition-colors ${isActive ? 'text-blue-400 drop-shadow-md' : 'text-slate-500 group-hover:text-blue-400'
+                        <item.icon className={`mr-3 h-5 w-5 flex-shrink-0 transition-colors ${isActive ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300'
                             }`} />
                         {t(`menu.${item.key}`) || item.name}
                     </div>
                     {isExpanded
-                        ? <ChevronDown className="h-4 w-4 text-slate-500 group-hover:text-white" />
-                        : <ChevronRight className="h-4 w-4 text-slate-500 group-hover:text-white" />
+                        ? <ChevronDown className="h-4 w-4 text-slate-500" />
+                        : <ChevronRight className="h-4 w-4 text-slate-500" />
                     }
                 </button>
                 {isExpanded && item.children && (
-                    <div className="space-y-1 border-l border-slate-700 ml-4">
+                    <div className="space-y-1 border-l border-slate-700/50 ml-4">
                         {item.children.map(child => renderMenuItem(child, true))}
                     </div>
                 )}
@@ -225,22 +233,19 @@ export function Sidebar() {
     }
 
     return (
-        <div className="flex h-full w-64 flex-col bg-slate-900/95 backdrop-blur-xl border-r border-white/5 text-white shadow-2xl relative overflow-hidden">
-            {/* Ambient Background Glow */}
-            <div className="absolute top-0 left-0 w-full h-96 bg-blue-600/20 blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-full h-96 bg-purple-600/10 blur-[100px] pointer-events-none" />
+        <div className="flex h-full w-64 flex-col bg-slate-900 border-r border-slate-800 text-white">
+            {/* No ambient glow - clean flat design */}
 
-            <div className="flex h-20 items-center px-6 border-b border-white/5 bg-white/5 backdrop-blur-sm relative z-10">
+            <div className="flex h-20 items-center px-6 border-b border-slate-800">
                 <Link href="/dashboard" className="flex items-center gap-3 group w-full">
                     <div className="relative">
-                        <div className="absolute inset-0 bg-blue-500 blur-lg opacity-50 group-hover:opacity-100 transition-opacity" />
-                        <div className="relative h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300 border border-white/10">
-                            <span className="text-white font-black text-xl tracking-tight">N</span>
+                        <div className="h-10 w-10 rounded-lg bg-blue-600 flex items-center justify-center">
+                            <span className="text-white font-bold text-xl">N</span>
                         </div>
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold text-white tracking-tight group-hover:text-blue-200 transition-colors">NexHub</h1>
-                        <p className="text-[10px] text-slate-400 font-medium tracking-wider uppercase">v1.1.1 Stable</p>
+                        <h1 className="text-xl font-bold text-slate-100 tracking-tight">NexHub</h1>
+                        <p className="text-[10px] text-slate-500 font-medium tracking-wider uppercase">v1.1.1 Stable</p>
                     </div>
                 </Link>
             </div>
@@ -259,33 +264,33 @@ export function Sidebar() {
                 })}
             </nav>
 
-            <div className="p-4 relative z-10">
-                <div className="rounded-2xl bg-white/5 border border-white/10 p-4 shadow-lg backdrop-blur-md hover:bg-white/10 transition-colors">
+            <div className="p-4">
+                <div className="rounded-lg bg-slate-800/60 border border-slate-700/50 p-4">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="flex-shrink-0">
-                            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold shadow-inner ring-2 ring-white/10">
+                            <div className="h-10 w-10 rounded-full bg-slate-700 flex items-center justify-center text-blue-400 font-bold">
                                 {user?.name ? getInitials(user.name) : <User className="h-5 w-5" />}
                             </div>
                         </div>
                         <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-white truncate leading-tight">
+                            <p className="text-sm font-bold text-slate-200 truncate leading-tight">
                                 {user?.name || 'Guest User'}
                             </p>
-                            <p className="text-[11px] text-slate-400 truncate font-medium">
+                            <p className="text-[11px] text-slate-500 truncate font-medium">
                                 {user?.role || 'Guest'}
                             </p>
                         </div>
                         <button
                             onClick={() => signOut({ callbackUrl: '/login' })}
-                            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-red-500/20 hover:border-red-500/50 border border-transparent transition-all"
+                            className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-900/30 transition-all"
                             title="Sign Out"
                         >
                             <LogOut className="h-4 w-4" />
                         </button>
                     </div>
-                    <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-700/50">
                         <ThemeToggle />
-                        <span className="text-[10px] text-slate-500 font-mono bg-black/20 px-2 py-0.5 rounded-full">v1.1.1</span>
+                        <span className="text-[10px] text-slate-500 font-mono bg-slate-800 px-2 py-0.5 rounded-full">v1.1.1</span>
                     </div>
                 </div>
             </div>

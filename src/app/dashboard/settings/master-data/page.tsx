@@ -197,7 +197,7 @@ export default function MasterDataPage() {
                 <div className="flex gap-3">
                     <button
                         onClick={() => router.push('/dashboard/settings/holidays')}
-                        className="flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-50 transition-all shadow-sm"
+                        className="flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-md text-sm font-medium hover:bg-slate-50 transition-all shadow-sm"
                     >
                         <Calendar className="w-4 h-4 mr-2 text-blue-600" />
                         Public Holidays
@@ -205,7 +205,7 @@ export default function MasterDataPage() {
                     <button
                         onClick={handleSeedDefaults}
                         disabled={isSeeding}
-                        className="flex items-center px-4 py-2 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl text-sm font-medium hover:bg-amber-100 transition-all shadow-sm disabled:opacity-50"
+                        className="flex items-center px-4 py-2 bg-amber-50 border border-amber-200 text-amber-700 rounded-md text-sm font-medium hover:bg-amber-100 transition-all shadow-sm disabled:opacity-50"
                         title="Isi data awal otomatis (Brand, Type, Location)"
                     >
                         {isSeeding ? (
@@ -217,7 +217,7 @@ export default function MasterDataPage() {
                     </button>
                     <button
                         onClick={() => setIsCreatingCategory(true)}
-                        className="flex items-center px-4 py-2 bg-slate-800 text-white rounded-xl text-sm font-medium hover:bg-slate-900 transition-all shadow-lg shadow-slate-500/20"
+                        className="flex items-center px-4 py-2 bg-slate-800 text-white rounded-md text-sm font-medium hover:bg-slate-900 transition-all shadow-sm"
                     >
                         <FolderPlus className="w-4 h-4 mr-2" />
                         New Category
@@ -227,7 +227,7 @@ export default function MasterDataPage() {
 
             {/* New Category Input */}
             {isCreatingCategory && (
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm animate-in fade-in slide-in-from-top-2">
+                <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm animate-in fade-in slide-in-from-top-2">
                     <form onSubmit={handleCreateCategory} className="flex gap-3">
                         <input
                             autoFocus
@@ -256,7 +256,7 @@ export default function MasterDataPage() {
             )}
 
             {/* Tabs */}
-            <div className="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-xl w-full overflow-x-auto">
+            <div className="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-md w-full overflow-x-auto">
                 {error && (
                     <div className="px-4 py-2 text-sm text-red-600 bg-red-50 rounded-lg border border-red-200">
                         {error}
@@ -301,12 +301,12 @@ export default function MasterDataPage() {
                             value={newItemName}
                             onChange={(e) => setNewItemName(e.target.value)}
                             placeholder={`Add new item to ${activeTab.replace(/_/g, ' ')}...`}
-                            className="flex-1 rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                            className="flex-1 rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
                         />
                         <button
                             type="submit"
                             disabled={isSubmitting || !newItemName.trim()}
-                            className="px-4 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center"
+                            className="px-4 py-2.5 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center"
                         >
                             {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
                             <span className="ml-2">Add</span>
@@ -318,12 +318,12 @@ export default function MasterDataPage() {
                         {loading ? (
                             <div className="text-center py-8 text-slate-500">Loading...</div>
                         ) : activeItems.length === 0 ? (
-                            <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                            <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
                                 No items found in this category.
                             </div>
                         ) : (
                             activeItems.map((item: MasterItem) => (
-                                <div key={item.id} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl hover:border-blue-200 hover:shadow-sm transition-all">
+                                <div key={item.id} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-lg hover:border-blue-200 hover:shadow-sm transition-all">
                                     <span className="font-medium text-slate-700">{item.name}</span>
                                     <button
                                         onClick={() => handleDelete(item.id)}

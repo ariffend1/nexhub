@@ -28,6 +28,7 @@ export const dictionaries = {
             dashboard: 'Dashboard',
             analytics: 'Analytics',
             calendar: 'Calendar',
+            directory: 'IT Directory',
             support: 'Support',
             assets: 'Assets',
             'asset-list': 'Asset List',
@@ -52,6 +53,7 @@ export const dictionaries = {
             reports: 'Reports',
             settings: 'Settings',
             admin: 'Admin',
+            users: 'Users',
             profile: 'Profile',
             logout: 'Logout',
             'maintenance-mode': 'Maintenance Mode'
@@ -105,6 +107,7 @@ export const dictionaries = {
             dashboard: 'Dasbor',
             analytics: 'Analitik',
             calendar: 'Kalender',
+            directory: 'Direktori IT',
             support: 'Dukungan',
             assets: 'Aset',
             'asset-list': 'Daftar Aset',
@@ -129,6 +132,7 @@ export const dictionaries = {
             reports: 'Laporan',
             settings: 'Pengaturan',
             admin: 'Admin',
+            users: 'Pengguna',
             profile: 'Profil',
             logout: 'Keluar',
             'maintenance-mode': 'Mode Pemeliharaan'

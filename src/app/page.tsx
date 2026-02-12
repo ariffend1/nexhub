@@ -112,7 +112,7 @@ export default function Home() {
 
             {/* Main Heading */}
             <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight">
-              <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="text-blue-600 dark:text-blue-400">
                 NexHub
               </span>
             </h1>

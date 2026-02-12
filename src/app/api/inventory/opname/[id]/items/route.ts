@@ -32,8 +32,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         // 3. Add to Opname
         const opnameItem = await prisma.stockOpnameItem.create({
             data: {
-                opnameId: id,
-                inventoryId,
+                stockOpname: { connect: { id } },
+                inventory: { connect: { id: inventoryId } },
                 systemQty: inventory.quantity,
                 physicalQty: null,
                 difference: null

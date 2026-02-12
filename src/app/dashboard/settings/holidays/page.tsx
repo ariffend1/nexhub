@@ -144,7 +144,7 @@ export default function HolidaysPage() {
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => router.back()}
-                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors"
+                        className="p-2 hover:bg-slate-100 rounded-md transition-colors"
                     >
                         <ArrowLeft className="w-6 h-6 text-slate-600" />
                     </button>
@@ -158,7 +158,7 @@ export default function HolidaysPage() {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => setShowDisabled(!showDisabled)}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${showDisabled
+                        className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${showDisabled
                             ? 'bg-slate-200 text-slate-700'
                             : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                             }`}
@@ -166,7 +166,7 @@ export default function HolidaysPage() {
                         {showDisabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                         {showDisabled ? 'Show All' : 'Only Active'}
                     </button>
-                    <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                    <div className="flex items-center bg-white border border-slate-200 rounded-md p-1 shadow-sm">
                         <button
                             onClick={() => setYear(year - 1)}
                             className="p-2 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-900 transition-colors"
@@ -187,7 +187,7 @@ export default function HolidaysPage() {
                             setEditingId(null)
                             setShowForm(true)
                         }}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm"
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md font-bold hover:bg-blue-700 transition-colors shadow-sm"
                     >
                         <Plus className="w-5 h-5" />
                         Add Holiday
@@ -215,7 +215,7 @@ export default function HolidaysPage() {
                                     type="text"
                                     value={form.name}
                                     onChange={e => setForm({ ...form, name: e.target.value })}
-                                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 border border-slate-200 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                     placeholder="e.g., Company Anniversary"
                                     required
                                 />
@@ -226,12 +226,12 @@ export default function HolidaysPage() {
                                     type="date"
                                     value={form.date}
                                     onChange={e => setForm({ ...form, date: e.target.value })}
-                                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 border border-slate-200 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                     required
                                 />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
-                                <label className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50">
+                                <label className="flex items-center gap-3 p-3 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-50">
                                     <input
                                         type="checkbox"
                                         checked={form.isNational}
@@ -240,7 +240,7 @@ export default function HolidaysPage() {
                                     />
                                     <span className="text-sm font-medium text-slate-700">Libur Nasional</span>
                                 </label>
-                                <label className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50">
+                                <label className="flex items-center gap-3 p-3 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-50">
                                     <input
                                         type="checkbox"
                                         checked={form.isCutiBersama}
@@ -253,7 +253,7 @@ export default function HolidaysPage() {
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                                className="w-full py-3 bg-blue-600 text-white rounded-md font-bold hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                             >
                                 {saving ? (
                                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -300,7 +300,7 @@ export default function HolidaysPage() {
                                     }`}
                             >
                                 <div className="flex items-center gap-4">
-                                    <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center ${holiday.isCutiBersama
+                                    <div className={`w-12 h-12 rounded-lg flex flex-col items-center justify-center ${holiday.isCutiBersama
                                         ? 'bg-amber-100 text-amber-700'
                                         : holiday.source === 'manual'
                                             ? 'bg-emerald-100 text-emerald-700'

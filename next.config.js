@@ -31,6 +31,8 @@ const nextConfig = {
     },
     // Performance: Enable compression
     compress: true,
+    // Output: Standalone build for Docker
+    output: 'standalone',
 };
 
 module.exports = nextConfig;

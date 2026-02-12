@@ -86,7 +86,7 @@ export default async function TeamNotesPage({ searchParams }: { searchParams: { 
 
                     <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded text-sm text-blue-800 dark:text-blue-200">
                         <p className="font-semibold">Info</p>
-                        <p>You are viewing notes as a Manager. You cannot edit or delete team members' notes, only view and print them.</p>
+                        <p>You are viewing notes as a Manager. You cannot edit or delete team members&apos; notes, only view and print them.</p>
                     </div>
                 </div>
 

@@ -35,7 +35,7 @@ export async function POST(request: Request) {
         const opname = await prisma.stockOpname.create({
             data: {
                 notes,
-                createdById: session.user.id,
+                createdBy: { connect: { id: session.user.id } },
                 status: 'IN_PROGRESS'
             }
         })

@@ -1,4 +1,5 @@
 'use client'
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { dictionaries } from './dictionaries'
@@ -14,14 +15,18 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-    const [language, setLanguage] = useState<Language>('en')
+    const [language, setLanguage] = useState<Language>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = localStorage.getItem('language') as Language
+            if (saved && (saved === 'en' || saved === 'id')) {
+                return saved
+            }
+        }
+        return 'en'
+    })
     const [isLoaded, setIsLoaded] = useState(false)
 
     useEffect(() => {
-        const saved = localStorage.getItem('language') as Language
-        if (saved && (saved === 'en' || saved === 'id')) {
-            setLanguage(saved)
-        }
         setIsLoaded(true)
     }, [])
 
