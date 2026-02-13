@@ -92,7 +92,13 @@ export default function AssetsPage() {
         try {
             const res = await fetch('/api/assets')
             const data = await res.json()
-            setAssets(data)
+            if (Array.isArray(data)) {
+                setAssets(data)
+            } else {
+                console.error('Assets API Error:', data.error)
+                setAssets([])
+                toast.error('Failed to load assets: ' + (data.error || 'Unknown error'))
+            }
         } catch {
             console.error('Failed to fetch assets')
         } finally {

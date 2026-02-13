@@ -1,10 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { ArrowLeft, Edit, Save, X, MapPin, Wrench, Package, Network, ChevronRight, UserPlus, Check, XCircle, RotateCcw, Link as LinkIcon, Trash2, Plus, History } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { ArrowLeft, Edit, Save, X, MapPin, Wrench, Package, Network, ChevronRight, UserPlus, Check, XCircle, RotateCcw, Link as LinkIcon, Trash2, Plus, History, Printer, Download } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 import { QRCodeSVG } from 'qrcode.react'
+import { useReactToPrint } from 'react-to-print'
+import { toPng } from 'html-to-image'
+import { AssetLabel } from '@/components/AssetLabel'
 
 interface RelocationHistory {
     id: string
@@ -131,6 +134,39 @@ export default function AssetDetailPage() {
     const [showMaintenanceForm, setShowMaintenanceForm] = useState(false)
     const [maintenanceForm, setMaintenanceForm] = useState({ itemName: '', action: 'REPLACED', reason: '', cost: '' })
     const [availableComponents, setAvailableComponents] = useState<Asset[]>([])
+
+    // Printing State
+    const [showLabelMenu, setShowLabelMenu] = useState(false)
+    const labelRefDesktop = useRef<HTMLDivElement>(null)
+    const labelRefNiimbot = useRef<HTMLDivElement>(null)
+    const [printMode, setPrintMode] = useState<'NIIMBOT_15x30' | 'NIIMBOT_CABLE' | 'DESKTOP_50x30'>('DESKTOP_50x30')
+
+    const handlePrintDesktop = useReactToPrint({
+        content: () => labelRefDesktop.current,
+        documentTitle: `Asset-${asset?.serialNumber || 'Label'}`,
+    })
+
+    const handleDownloadNiimbot = async (mode: 'NIIMBOT_15x30' | 'NIIMBOT_CABLE') => {
+        if (!labelRefNiimbot.current) return
+        setPrintMode(mode)
+
+        // Wait for render update (tiny delay)
+        setTimeout(async () => {
+            if (labelRefNiimbot.current) {
+                try {
+                    const dataUrl = await toPng(labelRefNiimbot.current, { quality: 1.0, pixelRatio: 3 }) // High res
+                    const link = document.createElement('a')
+                    link.download = `niimbot-${mode}-${asset?.serialNumber}.png`
+                    link.href = dataUrl
+                    link.click()
+                    setShowLabelMenu(false)
+                } catch (err) {
+                    console.error('Failed to generate PNG', err)
+                    alert('Failed to generate label image')
+                }
+            }
+        }, 100)
+    }
 
     useEffect(() => {
         if (params.id) {
@@ -437,7 +473,47 @@ export default function AssetDetailPage() {
                     </div>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex gap-3 relative">
+                    {/* Labeling Button */}
+                    <div className="relative">
+                        <button
+                            onClick={() => setShowLabelMenu(!showLabelMenu)}
+                            className="px-4 py-2 bg-slate-800 text-white rounded-xl hover:bg-slate-900 flex items-center gap-2"
+                        >
+                            <Printer className="w-4 h-4" /> Labeling
+                        </button>
+
+                        {showLabelMenu && (
+                            <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 z-50 overflow-hidden">
+                                <div className="p-3 border-b border-slate-100 bg-slate-50">
+                                    <p className="text-xs font-bold text-slate-500 uppercase">Desktop Printer (XPrinter)</p>
+                                </div>
+                                <button
+                                    onClick={() => { setPrintMode('DESKTOP_50x30'); setTimeout(handlePrintDesktop, 100); setShowLabelMenu(false); }}
+                                    className="w-full text-left px-4 py-3 hover:bg-slate-50 text-sm text-slate-700 flex items-center gap-2"
+                                >
+                                    <Printer className="w-4 h-4 text-blue-600" /> Print Label (50x30mm)
+                                </button>
+
+                                <div className="p-3 border-b border-t border-slate-100 bg-slate-50">
+                                    <p className="text-xs font-bold text-slate-500 uppercase">Niimbot Mobile/PC (Download)</p>
+                                </div>
+                                <button
+                                    onClick={() => handleDownloadNiimbot('NIIMBOT_15x30')}
+                                    className="w-full text-left px-4 py-3 hover:bg-slate-50 text-sm text-slate-700 flex items-center gap-2"
+                                >
+                                    <Download className="w-4 h-4 text-green-600" /> Download Sticker (15x30mm)
+                                </button>
+                                <button
+                                    onClick={() => handleDownloadNiimbot('NIIMBOT_CABLE')}
+                                    className="w-full text-left px-4 py-3 hover:bg-slate-50 text-sm text-slate-700 flex items-center gap-2"
+                                >
+                                    <Download className="w-4 h-4 text-green-600" /> Download Cable Label
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
                     {editing ? (
                         <>
                             <button onClick={() => setEditing(false)} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl">
@@ -454,6 +530,16 @@ export default function AssetDetailPage() {
                             </button>
                         )
                     )}
+                </div>
+            </div>
+
+            {/* Hidden Print Components */}
+            <div style={{ display: 'none' }}>
+                <div ref={labelRefDesktop}>
+                    <AssetLabel asset={asset} mode="DESKTOP_50x30" />
+                </div>
+                <div ref={labelRefNiimbot}>
+                    <AssetLabel asset={asset} mode={printMode} />
                 </div>
             </div>
 

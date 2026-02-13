@@ -17,7 +17,7 @@ model Article {
   authorId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  author User @relation(fields: [authorId], references: [id])
+  author    User     @relation(fields: [authorId], references: [id])
 }
 
 model Asset {
@@ -61,9 +61,6 @@ model Asset {
   ReplacementRequest_ReplacementRequest_assetIdToAsset    ReplacementRequest[]  @relation("ReplacementRequest_assetIdToAsset")
   ReplacementRequest_ReplacementRequest_newAssetIdToAsset ReplacementRequest[]  @relation("ReplacementRequest_newAssetIdToAsset")
   tickets                                                 Ticket[]
-  componentHistoryAsParent                                AssetComponentHistory[] @relation("ComponentHistoryAsset")
-  componentHistoryAsChild                                 AssetComponentHistory[] @relation("ComponentHistoryComponent")
-  maintenanceLogs                                         AssetMaintenanceLog[]
 
   @@index([location])
   @@index([parentAssetId])
@@ -72,26 +69,26 @@ model Asset {
 }
 
 model AssignedAsset {
-  id                                    String           @id @default(cuid())
-  assetId                               String
-  userId                                String?
-  assigneeName                          String
-  purpose                               String?
-  location                              String?
-  status                                AssignmentStatus @default(PENDING_APPROVAL)
-  assignedById                          String?
-  approvedById                          String?
-  requestedAt                           DateTime         @default(now())
-  approvedAt                            DateTime?
-  startedAt                             DateTime?
-  returnedAt                            DateTime?
-  returnCondition                       String?
-  returnNotes                           String?
-  createdAt                             DateTime         @default(now())
-  updatedAt                             DateTime         @updatedAt
-  approvedBy                            User?            @relation("AssignedAsset_approvedByIdToUser", fields: [approvedById], references: [id])
-  asset                                 Asset            @relation(fields: [assetId], references: [id])
-  user                                  User?            @relation("AssignedAsset_userIdToUser", fields: [userId], references: [id])
+  id              String           @id @default(cuid())
+  assetId         String
+  userId          String?
+  assigneeName    String
+  purpose         String?
+  location        String?
+  status          AssignmentStatus @default(PENDING_APPROVAL)
+  assignedById    String?
+  approvedById    String?
+  requestedAt     DateTime         @default(now())
+  approvedAt      DateTime?
+  startedAt       DateTime?
+  returnedAt      DateTime?
+  returnCondition String?
+  returnNotes     String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  approvedBy      User?            @relation("AssignedAsset_approvedByIdToUser", fields: [approvedById], references: [id])
+  asset           Asset            @relation(fields: [assetId], references: [id])
+  user            User?            @relation("AssignedAsset_userIdToUser", fields: [userId], references: [id])
 
   @@index([assetId])
   @@index([status])
@@ -205,61 +202,33 @@ model Comment {
 }
 
 model EquipmentCheckout {
-  id                                        String         @id @default(cuid())
-  checkoutNumber                            String         @unique
-  technicianId                              String
-  ticketId                                  String?
-  taskId                                    String?
-  purpose                                   String
-  status                                    CheckoutStatus @default(PENDING_APPROVAL)
-  approvalStatus                            ApprovalStatus @default(NOT_REQUIRED)
-  approverId                                String?
-  approvedAt                                DateTime?
-  rejectionReason                           String?
-  checkoutTime                              DateTime?
-  expectedReturn                            DateTime
-  actualReturn                              DateTime?
-  notes                                     String?
-  photoOnCheckout                           String?
-  photoOnReturn                             String?
-  createdAt                                 DateTime       @default(now())
-  updatedAt                                 DateTime       @updatedAt
-  items                                     CheckoutItem[]
-  approver                                  User?          @relation("EquipmentCheckout_approverIdToUser", fields: [approverId], references: [id])
-  technician                                User           @relation("EquipmentCheckout_technicianIdToUser", fields: [technicianId], references: [id])
+  id              String         @id @default(cuid())
+  checkoutNumber  String         @unique
+  technicianId    String
+  ticketId        String?
+  taskId          String?
+  purpose         String
+  status          CheckoutStatus @default(PENDING_APPROVAL)
+  approvalStatus  ApprovalStatus @default(NOT_REQUIRED)
+  approverId      String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  checkoutTime    DateTime?
+  expectedReturn  DateTime
+  actualReturn    DateTime?
+  notes           String?
+  photoOnCheckout String?
+  photoOnReturn   String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  items           CheckoutItem[]
+  approver        User?          @relation("EquipmentCheckout_approverIdToUser", fields: [approverId], references: [id])
+  technician      User           @relation("EquipmentCheckout_technicianIdToUser", fields: [technicianId], references: [id])
 
   @@index([checkoutNumber])
   @@index([expectedReturn])
   @@index([status])
   @@index([technicianId])
-}
-
-model DirectoryCategory {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  icon      String   @default("folder")
-  color     String   @default("#6B7280")
-  order     Int      @default(0)
-  visibility String   @default("PUBLIC") // PUBLIC or INTERNAL
-  entries   DirectoryEntry[]
-  createdAt DateTime @default(now())
-}
-
-model DirectoryEntry {
-  id          String   @id @default(cuid())
-  categoryId  String
-  category    DirectoryCategory @relation(fields: [categoryId], references: [id])
-  value       String   // The IP, Phone Ext, or Account Name
-  name        String   // Usage/Owner name
-  location    String?
-  description String?
-  isPublic    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([categoryId])
-  @@index([value])
-  @@index([name])
 }
 
 model GoodsReceipt {
@@ -432,21 +401,21 @@ model Permission {
 }
 
 model PurchaseRequest {
-  id                                       String   @id @default(cuid())
-  title                                    String
-  description                              String
-  ticketId                                 String?
-  itemName                                 String
-  quantity                                 Int
-  estimatedCost                            Decimal?
-  status                                   String   @default("PENDING")
-  requestedById                            String
-  approvedById                             String?
-  createdAt                                DateTime @default(now())
-  updatedAt                                DateTime @updatedAt
-  approvedBy  User?    @relation("PurchaseRequest_approvedByIdToUser", fields: [approvedById], references: [id])
-  requestedBy User     @relation("PurchaseRequest_requestedByIdToUser", fields: [requestedById], references: [id])
-  ticket      Ticket?  @relation(fields: [ticketId], references: [id])
+  id            String   @id @default(cuid())
+  title         String
+  description   String
+  ticketId      String?
+  itemName      String
+  quantity      Int
+  estimatedCost Decimal?
+  status        String   @default("PENDING")
+  requestedById String
+  approvedById  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  approvedBy    User?    @relation("PurchaseRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  requestedBy   User     @relation("PurchaseRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+  ticket        Ticket?  @relation(fields: [ticketId], references: [id])
 }
 
 model RelocationHistory {
@@ -464,29 +433,29 @@ model RelocationHistory {
 }
 
 model ReplacementRequest {
-  id                                          String            @id @default(cuid())
-  requestNumber                               String            @unique
-  ticketId                                    String?
-  assetId                                     String
-  reason                                      ReplacementReason
-  reasonDetails                               String?
-  urgency                                     String            @default("MEDIUM")
-  newAssetId                                  String?
-  status                                      ReplacementStatus @default(PENDING)
-  requestedById                               String
-  approvedById                                String?
-  requestedAt                                 DateTime          @default(now())
-  approvedAt                                  DateTime?
-  completedAt                                 DateTime?
-  rejectionReason                             String?
-  notes                                       String?
-  createdAt                                   DateTime          @default(now())
-  updatedAt                                   DateTime          @updatedAt
-  approvedBy                                  User?             @relation("ReplacementRequest_approvedByIdToUser", fields: [approvedById], references: [id])
-  asset                                       Asset             @relation("ReplacementRequest_assetIdToAsset", fields: [assetId], references: [id])
-  newAsset                                    Asset?            @relation("ReplacementRequest_newAssetIdToAsset", fields: [newAssetId], references: [id])
-  requestedBy                                 User              @relation("ReplacementRequest_requestedByIdToUser", fields: [requestedById], references: [id])
-  ticket                                      Ticket?           @relation(fields: [ticketId], references: [id])
+  id              String            @id @default(cuid())
+  requestNumber   String            @unique
+  ticketId        String?
+  assetId         String
+  reason          ReplacementReason
+  reasonDetails   String?
+  urgency         String            @default("MEDIUM")
+  newAssetId      String?
+  status          ReplacementStatus @default(PENDING)
+  requestedById   String
+  approvedById    String?
+  requestedAt     DateTime          @default(now())
+  approvedAt      DateTime?
+  completedAt     DateTime?
+  rejectionReason String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  approvedBy      User?             @relation("ReplacementRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  asset           Asset             @relation("ReplacementRequest_assetIdToAsset", fields: [assetId], references: [id])
+  newAsset        Asset?            @relation("ReplacementRequest_newAssetIdToAsset", fields: [newAssetId], references: [id])
+  requestedBy     User              @relation("ReplacementRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+  ticket          Ticket?           @relation(fields: [ticketId], references: [id])
 
   @@index([assetId])
   @@index([requestedById])
@@ -507,32 +476,32 @@ model RolePermission {
 }
 
 model StockAdjustmentRequest {
-  id                                              String    @id @default(cuid())
-  type                                            String
-  quantity                                        Int
-  reason                                          String
-  status                                          String    @default("PENDING")
-  inventoryId                                     String
-  requestedById                                   String
-  approvedById                                    String?
-  createdAt                                       DateTime  @default(now())
-  updatedAt                                       DateTime  @updatedAt
-  approvedBy                                      User?     @relation("StockAdjustmentRequest_approvedByIdToUser", fields: [approvedById], references: [id])
-  inventory                                       Inventory @relation(fields: [inventoryId], references: [id])
-  requestedBy                                     User      @relation("StockAdjustmentRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+  id            String    @id @default(cuid())
+  type          String
+  quantity      Int
+  reason        String
+  status        String    @default("PENDING")
+  inventoryId   String
+  requestedById String
+  approvedById  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  approvedBy    User?     @relation("StockAdjustmentRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  inventory     Inventory @relation(fields: [inventoryId], references: [id])
+  requestedBy   User      @relation("StockAdjustmentRequest_requestedByIdToUser", fields: [requestedById], references: [id])
 }
 
 model StockOpname {
-  id              String            @id @default(cuid())
-  date            DateTime          @default(now())
-  status          String            @default("IN_PROGRESS")
-  notes           String?
-  printCount      Int               @default(0)
-  createdById     String
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  createdBy       User              @relation(fields: [createdById], references: [id])
-  items           StockOpnameItem[]
+  id          String            @id @default(cuid())
+  date        DateTime          @default(now())
+  status      String            @default("IN_PROGRESS")
+  notes       String?
+  printCount  Int               @default(0)
+  createdById String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  createdBy   User              @relation(fields: [createdById], references: [id])
+  items       StockOpnameItem[]
 }
 
 model StockOpnameItem {
@@ -552,31 +521,31 @@ model StockOpnameItem {
 }
 
 model StockRequest {
-  id                                    String             @id @default(cuid())
-  requestNumber                         String             @unique
-  type                                  StockRequestType
-  inventoryId                           String?
-  itemName                              String
-  itemDescription                       String?
-  category                              String?
-  quantity                              Int
-  estimatedPrice                        Decimal?           @db.Decimal(15, 2)
-  reason                                String
-  urgency                               String             @default("MEDIUM")
-  status                                StockRequestStatus @default(PENDING)
-  requestedById                         String
-  approvedById                          String?
-  requestedAt                           DateTime           @default(now())
-  approvedAt                            DateTime?
-  orderedAt                             DateTime?
-  receivedAt                            DateTime?
-  rejectionReason                       String?
-  notes                                 String?
-  createdAt                             DateTime           @default(now())
-  updatedAt                             DateTime           @updatedAt
-  approvedBy  User?      @relation("StockRequest_approvedByIdToUser", fields: [approvedById], references: [id])
-  inventory   Inventory? @relation(fields: [inventoryId], references: [id])
-  requestedBy User       @relation("StockRequest_requestedByIdToUser", fields: [requestedById], references: [id])
+  id              String             @id @default(cuid())
+  requestNumber   String             @unique
+  type            StockRequestType
+  inventoryId     String?
+  itemName        String
+  itemDescription String?
+  category        String?
+  quantity        Int
+  estimatedPrice  Decimal?           @db.Decimal(15, 2)
+  reason          String
+  urgency         String             @default("MEDIUM")
+  status          StockRequestStatus @default(PENDING)
+  requestedById   String
+  approvedById    String?
+  requestedAt     DateTime           @default(now())
+  approvedAt      DateTime?
+  orderedAt       DateTime?
+  receivedAt      DateTime?
+  rejectionReason String?
+  notes           String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  approvedBy      User?              @relation("StockRequest_approvedByIdToUser", fields: [approvedById], references: [id])
+  inventory       Inventory?         @relation(fields: [inventoryId], references: [id])
+  requestedBy     User               @relation("StockRequest_requestedByIdToUser", fields: [requestedById], references: [id])
 
   @@index([inventoryId])
   @@index([requestedById])
@@ -597,20 +566,20 @@ model SystemSettings {
 }
 
 model Task {
-  id                          String         @id @default(cuid())
-  title                       String
-  description                 String?
-  type                        TaskType       @default(TODO)
-  status                      TaskStatus     @default(TODO)
-  priority                    TicketPriority @default(MEDIUM)
-  dueDate                     DateTime?
-  assigneeId                  String?
-  createdById                 String?
-  createdAt                   DateTime       @default(now())
-  updatedAt                   DateTime       @updatedAt
-  checklists                  Checklist[]
-  assignee                    User?          @relation("Task_assigneeIdToUser", fields: [assigneeId], references: [id])
-  createdBy                   User?          @relation("Task_createdByIdToUser", fields: [createdById], references: [id])
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  type        TaskType       @default(TODO)
+  status      TaskStatus     @default(TODO)
+  priority    TicketPriority @default(MEDIUM)
+  dueDate     DateTime?
+  assigneeId  String?
+  createdById String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  checklists  Checklist[]
+  assignee    User?          @relation("Task_assigneeIdToUser", fields: [assigneeId], references: [id])
+  createdBy   User?          @relation("Task_createdByIdToUser", fields: [createdById], references: [id])
 
   @@index([assigneeId])
   @@index([createdById])
@@ -629,34 +598,34 @@ model TeamMessage {
 }
 
 model Ticket {
-  id                           String               @id @default(cuid())
-  ticketNumber                 String               @unique @default(cuid()) // Fallback if no generator
-  title                        String
-  description                  String
-  status                       TicketStatus         @default(OPEN)
-  priority                     TicketPriority       @default(MEDIUM)
-  reporterId                   String
-  assigneeId                   String?
-  assetId                      String?
-  sparePartRequest             String?
-  sparePartApproved            Boolean              @default(false)
-  category                     String?
-  slaDeadline                  DateTime?
-  resolution                   String?
-  delayReason                  String?
-  assignedAt                   DateTime?
-  resolvedAt                   DateTime?
-  createdAt                    DateTime             @default(now())
-  updatedAt                    DateTime             @updatedAt
-  Attachment                   Attachment[]
-  Comment                      Comment[]
-  PartRequest                  PartRequest[]
-  PurchaseRequest              PurchaseRequest[]
-  ReplacementRequest           ReplacementRequest[]
-  asset                        Asset?               @relation(fields: [assetId], references: [id])
-  assignee                     User?                @relation("Ticket_assigneeIdToUser", fields: [assigneeId], references: [id])
-  reporter                     User                 @relation("Ticket_reporterIdToUser", fields: [reporterId], references: [id])
-  WorkNote                     WorkNote[]
+  id                 String               @id @default(cuid())
+  ticketNumber       String               @unique @default(cuid())
+  title              String
+  description        String
+  status             TicketStatus         @default(OPEN)
+  priority           TicketPriority       @default(MEDIUM)
+  reporterId         String
+  assigneeId         String?
+  assetId            String?
+  sparePartRequest   String?
+  sparePartApproved  Boolean              @default(false)
+  category           String?
+  slaDeadline        DateTime?
+  resolution         String?
+  delayReason        String?
+  assignedAt         DateTime?
+  resolvedAt         DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  Attachment         Attachment[]
+  Comment            Comment[]
+  PartRequest        PartRequest[]
+  PurchaseRequest    PurchaseRequest[]
+  ReplacementRequest ReplacementRequest[]
+  asset              Asset?               @relation(fields: [assetId], references: [id])
+  assignee           User?                @relation("Ticket_assigneeIdToUser", fields: [assigneeId], references: [id])
+  reporter           User                 @relation("Ticket_reporterIdToUser", fields: [reporterId], references: [id])
+  WorkNote           WorkNote[]
 
   @@index([assigneeId])
   @@index([priority])
@@ -695,22 +664,20 @@ model User {
   Inventory_Inventory_verifiedByIdToUser                            Inventory[]              @relation("Inventory_verifiedByIdToUser")
   InventoryTransaction                                              InventoryTransaction[]
   Notification                                                      Notification[]
-  purchaseRequestsApproved  PurchaseRequest[] @relation("PurchaseRequest_approvedByIdToUser")
-  purchaseRequestsCreated   PurchaseRequest[] @relation("PurchaseRequest_requestedByIdToUser")
+  purchaseRequestsApproved                                          PurchaseRequest[]        @relation("PurchaseRequest_approvedByIdToUser")
+  purchaseRequestsCreated                                           PurchaseRequest[]        @relation("PurchaseRequest_requestedByIdToUser")
   ReplacementRequest_ReplacementRequest_approvedByIdToUser          ReplacementRequest[]     @relation("ReplacementRequest_approvedByIdToUser")
   ReplacementRequest_ReplacementRequest_requestedByIdToUser         ReplacementRequest[]     @relation("ReplacementRequest_requestedByIdToUser")
   StockAdjustmentRequest_StockAdjustmentRequest_approvedByIdToUser  StockAdjustmentRequest[] @relation("StockAdjustmentRequest_approvedByIdToUser")
   StockAdjustmentRequest_StockAdjustmentRequest_requestedByIdToUser StockAdjustmentRequest[] @relation("StockAdjustmentRequest_requestedByIdToUser")
   StockOpname                                                       StockOpname[]
-  stockRequestsApproved     StockRequest[]    @relation("StockRequest_approvedByIdToUser")
-  stockRequestsCreated      StockRequest[]    @relation("StockRequest_requestedByIdToUser")
+  stockRequestsApproved                                             StockRequest[]           @relation("StockRequest_approvedByIdToUser")
+  stockRequestsCreated                                              StockRequest[]           @relation("StockRequest_requestedByIdToUser")
   Task_Task_assigneeIdToUser                                        Task[]                   @relation("Task_assigneeIdToUser")
   Task_Task_createdByIdToUser                                       Task[]                   @relation("Task_createdByIdToUser")
   Ticket_Ticket_assigneeIdToUser                                    Ticket[]                 @relation("Ticket_assigneeIdToUser")
   Ticket_Ticket_reporterIdToUser                                    Ticket[]                 @relation("Ticket_reporterIdToUser")
   WorkNote                                                          WorkNote[]
-  AssetComponentHistory                                              AssetComponentHistory[]
-  AssetMaintenanceLog                                                AssetMaintenanceLog[]
 }
 
 model WorkNote {
@@ -728,39 +695,6 @@ model WorkNote {
   @@index([date])
   @@index([ticketId])
   @@index([userId])
-}
-
-model AssetComponentHistory {
-  id            String   @id @default(cuid())
-  assetId       String
-  componentId   String
-  action        String   // LINKED or UNLINKED
-  performedById String
-  note          String?
-  createdAt     DateTime @default(now())
-
-  asset         Asset    @relation("ComponentHistoryAsset", fields: [assetId], references: [id])
-  component     Asset    @relation("ComponentHistoryComponent", fields: [componentId], references: [id])
-  performedBy   User     @relation(fields: [performedById], references: [id])
-
-  @@index([assetId])
-  @@index([componentId])
-}
-
-model AssetMaintenanceLog {
-  id          String   @id @default(cuid())
-  assetId     String
-  itemName    String
-  action      String   // REPLACED, ADDED, REMOVED
-  reason      String?
-  cost        Decimal?
-  loggedById  String
-  createdAt   DateTime @default(now())
-
-  asset       Asset    @relation(fields: [assetId], references: [id])
-  loggedBy    User     @relation(fields: [loggedById], references: [id])
-
-  @@index([assetId])
 }
 
 enum ApprovalStatus {
@@ -890,4 +824,35 @@ enum TicketStatus {
 enum WorkNoteType {
   DAILY_LOG
   SCRATCHPAD
+}
+
+model DirectoryCategory {
+  id         String           @id @default(cuid())
+  name       String           @unique
+  icon       String           @default("folder")
+  color      String           @default("#6B7280")
+  order      Int              @default(0)
+  visibility String           @default("PUBLIC") // PUBLIC, INTERNAL
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  entries    DirectoryEntry[]
+
+  @@index([order])
+  @@index([visibility])
+}
+
+model DirectoryEntry {
+  id          String            @id @default(cuid())
+  categoryId  String
+  name        String
+  value       String
+  description String?
+  location    String?
+  isPublic    Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  category    DirectoryCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@index([isPublic])
 }

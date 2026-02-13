@@ -4,11 +4,12 @@ import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { toast } from "sonner"
 import {
-    Search, Copy, MapPin, Plus, Pencil, Trash2, ChevronDown, Check,
-    Monitor, Phone, Wifi, Server, Mail, MoreHorizontal, Folder
+    Monitor, Phone, Wifi, Server, Mail, MoreHorizontal, Folder, Settings,
+    Search, Copy, MapPin, Plus, Pencil, Trash2, ChevronDown, Check, ExternalLink
 } from "lucide-react"
 import DirectoryFormModal from "./DirectoryFormModal"
 import DeleteConfirmModal from "./DeleteConfirmModal"
+import DirectoryCategoryManager from "./DirectoryCategoryManager"
 
 interface DirectoryCategory {
     id: string
@@ -137,6 +138,14 @@ export default function DirectoryTable({ userRole }: DirectoryTableProps) {
         setShowDeleteModal(true)
     }
 
+    const [showCategoryManager, setShowCategoryManager] = useState(false)
+
+    // ... (existing handlers)
+
+    const handleManageCategories = () => {
+        setShowCategoryManager(true)
+    }
+
     const handleRefresh = () => {
         fetchData()
         fetchCategories()
@@ -177,8 +186,8 @@ export default function DirectoryTable({ userRole }: DirectoryTableProps) {
                         <button
                             onClick={() => setDropdownOpen(!dropdownOpen)}
                             className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all whitespace-nowrap shadow-sm ${selectedCategoryId !== "ALL"
-                                    ? "bg-blue-50 border-blue-300 text-blue-700"
-                                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                                ? "bg-blue-50 border-blue-300 text-blue-700"
+                                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                                 }`}
                         >
                             <Folder className="w-4 h-4" />
@@ -194,8 +203,8 @@ export default function DirectoryTable({ userRole }: DirectoryTableProps) {
                                     <button
                                         onClick={() => { setSelectedCategoryId("ALL"); setDropdownOpen(false) }}
                                         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${selectedCategoryId === "ALL"
-                                                ? "bg-blue-50 text-blue-700 font-medium"
-                                                : "text-slate-700 hover:bg-slate-50"
+                                            ? "bg-blue-50 text-blue-700 font-medium"
+                                            : "text-slate-700 hover:bg-slate-50"
                                             }`}
                                     >
                                         <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
@@ -213,8 +222,8 @@ export default function DirectoryTable({ userRole }: DirectoryTableProps) {
                                             key={cat.id}
                                             onClick={() => { setSelectedCategoryId(cat.id); setDropdownOpen(false) }}
                                             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${selectedCategoryId === cat.id
-                                                    ? "bg-blue-50 text-blue-700 font-medium"
-                                                    : "text-slate-700 hover:bg-slate-50"
+                                                ? "bg-blue-50 text-blue-700 font-medium"
+                                                : "text-slate-700 hover:bg-slate-50"
                                                 }`}
                                         >
                                             <div
@@ -237,13 +246,22 @@ export default function DirectoryTable({ userRole }: DirectoryTableProps) {
 
                     {/* Add Button */}
                     {canEdit && (
-                        <button
-                            onClick={handleAdd}
-                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors shadow-md whitespace-nowrap"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Tambah
-                        </button>
+                        <>
+                            <button
+                                onClick={() => setShowCategoryManager(true)}
+                                className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm whitespace-nowrap bg-white"
+                            >
+                                <Settings className="w-4 h-4" />
+                                Categories
+                            </button>
+                            <button
+                                onClick={handleAdd}
+                                className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors shadow-md whitespace-nowrap"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Tambah
+                            </button>
+                        </>
                     )}
                 </div>
             </div>
@@ -370,6 +388,13 @@ export default function DirectoryTable({ userRole }: DirectoryTableProps) {
                 onSuccess={handleRefresh}
                 editEntry={editEntry}
                 categories={categories}
+            />
+
+            <DirectoryCategoryManager
+                isOpen={showCategoryManager}
+                onClose={() => setShowCategoryManager(false)}
+                categories={categories}
+                onUpdate={handleRefresh}
             />
 
             {deleteTarget && (

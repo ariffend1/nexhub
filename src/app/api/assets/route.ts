@@ -53,8 +53,9 @@ export async function GET(request: Request) {
             orderBy: { createdAt: 'desc' }
         })
         return cachedResponse(assets, { revalidate: 0 })
-    } catch {
-        return NextResponse.json({ error: 'Failed to fetch assets' }, { status: 500 })
+    } catch (error: any) {
+        console.error('API Assets GET Error:', error)
+        return NextResponse.json({ error: `Failed to fetch assets: ${error.message}` }, { status: 500 })
     }
 }
 
