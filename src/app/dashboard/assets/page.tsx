@@ -559,7 +559,7 @@ export default function AssetsPage() {
                                     Cancel
                                 </button>
                                 <button
-                                    onClick={() => {
+                                    onClick={async () => {
                                         let filtered = assets
                                         if (startDate) {
                                             filtered = filtered.filter(a => new Date(a.createdAt) >= new Date(startDate))
@@ -580,8 +580,16 @@ export default function AssetsPage() {
                                             status: a.status,
                                             created_at: new Date(a.createdAt).toLocaleDateString()
                                         }))
-                                        exportToExcel(exportData, ExportConfigs.assets)
-                                        setIsExportModalOpen(false)
+
+                                        try {
+                                            await exportToExcel(exportData, ExportConfigs.assets)
+                                            toast.success('Assets exported successfully')
+                                        } catch (error) {
+                                            console.error('Export failed', error)
+                                            toast.error('Failed to export assets')
+                                        } finally {
+                                            setIsExportModalOpen(false)
+                                        }
                                     }}
                                     className="px-5 py-2.5 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/30 flex items-center"
                                 >

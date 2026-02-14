@@ -1,5 +1,4 @@
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
+import type { jsPDF } from 'jspdf'
 
 interface Ticket {
     id: string
@@ -12,7 +11,10 @@ interface Ticket {
     assignee?: { id: string, name: string } | null
 }
 
-export const generatePDFReport = (tickets: Ticket[]) => {
+export const generatePDFReport = async (tickets: Ticket[]) => {
+    const jsPDF = (await import('jspdf')).default
+    const autoTable = (await import('jspdf-autotable')).default
+
     const doc = new jsPDF()
 
     // Title

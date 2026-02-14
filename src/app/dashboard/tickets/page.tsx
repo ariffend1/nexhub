@@ -440,18 +440,24 @@ export default function TicketsPage() {
                 <p className="text-slate-500 dark:text-slate-400">Manage support requests by status.</p>
                 <div className="flex gap-3">
                     <button
-                        onClick={() => {
-                            const exportData = filteredTickets.map(t => ({
-                                ticketNumber: t.ticketNumber || `#${t.id.slice(0, 8).toUpperCase()}`,
-                                title: t.title,
-                                status: t.status,
-                                priority: t.priority,
-                                reporterName: t.reporter?.name || 'Unknown',
-                                assigneeName: t.assignee?.name || 'Unassigned',
-                                createdAt: formatDateForExport(t.createdAt),
-                                resolvedAt: formatDateForExport(t.resolvedAt),
-                            }))
-                            exportToExcel(exportData, ExportConfigs.tickets)
+                        onClick={async () => {
+                            try {
+                                const exportData = filteredTickets.map(t => ({
+                                    ticketNumber: t.ticketNumber || `#${t.id.slice(0, 8).toUpperCase()}`,
+                                    title: t.title,
+                                    status: t.status,
+                                    priority: t.priority,
+                                    reporterName: t.reporter?.name || 'Unknown',
+                                    assigneeName: t.assignee?.name || 'Unassigned',
+                                    createdAt: formatDateForExport(t.createdAt),
+                                    resolvedAt: formatDateForExport(t.resolvedAt),
+                                }))
+                                await exportToExcel(exportData, ExportConfigs.tickets)
+                                toast.success('Excel exported')
+                            } catch (e) {
+                                console.error(e)
+                                toast.error('Failed to export Excel')
+                            }
                         }}
                         className="flex items-center rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm font-medium"
                     >
@@ -459,7 +465,15 @@ export default function TicketsPage() {
                         Export Excel
                     </button>
                     <button
-                        onClick={() => generatePDFReport(filteredTickets.map(t => ({ ...t, assignee: t.assignee || null })))}
+                        onClick={async () => {
+                            try {
+                                await generatePDFReport(filteredTickets.map(t => ({ ...t, assignee: t.assignee || null })))
+                                toast.success('PDF exported')
+                            } catch (e) {
+                                console.error(e)
+                                toast.error('Failed to export PDF')
+                            }
+                        }}
                         className="flex items-center rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm font-medium"
                     >
                         <FileText className="mr-2 h-4 w-4" />

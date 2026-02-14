@@ -1,8 +1,9 @@
 import { withAuth } from "next-auth/middleware"
 import { NextResponse } from "next/server"
+import { JWT } from "next-auth/jwt"
 
 export default withAuth(
-    function middleware(_req) {
+    function middleware(req) {
         const response = NextResponse.next()
 
         // Security Headers for Production
@@ -40,11 +41,14 @@ export default withAuth(
 
                     // RBAC for Admin routes
                     if (pathname.startsWith('/dashboard/admin')) {
-                        const role = (token as any).role as string
+                        const userToken = token as JWT
+                        const role = userToken?.role
                         const allowedRoles = ['SUPER_ADMIN', 'ADMIN']
-                        if (!allowedRoles.includes(role)) {
+
+                        // Check if role is allowed
+                        if (!role || !allowedRoles.includes(role)) {
                             console.log(`[Middleware] Access denied for ${role} to ${pathname}`)
-                            return false // Redirect to login (or 404/403 handled by NextAuth - usually redirects to signIn)
+                            return false
                         }
                     }
 

@@ -694,7 +694,7 @@ function SystemSettings() {
             const res = await fetch('/api/reports/export?format=json')
             const tickets = await res.json()
             const { generatePDFReport } = await import('@/utils/pdfGenerator')
-            generatePDFReport(tickets)
+            await generatePDFReport(tickets)
         } catch {
             console.error('Failed to export PDF')
             alert('Failed to generate PDF report')
@@ -784,7 +784,7 @@ function FeatureControl() {
         if (selectedRole) {
             fetchMenuPermissions(selectedRole)
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+
     }, [selectedRole])
 
     async function fetchFeatures() {

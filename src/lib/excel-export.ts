@@ -1,25 +1,12 @@
-import * as XLSX from 'xlsx'
-
-interface ExportColumn {
-    header: string
-    key: string
-    width?: number
-}
-
-interface ExportOptions {
-    filename: string
-    sheetName?: string
-    columns: ExportColumn[]
-}
-
 /**
  * Export data to Excel format (client-side)
  */
-export function exportToExcel<T extends Record<string, unknown>>(
+export async function exportToExcel<T extends Record<string, unknown>>(
     data: T[],
     options: ExportOptions
-): void {
+): Promise<void> {
     const { filename, sheetName = 'Sheet1', columns } = options
+    const XLSX = (await import('xlsx'))
 
     // Transform data to match column order
     const rows = data.map(item => {

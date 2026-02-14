@@ -2,9 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { FileSpreadsheet, FileText, Filter, Loader2, Download, Search } from 'lucide-react'
-import * as XLSX from 'xlsx'
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
+import { toast } from 'sonner'
 
 interface ReportItem {
     id: string
@@ -22,6 +20,7 @@ interface ReportItem {
 export default function ReportsPage() {
     const [data, setData] = useState<ReportItem[]>([])
     const [loading, setLoading] = useState(true)
+    const [exporting, setExporting] = useState(false)
     const [filters, setFilters] = useState({
         location: '',
         status: '',
@@ -56,41 +55,63 @@ export default function ReportsPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filters])
 
-    const exportExcel = () => {
-        const worksheet = XLSX.utils.json_to_sheet(data)
-        const workbook = XLSX.utils.book_new()
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Assets Report")
-        XLSX.writeFile(workbook, `NexHub_Asset_Report_${new Date().toISOString().split('T')[0]}.xlsx`)
+    const exportExcel = async () => {
+        setExporting(true)
+        try {
+            const XLSX = (await import('xlsx')).default
+            const worksheet = XLSX.utils.json_to_sheet(data)
+            const workbook = XLSX.utils.book_new()
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Assets Report")
+            XLSX.writeFile(workbook, `NexHub_Asset_Report_${new Date().toISOString().split('T')[0]}.xlsx`)
+            toast.success('Excel exported successfully')
+        } catch (error) {
+            console.error('Export Excel failed', error)
+            toast.error('Failed to export Excel')
+        } finally {
+            setExporting(false)
+        }
     }
 
-    const exportPDF = () => {
-        const doc = new jsPDF('l', 'mm', 'a4') // Landscape
-        doc.setFontSize(16)
-        doc.text('NexHub IT Asset Report', 14, 15)
-        doc.setFontSize(10)
-        doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 22)
+    const exportPDF = async () => {
+        setExporting(true)
+        try {
+            const jsPDF = (await import('jspdf')).default
+            const autoTable = (await import('jspdf-autotable')).default
 
-        const tableColumn = ["Asset Tag", "Name", "Category", "Location", "Status", "Assignee", "Price"]
-        const tableRows = data.map(item => [
-            item.serialNumber,
-            item.name,
-            item.category,
-            item.location,
-            item.status,
-            item.assignee,
-            new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(item.price)
-        ])
+            const doc = new jsPDF('l', 'mm', 'a4') // Landscape
+            doc.setFontSize(16)
+            doc.text('NexHub IT Asset Report', 14, 15)
+            doc.setFontSize(10)
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 22)
 
-        autoTable(doc, {
-            head: [tableColumn],
-            body: tableRows,
-            startY: 25,
-            theme: 'grid',
-            styles: { fontSize: 8 },
-            headStyles: { fillColor: [37, 99, 235] } // Blue
-        })
+            const tableColumn = ["Asset Tag", "Name", "Category", "Location", "Status", "Assignee", "Price"]
+            const tableRows = data.map(item => [
+                item.serialNumber,
+                item.name,
+                item.category,
+                item.location,
+                item.status,
+                item.assignee,
+                new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(item.price)
+            ])
 
-        doc.save(`NexHub_Asset_Report_${new Date().toISOString().split('T')[0]}.pdf`)
+            autoTable(doc, {
+                head: [tableColumn],
+                body: tableRows,
+                startY: 25,
+                theme: 'grid',
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [37, 99, 235] } // Blue
+            })
+
+            doc.save(`NexHub_Asset_Report_${new Date().toISOString().split('T')[0]}.pdf`)
+            toast.success('PDF exported successfully')
+        } catch (error) {
+            console.error('Export PDF failed', error)
+            toast.error('Failed to export PDF')
+        } finally {
+            setExporting(false)
+        }
     }
 
     const totalValue = data.reduce((sum, item) => sum + item.price, 0)
@@ -105,17 +126,17 @@ export default function ReportsPage() {
                 <div className="flex gap-2">
                     <button
                         onClick={exportExcel}
-                        disabled={loading || data.length === 0}
+                        disabled={loading || exporting || data.length === 0}
                         className="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 flex items-center gap-2 disabled:opacity-50 transition-colors"
                     >
-                        <FileSpreadsheet className="w-4 h-4" /> Export Excel
+                        {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />} Export Excel
                     </button>
                     <button
                         onClick={exportPDF}
-                        disabled={loading || data.length === 0}
+                        disabled={loading || exporting || data.length === 0}
                         className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 flex items-center gap-2 disabled:opacity-50 transition-colors"
                     >
-                        <FileText className="w-4 h-4" /> Export PDF
+                        {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} Export PDF
                     </button>
                 </div>
             </div>

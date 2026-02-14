@@ -45,7 +45,40 @@ Access the app at `http://localhost:3000`.
    - If using **Docker Compose**, point to the `docker-compose.yml` file.
    - If using **Nixpacks**, it will auto-detect Next.js.
 3. **Environment Variables:** detailed in step 1.
-4. **Deploy!**
+4. **Volumes:** ensure you map `/app/public/uploads` to a persistent volume.
+5. **Deploy!**
+
+---
+
+## 🛠️ Advanced Configuration
+
+### Data Persistence (Volumes)
+
+To ensure uploaded files (receipts, ticket attachments, photos) and database data persist across restarts, we use Docker volumes.
+
+- **Builds/Uploads**: `/app/public/uploads`
+- **Database**: `/var/lib/postgresql/data`
+
+If you are on **Linux**, ensure the upload directory is writable by the container user (UID 1001):
+
+```bash
+mkdir -p public/uploads
+chown -R 1001:1001 public/uploads
+```
+
+### Database Backup & Restore
+
+**Backup:**
+
+```bash
+docker exec -t nexhub-db pg_dumpall -c -U nexhub > dump_`date +%d-%m-%Y"_"%H_%M_%S`.sql
+```
+
+**Restore:**
+
+```bash
+cat your_dump.sql | docker exec -i nexhub-db psql -U nexhub -d nexhub
+```
 
 ## Updates
 
@@ -56,5 +89,6 @@ To update the application:
 
 ## Troubleshooting
 
-- **Database Connection:** Ensure `DATABASE_URL` is correct and reachable from inside the Docker container.
-- **Image Optimization:** We use `sharp` for image optimization. If images fail to load, check the logs for errors related to `sharp` or memory limits.
+- **Database Connection:** Ensure `DATABASE_URL` is correct. Docker container name `postgres` resolves within the network.
+- **Image Optimization:** We use `sharp` for image optimization. If images fail to load, ensure `public/uploads` is accessible.
+- **Permission Denied:** If uploads fail, check folder permissions (see Advanced Configuration).

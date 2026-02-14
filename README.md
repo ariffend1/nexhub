@@ -59,13 +59,14 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Core Modules
 
 - ✅ **Ticket Management** - Full lifecycle tracking with Kanban board
-- ✅ **Asset Management** - Hardware/Software inventory with QR codes
-- ✅ **Inventory System** - Stock tracking with adjustment approvals
+- ✅ **Asset Management** - Hardware/Software inventory with QR codes & Labels
+- ✅ **Directory System** - Internal IT contacts with Category Management
+- ✅ **Inventory System** - Stock tracking with adjustment approvals & alerts
 - ✅ **Task Management** - Kanban-style task board with checklists
 - ✅ **Purchase Requests** - Procurement workflow with approvals
 - ✅ **Knowledge Base** - Internal documentation
-- ✅ **Calendar View** - Visual timeline of tasks and tickets
-- ✅ **Analytics Dashboard** - Charts and insights
+- ✅ **Calendar View** - Visual timeline of tasks, tickets, and maintenance
+- ✅ **Analytics & Reporting** - Detailed stats and PDF/Excel exports
 
 ### Administration
 
@@ -84,9 +85,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Export Options
 
-- ✅ Excel export (Tickets, Assets, Inventory)
-- ✅ PDF export (Tickets)
-- ✅ QR Code download (Assets)
+- ✅ Excel export (Tickets, Assets, Inventory, Directory)
+- ✅ PDF export (Tickets, Reports)
+- ✅ QR Code download (Assets - PNG/PDF for Niimbot/XPrinter)
 
 ---
 

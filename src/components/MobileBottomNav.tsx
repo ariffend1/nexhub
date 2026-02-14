@@ -2,13 +2,13 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Home, Box, QrCode, Wrench, Menu } from 'lucide-react'
+import { Home, Box, QrCode, Wrench, Menu, Globe, FileText, ShoppingCart, Users, BarChart2 } from 'lucide-react'
 import { useState } from 'react'
 
 const mobileNavItems = [
     { name: 'Home', href: '/dashboard', icon: Home },
     { name: 'Assets', href: '/dashboard/assets', icon: Box },
-    { name: 'Checkout', href: '/dashboard/equipment-checkout/scan', icon: QrCode },
+    { name: 'Scan', href: '/dashboard/equipment-checkout/scan', icon: QrCode },
     { name: 'Maint.', href: '/dashboard/maintenance', icon: Wrench },
     { name: 'More', href: '#', icon: Menu, isMenu: true },
 ]
@@ -60,19 +60,23 @@ export default function MobileBottomNav() {
                     onClick={() => setShowMenu(false)}
                 >
                     <div
-                        className="absolute bottom-16 left-0 right-0 bg-white rounded-t-2xl p-4 animate-slide-up"
+                        className="absolute bottom-16 left-0 right-0 bg-white rounded-t-2xl p-4 animate-slide-up max-h-[80vh] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="grid grid-cols-4 gap-4">
                             {[
-                                { name: 'Tickets', href: '/dashboard/tickets', emoji: '🎫' },
+                                { name: 'Support', href: '/dashboard/tickets', emoji: '🎫' },
                                 { name: 'Tasks', href: '/dashboard/tasks', emoji: '✅' },
-                                { name: 'Calendar', href: '/dashboard/calendar', emoji: '📅' },
+                                { name: 'Directory', href: '/dashboard/directory', emoji: '🌐' },
                                 { name: 'Inventory', href: '/dashboard/inventory', emoji: '📦' },
-                                { name: 'Knowledge', href: '/dashboard/kb', emoji: '📚' },
+                                { name: 'Reports', href: '/dashboard/reports', emoji: '📑' },
+                                { name: 'Purchase', href: '/dashboard/purchase-requests', emoji: '🛒' },
                                 { name: 'Analytics', href: '/dashboard/analytics', emoji: '📊' },
+                                { name: 'Calendar', href: '/dashboard/calendar', emoji: '📅' },
+                                { name: 'Users', href: '/dashboard/admin/users', emoji: '👥' },
                                 { name: 'Settings', href: '/dashboard/settings', emoji: '⚙️' },
-                                { name: 'Checkout', href: '/dashboard/equipment-checkout', emoji: '📋' },
+                                { name: 'Detail', href: '/dashboard/equipment-checkout', emoji: '📋' },
+                                { name: 'KB', href: '/dashboard/kb', emoji: '📚' },
                             ].map((item) => (
                                 <Link
                                     key={item.name}
@@ -81,7 +85,7 @@ export default function MobileBottomNav() {
                                     className="flex flex-col items-center justify-center p-3 rounded-xl hover:bg-slate-100"
                                 >
                                     <span className="text-2xl mb-1">{item.emoji}</span>
-                                    <span className="text-xs text-slate-600">{item.name}</span>
+                                    <span className="text-xs text-slate-600 text-center leading-tight">{item.name}</span>
                                 </Link>
                             ))}
                         </div>

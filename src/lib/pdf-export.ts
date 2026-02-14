@@ -1,4 +1,4 @@
-import jsPDF from 'jspdf'
+import jsPDF, { GState } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 
 interface TicketData {
@@ -48,7 +48,7 @@ export function generatePDFReport(tickets: TicketData[]) {
         doc.setTextColor(200, 200, 200)
         doc.setFontSize(40)
         doc.saveGraphicsState()
-        doc.setGState(new (doc as any).GState({ opacity: 0.2 }))
+        doc.setGState(new GState({ opacity: 0.2 }))
         doc.text('CONFIDENTIAL - NexHub', 40, doc.internal.pageSize.height / 2, {
             angle: 45,
             align: 'left'

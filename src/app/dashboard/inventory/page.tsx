@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation'
 import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
 import { HelpButton } from '@/components/HelpButton'
 
+import { toast } from 'sonner'
+
 interface InventoryItem {
     id: string
     name: string
@@ -19,6 +21,9 @@ interface InventoryItem {
     isVerified: boolean
     createdAt: string
 }
+// ... (existing code omitted) ...
+
+
 
 export default function InventoryPage() {
     const { data: session, status } = useSession()
@@ -496,7 +501,7 @@ export default function InventoryPage() {
                                         Cancel
                                     </button>
                                     <button
-                                        onClick={() => {
+                                        onClick={async () => {
                                             let filtered = items
                                             if (startDate) {
                                                 filtered = filtered.filter(i => new Date(i.createdAt) >= new Date(startDate))
@@ -517,8 +522,15 @@ export default function InventoryPage() {
                                                 location: i.location || '',
                                                 created_at: new Date(i.createdAt).toLocaleDateString()
                                             }))
-                                            exportToExcel(exportData, ExportConfigs.inventory)
-                                            setIsExportModalOpen(false)
+
+                                            try {
+                                                await exportToExcel(exportData, ExportConfigs.inventory)
+                                                toast.success('Inventory exported successfully')
+                                                setIsExportModalOpen(false)
+                                            } catch (error) {
+                                                console.error('Export failed', error)
+                                                toast.error('Failed to export inventory')
+                                            }
                                         }}
                                         className="px-5 py-2.5 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/30 flex items-center"
                                     >
