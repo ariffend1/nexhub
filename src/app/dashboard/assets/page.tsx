@@ -72,7 +72,7 @@ export default function AssetsPage() {
         try {
             const [brandsRes, typesRes, locationsRes] = await Promise.all([
                 fetch('/api/master-data?type=BRAND'),
-                fetch('/api/master-data?type=ASSET_TYPE'),
+                fetch('/api/master-data?type=ASSET_CATEGORY'),
                 fetch('/api/master-data?type=LOCATION')
             ])
             const [brandsData, typesData, locationsData] = await Promise.all([
