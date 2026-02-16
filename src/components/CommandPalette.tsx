@@ -1,120 +1,125 @@
-'use client'
+"use client"
 
-import { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { Search, X, Ticket, Package, Users, Settings, BarChart3, Calendar, MessageSquare, Wrench, FileText, Home } from 'lucide-react'
-
-interface Command {
-    id: string
-    label: string
-    icon: React.ReactNode
-    action: () => void
-    keywords: string[]
-}
+import * as React from "react"
+import { useRouter } from "next/navigation"
+import { Command } from "cmdk"
+import {
+    Calculator, Calendar, CreditCard, Settings, Smile, User,
+    Search, Box, FileText, ShoppingCart, Users, Wrench,
+    LogOut, Moon, Sun, Laptop, QrCode
+} from "lucide-react"
+import { useTheme } from "next-themes"
 
 export default function CommandPalette() {
-    const [isOpen, setIsOpen] = useState(false)
-    const [query, setQuery] = useState('')
+    const [open, setOpen] = React.useState(false)
     const router = useRouter()
+    const { setTheme } = useTheme()
 
-    const commands: Command[] = [
-        { id: 'dashboard', label: 'Go to Dashboard', icon: <Home className="w-4 h-4" />, action: () => router.push('/dashboard'), keywords: ['home', 'main'] },
-        { id: 'tickets', label: 'View Tickets', icon: <Ticket className="w-4 h-4" />, action: () => router.push('/dashboard/tickets'), keywords: ['support', 'helpdesk'] },
-        { id: 'new-ticket', label: 'Create New Ticket', icon: <Ticket className="w-4 h-4" />, action: () => router.push('/dashboard/tickets?new=true'), keywords: ['add', 'create', 'support'] },
-        { id: 'assets', label: 'View Assets', icon: <Package className="w-4 h-4" />, action: () => router.push('/dashboard/assets'), keywords: ['equipment', 'inventory'] },
-        { id: 'checkout', label: 'Equipment Checkout', icon: <Wrench className="w-4 h-4" />, action: () => router.push('/dashboard/equipment-checkout'), keywords: ['scan', 'borrow'] },
-        { id: 'scan', label: 'Scan QR Code', icon: <Search className="w-4 h-4" />, action: () => router.push('/dashboard/equipment-checkout/scan'), keywords: ['qr', 'camera'] },
-        { id: 'users', label: 'User Management', icon: <Users className="w-4 h-4" />, action: () => router.push('/dashboard/users'), keywords: ['admin', 'people'] },
-        { id: 'analytics', label: 'Analytics', icon: <BarChart3 className="w-4 h-4" />, action: () => router.push('/dashboard/analytics'), keywords: ['reports', 'charts'] },
-        { id: 'calendar', label: 'Calendar', icon: <Calendar className="w-4 h-4" />, action: () => router.push('/dashboard/calendar'), keywords: ['schedule', 'events'] },
-        { id: 'chat', label: 'Chat Support', icon: <MessageSquare className="w-4 h-4" />, action: () => router.push('/dashboard/chat'), keywords: ['help', 'message'] },
-        { id: 'kb', label: 'Knowledge Base', icon: <FileText className="w-4 h-4" />, action: () => router.push('/dashboard/kb'), keywords: ['docs', 'articles'] },
-        { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" />, action: () => router.push('/dashboard/settings'), keywords: ['config', 'preferences'] },
-    ]
-
-    const filteredCommands = commands.filter(cmd => {
-        const searchLower = query.toLowerCase()
-        return cmd.label.toLowerCase().includes(searchLower) ||
-            cmd.keywords.some(k => k.includes(searchLower))
-    })
-
-    const handleKeyDown = useCallback((e: KeyboardEvent) => {
-        // Ctrl+K or Cmd+K to open
-        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-            e.preventDefault()
-            setIsOpen(prev => !prev)
+    React.useEffect(() => {
+        const down = (e: KeyboardEvent) => {
+            if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault()
+                setOpen((open) => !open)
+            }
         }
-        // Escape to close
-        if (e.key === 'Escape') {
-            setIsOpen(false)
-        }
+
+        document.addEventListener("keydown", down)
+        return () => document.removeEventListener("keydown", down)
     }, [])
 
-    useEffect(() => {
-        document.addEventListener('keydown', handleKeyDown)
-        return () => document.removeEventListener('keydown', handleKeyDown)
-    }, [handleKeyDown])
-
-    const executeCommand = (cmd: Command) => {
-        cmd.action()
-        setIsOpen(false)
-        setQuery('')
-    }
-
-    if (!isOpen) return null
+    const runCommand = React.useCallback((command: () => void) => {
+        setOpen(false)
+        command()
+    }, [])
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh]">
-            {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsOpen(false)} />
-
-            {/* Modal */}
-            <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden">
-                {/* Search Input */}
-                <div className="flex items-center gap-3 p-4 border-b border-slate-100">
-                    <Search className="w-5 h-5 text-slate-400" />
-                    <input
-                        type="text"
+        <Command.Dialog
+            open={open}
+            onOpenChange={setOpen}
+            label="Global Command Menu"
+            className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-start justify-center pt-[20vh]"
+        >
+            <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                <div className="flex items-center border-b border-slate-100 dark:border-slate-800 px-3">
+                    <Search className="w-5 h-5 text-slate-400 mr-2" />
+                    <Command.Input
                         placeholder="Type a command or search..."
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        className="flex-1 text-lg outline-none placeholder:text-slate-400"
-                        autoFocus
+                        className="w-full h-14 bg-transparent outline-none text-slate-800 dark:text-slate-100 placeholder:text-slate-400 text-lg"
                     />
-                    <button onClick={() => setIsOpen(false)} className="p-1 hover:bg-slate-100 rounded">
-                        <X className="w-5 h-5 text-slate-400" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                        <kbd className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-500 font-mono">ESC</kbd>
+                    </div>
                 </div>
 
-                {/* Commands List */}
-                <div className="max-h-80 overflow-y-auto p-2">
-                    {filteredCommands.length === 0 ? (
-                        <p className="text-center text-slate-500 py-8">No commands found</p>
-                    ) : (
-                        filteredCommands.map((cmd, index) => (
-                            <button
-                                key={cmd.id}
-                                onClick={() => executeCommand(cmd)}
-                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-50 text-left transition-colors ${index === 0 ? 'bg-blue-50' : ''}`}
-                            >
-                                <span className="text-slate-500">{cmd.icon}</span>
-                                <span className="font-medium text-slate-900">{cmd.label}</span>
-                            </button>
-                        ))
-                    )}
-                </div>
+                <Command.List className="max-h-[60vh] overflow-y-auto p-2 scroll-py-2">
+                    <Command.Empty className="py-6 text-center text-sm text-slate-500">
+                        No results found.
+                    </Command.Empty>
 
-                {/* Footer */}
-                <div className="flex items-center justify-between px-4 py-2 bg-slate-50 text-xs text-slate-500 border-t border-slate-100">
-                    <span>↵ to select</span>
-                    <span>esc to close</span>
-                    <span className="flex items-center gap-1">
-                        <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px]">⌘</kbd>
-                        <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px]">K</kbd>
-                        to toggle
-                    </span>
-                </div>
+                    <Command.Group heading="Suggestions" className="text-xs font-medium text-slate-400 mb-2 px-2">
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard/assets'))}>
+                            <Box className="w-4 h-4 mr-2" />
+                            <span>Go to Assets</span>
+                        </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard/inventory'))}>
+                            <ClipboardList className="w-4 h-4 mr-2" />
+                            <span>Go to Inventory</span>
+                        </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard/equipment-checkout/scan'))}>
+                            <QrCode className="w-4 h-4 mr-2" />
+                            <span>Scan QR Code</span>
+                        </CommandItem>
+                    </Command.Group>
+
+                    <Command.Group heading="Pages" className="text-xs font-medium text-slate-400 mb-2 px-2">
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard'))}>
+                            <LayoutDashboard className="w-4 h-4 mr-2" />
+                            <span>Dashboard</span>
+                        </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard/tickets'))}>
+                            <Ticket className="w-4 h-4 mr-2" />
+                            <span>Help Desk Tickets</span>
+                        </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard/reports'))}>
+                            <FileText className="w-4 h-4 mr-2" />
+                            <span>Reports & Exports</span>
+                        </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard/settings'))}>
+                            <Settings className="w-4 h-4 mr-2" />
+                            <span>System Settings</span>
+                        </CommandItem>
+                    </Command.Group>
+
+                    <Command.Group heading="Quick Actions" className="text-xs font-medium text-slate-400 mb-2 px-2">
+                        <CommandItem onSelect={() => runCommand(() => router.push('/dashboard/assets/new'))}>
+                            <PlusCircle className="w-4 h-4 mr-2" />
+                            <span>Add New Asset</span>
+                        </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => setTheme("light"))}>
+                            <Sun className="w-4 h-4 mr-2" />
+                            <span>Theme: Light</span>
+                        </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => setTheme("dark"))}>
+                            <Moon className="w-4 h-4 mr-2" />
+                            <span>Theme: Dark</span>
+                        </CommandItem>
+                    </Command.Group>
+                </Command.List>
             </div>
-        </div>
+        </Command.Dialog>
     )
 }
+
+function CommandItem({ children, onSelect }: { children: React.ReactNode, onSelect?: () => void }) {
+    return (
+        <Command.Item
+            onSelect={onSelect}
+            className="flex items-center px-4 py-3 rounded-lg text-sm text-slate-700 dark:text-slate-300 aria-selected:bg-blue-50 aria-selected:text-blue-600 dark:aria-selected:bg-blue-900/30 dark:aria-selected:text-blue-400 cursor-pointer transition-colors"
+        >
+            {children}
+        </Command.Item>
+    )
+}
+
+// Additional icons needed for imports
+import { LayoutDashboard, Ticket, PlusCircle, ClipboardList } from "lucide-react"

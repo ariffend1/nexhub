@@ -5,6 +5,8 @@ import MobileBottomNav from '@/components/MobileBottomNav'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 import { ChatWidget } from '@/components/chat/ChatWidget'
 
+import CommandPalette from '@/components/CommandPalette'
+
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
@@ -22,6 +24,7 @@ export default async function DashboardLayout({
 
     return (
         <MaintenanceGuard>
+            <CommandPalette />
             <ServiceWorkerRegister />
             <div className="flex h-screen bg-slate-100 print:bg-white">
                 {/* Sidebar - hidden on mobile */}

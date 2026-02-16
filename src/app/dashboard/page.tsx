@@ -261,6 +261,12 @@ interface AdminStats {
         telegram: boolean
         whatsapp: boolean
     }
+    upcomingMaintenance: {
+        id: string
+        title: string
+        scheduledDate: Date
+        asset: { name: string; location: string }
+    }[]
 }
 
 async function getAdminStats(): Promise<AdminStats> {
@@ -288,7 +294,8 @@ async function getAdminStats(): Promise<AdminStats> {
         overdueTasks,
         systemSettings,
         unverifiedAssets,
-        unverifiedInventory
+        unverifiedInventory,
+        maintenanceSchedules
     ] = await Promise.all([
         prisma.$queryRaw`SELECT 1`.catch(() => null),
         prisma.asset.aggregate({ _sum: { price: true } }),
@@ -310,7 +317,21 @@ async function getAdminStats(): Promise<AdminStats> {
         prisma.task.count({ where: { status: { not: 'DONE' }, dueDate: { lt: new Date() } } }),
         (prisma as any).systemSettings.findMany().catch(() => []),
         prisma.asset.count({ where: { isVerified: false } }),
-        prisma.inventory.count({ where: { isVerified: false } })
+        prisma.inventory.count({ where: { isVerified: false } }),
+        prisma.maintenanceSchedule.findMany({
+            where: {
+                isActive: true,
+                scheduledDate: {
+                    gte: new Date(),
+                    lte: new Date(new Date().setDate(new Date().getDate() + 7))
+                }
+            },
+            include: {
+                asset: { select: { name: true, location: true } }
+            },
+            orderBy: { scheduledDate: 'asc' },
+            take: 5
+        })
     ])
 
     const dbStatus = !!dbPing
@@ -394,7 +415,8 @@ async function getAdminStats(): Promise<AdminStats> {
         integrationStatus: {
             telegram: getVal('telegram_enabled'),
             whatsapp: getVal('whatsapp_enabled')
-        }
+        },
+        upcomingMaintenance: maintenanceSchedules
     }
 }
 
@@ -429,7 +451,7 @@ export default async function DashboardPage() {
 import {
     Shield, ShieldAlert, Zap, DollarSign, Users, FileText, Server, Cpu,
     Database, MessageSquare, History, Globe, Activity, Plus, Box,
-    ShoppingCart, AlertTriangle, ClipboardList, CheckSquare, CheckCircle
+    ShoppingCart, AlertTriangle, ClipboardList, CheckSquare, CheckCircle, MapPin
 } from 'lucide-react'
 import { TicketTrendChart } from '@/components/TicketTrendChart'
 
@@ -644,6 +666,50 @@ function AdminDashboard({ stats, role }: { stats: AdminStats, role: string }) {
 
                     <div className="flex-1 min-h-[300px] w-full mt-4">
                         <TicketTrendChart data={stats.trendAnalytics} />
+                    </div>
+                </div>
+
+                {/* Maintenance Radar Widget - New */}
+                <div className="bg-white/80 dark:bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col hover:shadow-lg transition-all duration-300">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-900 flex items-center gap-2">
+                            <Wrench className="w-5 h-5 text-orange-400" />
+                            Maintenance Radar
+                        </h2>
+                        <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">Next 7 Days</span>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto max-h-[350px] custom-scrollbar space-y-4">
+                        {stats.upcomingMaintenance.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center h-full text-center py-8 opacity-60">
+                                <CheckCircle className="w-12 h-12 text-green-400 mb-2" />
+                                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">All Systems Go!</p>
+                                <p className="text-xs text-slate-500">No maintenance scheduled for this week.</p>
+                            </div>
+                        ) : (
+                            stats.upcomingMaintenance.map((m) => (
+                                <div key={m.id} className="flex gap-3 items-start group">
+                                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-900/20 text-orange-500 flex items-center justify-center border border-orange-100 dark:border-orange-900/50">
+                                        <Clock className="w-5 h-5" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex justify-between items-start">
+                                            <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate pr-2 group-hover:text-orange-600 transition-colors">
+                                                {m.asset.name}
+                                            </h4>
+                                            <span className="text-[10px] font-medium px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded">
+                                                {new Date(m.scheduledDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-slate-500 truncate mb-1">{m.title}</p>
+                                        <div className="flex items-center gap-1.5">
+                                            <MapPin className="w-3 h-3 text-slate-400" />
+                                            <span className="text-[10px] text-slate-500 font-medium truncate">{m.asset.location}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
                     </div>
                 </div>
 
