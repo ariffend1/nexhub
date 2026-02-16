@@ -24,6 +24,7 @@ interface Asset {
 }
 
 export default function AssetsPage() {
+    // Force rebuild: Fix dropdown category
     const { data: session, status } = useSession()
     const router = useRouter()
     const [assets, setAssets] = useState<Asset[]>([])
