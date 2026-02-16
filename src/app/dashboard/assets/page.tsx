@@ -182,7 +182,7 @@ export default function AssetsPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Assets Management</h1>
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Assets Management (v2)</h1>
                     <HelpButton pageKey="assets" />
                 </div>
                 <p className="text-slate-500 mt-1">Manage hardware and software inventory.</p>
