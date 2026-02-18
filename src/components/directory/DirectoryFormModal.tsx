@@ -9,6 +9,7 @@ interface DirectoryCategory {
     name: string
     icon: string
     color: string
+    visibility?: string
 }
 
 interface DirectoryEntry {

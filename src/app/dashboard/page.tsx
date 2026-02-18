@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { Ticket, BarChart3, Trophy, Clock } from 'lucide-react'
+import { Ticket, BarChart3, Trophy, Clock, Wrench } from 'lucide-react'
 import { DashboardRefresh } from '@/components/DashboardRefresh'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'

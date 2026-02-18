@@ -17,6 +17,7 @@ interface DirectoryCategory {
     icon: string
     color: string
     order: number
+    visibility: string
     _count?: { entries: number }
 }
 

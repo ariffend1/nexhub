@@ -142,7 +142,7 @@ export default function AssetDetailPage() {
     const [printMode, setPrintMode] = useState<'NIIMBOT_15x30' | 'NIIMBOT_CABLE' | 'DESKTOP_50x30'>('DESKTOP_50x30')
 
     const handlePrintDesktop = useReactToPrint({
-        content: () => labelRefDesktop.current,
+        contentRef: labelRefDesktop,
         documentTitle: `Asset-${asset?.serialNumber || 'Label'}`,
     })
 

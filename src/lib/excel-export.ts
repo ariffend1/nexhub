@@ -1,3 +1,9 @@
+interface ExportOptions {
+    filename: string
+    sheetName?: string
+    columns: { header: string; key: string; width?: number }[]
+}
+
 /**
  * Export data to Excel format (client-side)
  */

@@ -61,11 +61,46 @@ model Asset {
   ReplacementRequest_ReplacementRequest_assetIdToAsset    ReplacementRequest[]  @relation("ReplacementRequest_assetIdToAsset")
   ReplacementRequest_ReplacementRequest_newAssetIdToAsset ReplacementRequest[]  @relation("ReplacementRequest_newAssetIdToAsset")
   tickets                                                 Ticket[]
+  assetComponentHistoryAsParent                           AssetComponentHistory[] @relation("ComponentHistoryAsset")
+  assetComponentHistoryAsComponent                        AssetComponentHistory[] @relation("ComponentHistoryComponent")
+  assetMaintenanceLogs                                    AssetMaintenanceLog[]
 
   @@index([location])
   @@index([parentAssetId])
   @@index([serialNumber])
   @@index([status])
+}
+
+model AssetComponentHistory {
+  id            String   @id @default(cuid())
+  assetId       String
+  componentId   String
+  action        String   // LINKED, UNLINKED
+  note          String?
+  performedById String
+  createdAt     DateTime @default(now())
+  asset         Asset    @relation("ComponentHistoryAsset", fields: [assetId], references: [id], onDelete: Cascade)
+  component     Asset    @relation("ComponentHistoryComponent", fields: [componentId], references: [id], onDelete: Cascade)
+  performedBy   User     @relation("AssetComponentHistoryPerformedBy", fields: [performedById], references: [id])
+
+  @@index([assetId])
+  @@index([componentId])
+}
+
+model AssetMaintenanceLog {
+  id         String   @id @default(cuid())
+  assetId    String
+  itemName   String
+  action     String   // REPLACED, ADDED, REMOVED
+  reason     String?
+  cost       Decimal? @db.Decimal(15, 2)
+  loggedById String
+  createdAt  DateTime @default(now())
+  asset      Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  loggedBy   User     @relation("AssetMaintenanceLogLoggedBy", fields: [loggedById], references: [id])
+
+  @@index([assetId])
+  @@index([createdAt])
 }
 
 model AssignedAsset {
@@ -678,6 +713,8 @@ model User {
   Ticket_Ticket_assigneeIdToUser                                    Ticket[]                 @relation("Ticket_assigneeIdToUser")
   Ticket_Ticket_reporterIdToUser                                    Ticket[]                 @relation("Ticket_reporterIdToUser")
   WorkNote                                                          WorkNote[]
+  AssetComponentHistory                                             AssetComponentHistory[]  @relation("AssetComponentHistoryPerformedBy")
+  AssetMaintenanceLog                                               AssetMaintenanceLog[]    @relation("AssetMaintenanceLogLoggedBy")
 }
 
 model WorkNote {
