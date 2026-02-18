@@ -1,6 +1,7 @@
 {
     "name": "NexHub - IT Operations Platform",
     "short_name": "NexHub",
+    "id": "/nexhub",
     "description": "IT Operations Platform for asset tracking, tickets, and equipment checkout",
     "start_url": "/dashboard",
     "display": "standalone",

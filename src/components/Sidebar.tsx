@@ -6,7 +6,7 @@ import {
     LayoutDashboard, Box, Boxes, Ticket, CheckSquare, LogOut, User, Settings,
     Calendar, BarChart2, Book, Package, ShoppingCart, Database, ClipboardCheck,
     Wrench, MessageCircle, ArrowLeftRight, PackagePlus, ChevronDown, ChevronRight,
-    LifeBuoy, Layers, FileText, PackageCheck, Globe, Users
+    LifeBuoy, Layers, FileText, PackageCheck, Globe, Users, Activity, QrCode
 } from 'lucide-react'
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
@@ -39,6 +39,7 @@ const navigation: NavItem[] = [
     { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart2, key: 'analytics' },
     { name: 'Reports', href: '/dashboard/reports', icon: FileText, key: 'reports' },
     { name: 'Users', href: '/dashboard/admin/users', icon: Users, key: 'users' },
+    { name: 'Audit Log', href: '/dashboard/admin/audit', icon: Activity, key: 'audit' },
     { name: 'Calendar', href: '/dashboard/calendar', icon: Calendar, key: 'calendar' },
     {
         name: 'Support',
@@ -56,6 +57,7 @@ const navigation: NavItem[] = [
         key: 'assets',
         children: [
             { name: 'Daftar Aset', href: '/dashboard/assets', icon: Boxes, key: 'asset-list' },
+            { name: 'Scan Asset', href: '/dashboard/assets/scan', icon: QrCode, key: 'scan-asset' },
             { name: 'Checkouts', href: '/dashboard/equipment-checkout', icon: ClipboardCheck, key: 'checkouts' },
             { name: 'Maintenance', href: '/dashboard/maintenance', icon: Wrench, key: 'maintenance' },
         ]

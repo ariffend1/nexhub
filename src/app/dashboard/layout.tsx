@@ -3,6 +3,7 @@ import { Header } from '@/components/Header'
 import MaintenanceGuard from '@/components/MaintenanceGuard'
 import MobileBottomNav from '@/components/MobileBottomNav'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
+import PWAInstallPrompt from '@/components/PWAInstallPrompt'
 import { ChatWidget } from '@/components/chat/ChatWidget'
 
 import CommandPalette from '@/components/CommandPalette'
@@ -42,6 +43,8 @@ export default async function DashboardLayout({
             </div>
             {/* Mobile Bottom Navigation */}
             <MobileBottomNav />
+            {/* PWA Install Prompt */}
+            <PWAInstallPrompt />
             {/* Chat Widget */}
             <ChatWidget />
         </MaintenanceGuard>
