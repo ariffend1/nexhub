@@ -135,6 +135,15 @@ export async function DELETE(request: Request) {
     }
 
     try {
+        // Delete related records first to avoid foreign key constraints
+        // We delete them because this is a hard delete of the inventory item.
+        // For audit purposes in a real prod env, we might want soft delete, but here we follow the hard delete pattern.
+        await prisma.inventoryTransaction.deleteMany({ where: { inventoryId: id } })
+        await prisma.stockAdjustmentRequest.deleteMany({ where: { inventoryId: id } })
+        await prisma.stockOpnameItem.deleteMany({ where: { inventoryId: id } })
+        await prisma.partRequest.deleteMany({ where: { inventoryId: id } })
+        await prisma.stockRequest.deleteMany({ where: { inventoryId: id } })
+
         const item = await prisma.inventory.delete({ where: { id } })
 
         await logActivity(user.id, 'DELETE_INVENTORY', `Deleted inventory item ${item.name}`)

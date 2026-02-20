@@ -121,12 +121,13 @@ export default function LoginPage() {
                             <div className="space-y-5">
                                 {/* Email Input */}
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+                                    <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
                                     <div className="relative group">
                                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                             <Mail className="h-5 w-5 text-slate-500 group-focus-within:text-cyan-400 transition-colors" />
                                         </div>
                                         <input
+                                            id="email"
                                             type="email"
                                             name="email"
                                             required
@@ -140,12 +141,13 @@ export default function LoginPage() {
 
                                 {/* Password Input */}
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                                    <label htmlFor="password" className="block text-sm font-medium text-slate-300 mb-2">Password</label>
                                     <div className="relative group">
                                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                             <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-cyan-400 transition-colors" />
                                         </div>
                                         <input
+                                            id="password"
                                             type="password"
                                             name="password"
                                             required

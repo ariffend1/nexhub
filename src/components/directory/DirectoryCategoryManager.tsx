@@ -37,13 +37,23 @@ export default function DirectoryCategoryManager({ isOpen, onClose, categories, 
                 body: JSON.stringify(newCategory),
             })
 
-            if (!res.ok) throw new Error('Failed to create category')
+            if (!res.ok) {
+                const text = await res.text()
+                let data
+                try {
+                    data = JSON.parse(text)
+                } catch {
+                    data = { error: text || 'Unknown error' }
+                }
+                throw new Error(data.error || 'Failed to create category')
+            }
 
             toast.success('Category created')
             setNewCategory({ name: '', visibility: 'PUBLIC', color: '#6B7280' })
             onUpdate()
-        } catch (error) {
-            toast.error('Failed to create category')
+        } catch (error: any) {
+            console.error('Create category error:', error)
+            toast.error(error.message || 'Failed to create category')
         } finally {
             setLoading(false)
         }
@@ -141,8 +151,8 @@ export default function DirectoryCategoryManager({ isOpen, onClose, categories, 
                                 <button
                                     onClick={() => handleDelete(cat.id, cat._count?.entries || 0)}
                                     className={`p-2 rounded-lg transition-colors ${(cat._count?.entries || 0) > 0
-                                            ? 'text-slate-300 cursor-not-allowed'
-                                            : 'text-slate-400 hover:text-red-600 hover:bg-red-50'
+                                        ? 'text-slate-300 cursor-not-allowed'
+                                        : 'text-slate-400 hover:text-red-600 hover:bg-red-50'
                                         }`}
                                     title={(cat._count?.entries || 0) > 0 ? "Cannot delete non-empty category" : "Delete"}
                                 >

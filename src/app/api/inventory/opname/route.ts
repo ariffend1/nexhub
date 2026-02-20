@@ -21,11 +21,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
     const session = await getServerSession(authOptions)
-    console.log('Opname POST Session:', JSON.stringify(session, null, 2)) // DEBUG
 
     if (!session || (session.user.role !== 'MANAGER' && session.user.role !== 'SUPER_ADMIN')) {
-        console.log('Unauthorized Opname Attempt. Role:', session?.user?.role) // DEBUG
-        return NextResponse.json({ error: `Unauthorized. Your role is: ${session?.user?.role || 'None'}` }, { status: 403 })
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 
     try {

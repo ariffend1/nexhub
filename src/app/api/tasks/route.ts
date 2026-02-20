@@ -21,7 +21,12 @@ export async function GET() {
             include: {
                 assignee: { select: { id: true, name: true } },
                 createdBy: { select: { id: true, name: true } },
-                checklists: true
+                checklists: true,
+                PartRequest: {
+                    include: {
+                        Inventory: true
+                    }
+                }
             },
             orderBy: { createdAt: 'desc' }
         })
@@ -128,7 +133,14 @@ export async function PUT(request: Request) {
                     create: checklists.filter((c: any) => !c.id).map((c: any) => ({ content: c.content, isCompleted: c.isCompleted }))
                 } : undefined
             },
-            include: { checklists: true }
+            include: {
+                checklists: true,
+                PartRequest: {
+                    include: {
+                        Inventory: true
+                    }
+                }
+            }
         })
 
         await logActivity(session.user.id, 'UPDATE_TASK', `Updated task: ${task.title}. AssigneeId: ${task.assigneeId}`)

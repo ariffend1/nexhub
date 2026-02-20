@@ -8,6 +8,10 @@ async function main() {
 
     console.log('Seeding NexHub v4.3.0 modules...')
 
+    const today = new Date()
+    const nextWeek = new Date()
+    nextWeek.setDate(today.getDate() + 7)
+
     // 1. Ensure core users exist
     const manager = await prisma.user.upsert({
         where: { email: 'manager@ithub.com' },
@@ -36,20 +40,6 @@ async function main() {
     })
 
     // ...
-
-    const schedule1 = await prisma.maintenanceSchedule.upsert({
-        where: { id: 'seed-schedule-01' },
-        update: {},
-        create: {
-            id: 'seed-schedule-01',
-            assetId: server1.id,
-            title: 'Server Clean-up & Dusting',
-            description: 'General cleaning of server hardware and checking fans.',
-            frequency: 'MONTHLY',
-            scheduledDate: nextWeek,
-            notifyDaysBefore: 3,
-        },
-    })
 
     // 1.5. Seed Master Data for dropdowns
     const masterDataItems = [
@@ -98,7 +88,6 @@ async function main() {
     }
     console.log('✓ Master Data seeded')
 
-
     // 2. Add some Assets for Checkout & Maintenance
     const tool1 = await prisma.asset.upsert({
         where: { serialNumber: 'TL-FLUKE-001' },
@@ -145,6 +134,20 @@ async function main() {
         },
     })
 
+    const schedule1 = await prisma.maintenanceSchedule.upsert({
+        where: { id: 'seed-schedule-01' },
+        update: {},
+        create: {
+            id: 'seed-schedule-01',
+            assetId: server1.id,
+            title: 'Server Clean-up & Dusting',
+            description: 'General cleaning of server hardware and checking fans.',
+            frequency: 'MONTHLY',
+            scheduledDate: nextWeek,
+            notifyDaysBefore: 3,
+        },
+    })
+
     // 3. Add Inventory for Checkout
     const part1 = await prisma.inventory.upsert({
         where: { sku: 'CBL-CAT6-100' },
@@ -175,9 +178,6 @@ async function main() {
     })
 
     // 4. Add Maintenance Schedules
-    const today = new Date()
-    const nextWeek = new Date()
-    nextWeek.setDate(today.getDate() + 7)
 
 
 
@@ -224,7 +224,8 @@ async function main() {
         },
     })
 
-    // 6. Seed Directory Entries (New Module)
+    // 6. Seed Directory Entries (New Module) - DISABLED (Model missing)
+    /*
     console.log('Seeding Directory Entries...')
     const directoryData = [
         { type: 'IP_ADDRESS', value: '192.168.1.10', name: 'Printer Lobby', location: 'Lobby Utama', description: 'HP LaserJet Pro' },
@@ -247,6 +248,7 @@ async function main() {
         })
     }
     console.log('✓ Directory seeded')
+    */
 
     console.log('Seeding completed successfully!')
 }

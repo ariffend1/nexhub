@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, CheckSquare, Calendar, User, X, MoreHorizontal, LayoutGrid, List } from 'lucide-react'
+import { Plus, CheckSquare, Calendar, User, X, MoreHorizontal, LayoutGrid, List, Package, Clock, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { HelpButton } from '@/components/HelpButton'
@@ -11,6 +12,17 @@ interface ChecklistItem {
     id: string
     content: string
     isCompleted: boolean
+}
+
+interface PartRequest {
+    id: string
+    inventoryId: string
+    quantity: number
+    Inventory: {
+        name: string
+        unit: string
+        sku: string
+    }
 }
 
 interface Task {
@@ -25,6 +37,7 @@ interface Task {
     assigneeId?: string
     createdBy?: { id: string, name: string }
     checklists: ChecklistItem[]
+    PartRequest?: PartRequest[]
 }
 
 const TASK_STATUSES = ['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE']
@@ -43,13 +56,20 @@ export default function TasksPage() {
     const [filterType, setFilterType] = useState('ALL')
     const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban')
 
-    // Removed Employee redirect to allow access
-    // API will handle data filtering for Employees
-    // useEffect(() => {
-    //     if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
-    //         router.push('/dashboard')
-    //     }
-    // }, [session, status, router])
+    // Part Request State
+    const [isPartRequestModalOpen, setIsPartRequestModalOpen] = useState(false)
+    const [inventoryItems, setInventoryItems] = useState<any[]>([])
+    const [selectedPartId, setSelectedPartId] = useState('')
+    const [partQuantity, setPartQuantity] = useState(1)
+    const [requestingPart, setRequestingPart] = useState(false)
+
+    // Return/Swap State
+    const [isReturnModalOpen, setIsReturnModalOpen] = useState(false)
+    const [returnItemId, setReturnItemId] = useState('')
+    const [returnQuantity, setReturnQuantity] = useState(1)
+    const [returnCondition, setReturnCondition] = useState<'GOOD' | 'BAD' | 'REPAIR'>('GOOD')
+    const [returnNotes, setReturnNotes] = useState('')
+    const [isReturning, setIsReturning] = useState(false)
 
     useEffect(() => {
         if (status === 'authenticated') {
@@ -58,11 +78,22 @@ export default function TasksPage() {
         }
     }, [status, session])
 
+    // Effect to update editingTask when tasks list changes (to reflect added parts)
+    useEffect(() => {
+        if (editingTask) {
+            const updatedTask = tasks.find(t => t.id === editingTask.id)
+            if (updatedTask) {
+                // Only update if parts or checklists changed to avoid cursor jumps in inputs
+                // We'll trust that matching IDs is enough.
+                setEditingTask(updatedTask)
+            }
+        }
+    }, [tasks])
+
     async function fetchUsers() {
         try {
             const res = await fetch('/api/users')
             const data = await res.json()
-            // Ensure we always set an array
             setUsers(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch users')
@@ -74,7 +105,6 @@ export default function TasksPage() {
         try {
             const res = await fetch('/api/tasks')
             const data = await res.json()
-            // Ensure we always set an array, even if API returns error object
             setTasks(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch tasks')
@@ -84,7 +114,98 @@ export default function TasksPage() {
         }
     }
 
+    async function fetchInventory() {
+        try {
+            const res = await fetch('/api/inventory')
+            const data = await res.json()
+            setInventoryItems(Array.isArray(data) ? data : [])
+        } catch {
+            console.error('Failed to fetch inventory')
+        }
+    }
 
+    function openPartRequestModal() {
+        fetchInventory()
+        setIsPartRequestModalOpen(true)
+    }
+
+    function openReturnModal() {
+        fetchInventory()
+        setIsReturnModalOpen(true)
+    }
+
+    async function handleRequestPart(e: React.FormEvent) {
+        e.preventDefault()
+        if (!selectedPartId || !editingTask) return
+
+        setRequestingPart(true)
+        try {
+            const res = await fetch('/api/part-requests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    taskId: editingTask.id,
+                    inventoryId: selectedPartId,
+                    quantity: partQuantity
+                })
+            })
+
+            const result = await res.json()
+
+            if (res.ok) {
+                setIsPartRequestModalOpen(false)
+                setSelectedPartId('')
+                setPartQuantity(1)
+                toast.success('Part allocated successfully')
+                fetchTasks() // Refresh tasks to show updated parts usage
+            } else {
+                toast.error(`Failed: ${result.error}`)
+            }
+        } catch {
+            console.error('Failed to request part')
+            toast.error('Failed to request part')
+        } finally {
+            setRequestingPart(false)
+        }
+    }
+
+    async function handleReturnPart(e: React.FormEvent) {
+        e.preventDefault()
+        if (!returnItemId || !editingTask) return
+
+        setIsReturning(true)
+        try {
+            const res = await fetch('/api/inventory/return', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    taskId: editingTask.id,
+                    inventoryId: returnItemId,
+                    quantity: returnQuantity,
+                    condition: returnCondition,
+                    notes: returnNotes
+                })
+            })
+
+            const result = await res.json()
+
+            if (res.ok) {
+                setIsReturnModalOpen(false)
+                setReturnItemId('')
+                setReturnQuantity(1)
+                setReturnNotes('')
+                toast.success(returnCondition === 'GOOD' ? 'Item Restocked' : returnCondition === 'REPAIR' ? 'Sent for Repair' : 'Item Disposed')
+                fetchTasks()
+            } else {
+                toast.error(`Failed: ${result.error}`)
+            }
+        } catch {
+            console.error('Failed to process return')
+            toast.error('Failed to process return')
+        } finally {
+            setIsReturning(false)
+        }
+    }
 
     const handleAddChecklistItem = () => {
         if (checklistItemInput.trim()) {
@@ -98,7 +219,6 @@ export default function TasksPage() {
     }
 
     async function handleToggleChecklist(taskId: string, itemId: string, isCompleted: boolean) {
-        // Optimistic update
         setTasks(tasks.map(t => {
             if (t.id === taskId) {
                 return {
@@ -120,7 +240,6 @@ export default function TasksPage() {
         try {
             const res = await fetch(`/api/tasks?id=${id}`, { method: 'DELETE' })
             if (res.ok) {
-                // Optimistic update - remove from UI immediately
                 setTasks(tasks.filter(t => t.id !== id))
             } else {
                 const error = await res.json()
@@ -134,7 +253,6 @@ export default function TasksPage() {
 
     async function handleQuickStatusChange(id: string, newStatus: string) {
         try {
-            // Optimistic update
             setTasks(tasks.map(t => t.id === id ? { ...t, status: newStatus } : t))
 
             const res = await fetch('/api/tasks', {
@@ -144,21 +262,19 @@ export default function TasksPage() {
             })
 
             if (!res.ok) {
-                // Revert on error
                 fetchTasks()
                 const error = await res.json()
                 alert(`Failed to update status: ${error.error || 'Unknown error'}`)
             }
         } catch (error) {
             console.error('Failed to update status:', error)
-            fetchTasks() // Revert
+            fetchTasks()
         }
     }
 
     async function handleDeleteChecklistItem(taskId: string, itemId: string) {
         if (!confirm('Delete this checklist item?')) return
 
-        // Optimistic update
         setEditingTask(prev => prev ? {
             ...prev,
             checklists: prev.checklists.filter(c => c.id !== itemId)
@@ -182,7 +298,7 @@ export default function TasksPage() {
             })
         } catch (error) {
             console.error('Failed to delete checklist item', error)
-            fetchTasks() // Revert
+            fetchTasks()
         }
     }
 
@@ -533,9 +649,6 @@ export default function TasksPage() {
                                         </div>
                                     )}
 
-
-
-
                                     {/* New Items List */}
                                     {newChecklistItems.length > 0 && (
                                         <ul className="space-y-2 mb-3">
@@ -576,11 +689,232 @@ export default function TasksPage() {
                                         </button>
                                     </div>
                                 </div>
+
+                                {/* Spare Parts Section */}
+                                {editingTask && editingTask.id && (
+                                    <div className="border-t border-slate-100 pt-6">
+                                        <div className="flex justify-between items-center mb-4">
+                                            <h3 className="text-sm font-bold text-slate-700">Spare Parts & Consumables</h3>
+                                            <div className="flex gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={openReturnModal}
+                                                    className="text-xs font-bold px-3 py-1.5 bg-amber-50 text-amber-600 rounded-md hover:bg-amber-100 transition-colors flex items-center"
+                                                >
+                                                    <Clock className="w-3 h-3 mr-1" /> Return/Swap
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={openPartRequestModal}
+                                                    className="text-xs font-bold px-3 py-1.5 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors flex items-center"
+                                                >
+                                                    <Plus className="w-3 h-3 mr-1" /> Add Part
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {!editingTask.PartRequest || editingTask.PartRequest.length === 0 ? (
+                                            <p className="text-sm text-slate-400 italic mb-4">No parts used yet.</p>
+                                        ) : (
+                                            <div className="space-y-2 mb-4">
+                                                {editingTask.PartRequest.map((part) => (
+                                                    <div key={part.id} className="flex justify-between items-center bg-slate-50 p-2 rounded-md text-sm border border-slate-100">
+                                                        <div className="flex items-center gap-2">
+                                                            <Package className="w-4 h-4 text-slate-400" />
+                                                            <span className="font-medium text-slate-700">{part.Inventory.name}</span>
+                                                            <span className="text-slate-400 text-xs">({part.Inventory.sku})</span>
+                                                        </div>
+                                                        <div className="font-bold text-slate-900">
+                                                            {part.quantity} {part.Inventory.unit}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                             <div className="pt-2 flex justify-end gap-3">
                                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors">Cancel</button>
                                 <button type="submit" className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 shadow-sm transition-all">
                                     {editingTask ? 'Save Changes' : 'Create Task'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Part Request Modal */}
+            {isPartRequestModalOpen && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] p-4 animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <h3 className="font-bold text-lg text-slate-900">Request Part</h3>
+                            <button onClick={() => setIsPartRequestModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <form onSubmit={handleRequestPart} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Select Item</label>
+                                <select
+                                    value={selectedPartId}
+                                    onChange={(e) => setSelectedPartId(e.target.value)}
+                                    required
+                                    className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                >
+                                    <option value="">-- Select Item --</option>
+                                    {inventoryItems.map(item => (
+                                        <option key={item.id} value={item.id} disabled={item.quantity <= 0}>
+                                            {item.name} (Stock: {item.quantity} {item.unit})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Quantity</label>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    value={partQuantity}
+                                    onChange={(e) => setPartQuantity(parseInt(e.target.value))}
+                                    required
+                                    className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                />
+                            </div>
+                            <div className="pt-2 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsPartRequestModalOpen(false)}
+                                    className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={requestingPart}
+                                    className="px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 transition-all flex items-center"
+                                >
+                                    {requestingPart ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                                    Confirm Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Return/Disposal Modal */}
+            {isReturnModalOpen && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[70] p-4 animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <h3 className="font-bold text-lg text-slate-900">Return / Dispose / Service</h3>
+                            <button onClick={() => setIsReturnModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <form onSubmit={handleReturnPart} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Select Item used previously</label>
+                                <select
+                                    value={returnItemId}
+                                    onChange={(e) => setReturnItemId(e.target.value)}
+                                    required
+                                    className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                >
+                                    <option value="">-- Select Item to Return --</option>
+                                    {inventoryItems.map(item => (
+                                        <option key={item.id} value={item.id}>
+                                            {item.name} ({item.sku})
+                                        </option>
+                                    ))}
+                                </select>
+                                <p className="text-xs text-slate-500 mt-1">Select the broken part you are replacing.</p>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Condition</label>
+                                <div className="grid grid-cols-3 gap-3">
+                                    <label className={`cursor-pointer border rounded-lg p-3 text-center transition-all ${returnCondition === 'GOOD' ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500' : 'border-slate-200 hover:border-emerald-200'}`}>
+                                        <input
+                                            type="radio"
+                                            name="condition"
+                                            value="GOOD"
+                                            checked={returnCondition === 'GOOD'}
+                                            onChange={() => setReturnCondition('GOOD')}
+                                            className="hidden"
+                                        />
+                                        <span className="block font-bold text-sm">GOOD (Restock)</span>
+                                        <span className="text-[10px] text-slate-500">Add back</span>
+                                    </label>
+                                    <label className={`cursor-pointer border rounded-lg p-3 text-center transition-all ${returnCondition === 'REPAIR' ? 'border-orange-500 bg-orange-50 text-orange-700 ring-1 ring-orange-500' : 'border-slate-200 hover:border-orange-200'}`}>
+                                        <input
+                                            type="radio"
+                                            name="condition"
+                                            value="REPAIR"
+                                            checked={returnCondition === 'REPAIR'}
+                                            onChange={() => setReturnCondition('REPAIR')}
+                                            className="hidden"
+                                        />
+                                        <span className="block font-bold text-sm">REPAIR (Service)</span>
+                                        <span className="text-[10px] text-slate-500">To Repair</span>
+                                    </label>
+                                    <label className={`cursor-pointer border rounded-lg p-3 text-center transition-all ${returnCondition === 'BAD' ? 'border-red-500 bg-red-50 text-red-700 ring-1 ring-red-500' : 'border-slate-200 hover:border-red-200'}`}>
+                                        <input
+                                            type="radio"
+                                            name="condition"
+                                            value="BAD"
+                                            checked={returnCondition === 'BAD'}
+                                            onChange={() => setReturnCondition('BAD')}
+                                            className="hidden"
+                                        />
+                                        <span className="block font-bold text-sm">BAD (Dispose)</span>
+                                        <span className="text-[10px] text-slate-500">Log waste</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Quantity</label>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        value={returnQuantity}
+                                        onChange={(e) => setReturnQuantity(parseInt(e.target.value))}
+                                        required
+                                        className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Notes (Optional)</label>
+                                <textarea
+                                    value={returnNotes}
+                                    onChange={(e) => setReturnNotes(e.target.value)}
+                                    placeholder="Serial number, damage details, etc."
+                                    className="w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none h-20 resize-none"
+                                />
+                            </div>
+
+                            <div className="pt-2 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsReturnModalOpen(false)}
+                                    className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={isReturning}
+                                    className={`px-4 py-2 text-white font-medium rounded-md transition-all flex items-center ${returnCondition === 'GOOD' ? 'bg-emerald-600 hover:bg-emerald-700' : returnCondition === 'REPAIR' ? 'bg-orange-600 hover:bg-orange-700' : 'bg-red-600 hover:bg-red-700'}`}
+                                >
+                                    {isReturning ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                                    Confirm {returnCondition === 'GOOD' ? 'Restock' : returnCondition === 'REPAIR' ? 'Service' : 'Disposal'}
                                 </button>
                             </div>
                         </form>
@@ -602,10 +936,6 @@ function TaskCard({ task, onClick, onDelete, className = '' }: { task: Task, onC
                     {task.type}
                 </span>
                 <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                    {/* Only SUPER_ADMIN can delete tasks */}
-                    {/* We can't easily access session here without prop drilling or useSession, but since it requires client side check, we should pass it or use useSession */}
-                    {/* To avoid refactoring everything, let's use the delete handler to check/alert, OR better: assume the parent passes a prop or use useSession inside this component since it is already 'use client' file */}
-                    {/* Actually, let's simpler: check role in parent or use useSession here. Since this is in the same file as page default export, let's use useSession */}
                     <DeleteButton id={task.id} onDelete={onDelete} />
                 </div>
             </div>

@@ -88,7 +88,9 @@ export default function AssetScanPage() {
 
         // Check if BarcodeDetector API is available
         if ('BarcodeDetector' in window) {
-            const detector = new (window as unknown as { BarcodeDetector: new (options: { formats: string[] }) => { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector({ formats: ['qr_code'] })
+            const detector = new (window as unknown as { BarcodeDetector: new (options: { formats: string[] }) => { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector({
+                formats: ['qr_code', 'code_128', 'ean_13', 'upc_a', 'code_39']
+            })
 
             scanIntervalRef.current = setInterval(async () => {
                 if (!videoRef.current) return

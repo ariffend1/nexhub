@@ -1,27 +1,46 @@
 import { withAuth } from "next-auth/middleware"
 import { NextResponse } from "next/server"
 import { JWT } from "next-auth/jwt"
+import { checkRateLimit, getRateLimitResponseHeaders } from '@/lib/ratelimit'
+
+function addSecurityHeaders(response: NextResponse): NextResponse {
+    response.headers.set('X-Frame-Options', 'DENY')
+    response.headers.set('X-Content-Type-Options', 'nosniff')
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.set('X-XSS-Protection', '1; mode=block')
+    response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+    if (process.env.NODE_ENV === 'production') {
+        response.headers.set(
+            'Content-Security-Policy',
+            "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:;"
+        )
+    }
+    return response
+}
 
 export default withAuth(
     function middleware(req) {
-        const response = NextResponse.next()
+        // API Rate Limiting
+        if (req.nextUrl.pathname.startsWith('/api') && !req.nextUrl.pathname.startsWith('/api/auth')) {
+            const ip = req.ip || req.headers.get('x-forwarded-for') || 'unknown'
+            const { success, limit, remaining, reset } = checkRateLimit(ip)
 
-        // Security Headers for Production
-        response.headers.set('X-Frame-Options', 'DENY')
-        response.headers.set('X-Content-Type-Options', 'nosniff')
-        response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
-        response.headers.set('X-XSS-Protection', '1; mode=block')
-        response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+            if (!success) {
+                return new NextResponse('Too Many Requests', {
+                    status: 429,
+                    headers: getRateLimitResponseHeaders(limit, remaining, reset)
+                })
+            }
 
-        // CSP Header (adjust as needed for your app)
-        if (process.env.NODE_ENV === 'production') {
-            response.headers.set(
-                'Content-Security-Policy',
-                "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:;"
-            )
+            const response = NextResponse.next()
+            const headers = getRateLimitResponseHeaders(limit, remaining, reset)
+            Object.entries(headers).forEach(([key, value]) => {
+                response.headers.set(key, value)
+            })
+            return addSecurityHeaders(response)
         }
 
-        return response
+        return addSecurityHeaders(NextResponse.next())
     },
     {
         callbacks: {
@@ -30,12 +49,9 @@ export default withAuth(
                 const nextUrl = req.nextUrl
                 const pathname = nextUrl.pathname
 
-                console.log(`[Middleware] Checking auth for: ${pathname}, isLoggedIn: ${isLoggedIn}`)
-
                 // Dashboard protection
                 if (pathname.startsWith('/dashboard')) {
                     if (!isLoggedIn) {
-                        console.log(`[Middleware] Redirecting to login for: ${pathname}`)
                         return false
                     }
 
@@ -45,9 +61,7 @@ export default withAuth(
                         const role = userToken?.role
                         const allowedRoles = ['SUPER_ADMIN', 'ADMIN']
 
-                        // Check if role is allowed
                         if (!role || !allowedRoles.includes(role)) {
-                            console.log(`[Middleware] Access denied for ${role} to ${pathname}`)
                             return false
                         }
                     }

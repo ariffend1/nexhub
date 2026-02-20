@@ -19,6 +19,7 @@ interface InventoryItem {
     unit: string
     location?: string
     isVerified: boolean
+    quantityInService: number
     createdAt: string
 }
 // ... (existing code omitted) ...
@@ -39,6 +40,9 @@ export default function InventoryPage() {
     const [isExportModalOpen, setIsExportModalOpen] = useState(false)
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
+    const [activeTab, setActiveTab] = useState<'INVENTORY' | 'SERVICE'>('INVENTORY')
+    const [isServiceModalOpen, setIsServiceModalOpen] = useState(false)
+    const [serviceAction, setServiceAction] = useState<'FIXED' | 'FAILED'>('FIXED')
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -144,6 +148,39 @@ export default function InventoryPage() {
         }
     }
 
+    async function handleProcessService(e: React.FormEvent) {
+        e.preventDefault()
+        if (!selectedItem) return
+
+        const formData = new FormData(e.currentTarget as HTMLFormElement)
+        const quantity = formData.get('quantity')
+        const notes = formData.get('notes')
+
+        try {
+            const res = await fetch('/api/inventory/service-process', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    inventoryId: selectedItem.id,
+                    quantity,
+                    result: serviceAction,
+                    notes
+                })
+            })
+            if (res.ok) {
+                toast.success('Service processed successfully')
+                setIsServiceModalOpen(false)
+                fetchInventory()
+            } else {
+                const data = await res.json()
+                toast.error(data.error || 'Failed to process service')
+            }
+        } catch {
+            console.error('Failed to process service')
+            toast.error('Failed to process service')
+        }
+    }
+
     const filteredItems = items.filter(item =>
         item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.sku.toLowerCase().includes(searchTerm.toLowerCase())
@@ -193,6 +230,22 @@ export default function InventoryPage() {
                 </div>
             </div>
 
+            {/* Tabs */}
+            <div className="flex gap-2 border-b border-slate-200">
+                <button
+                    onClick={() => setActiveTab('INVENTORY')}
+                    className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'INVENTORY' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                >
+                    Inventory
+                </button>
+                <button
+                    onClick={() => setActiveTab('SERVICE')}
+                    className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'SERVICE' ? 'border-orange-600 text-orange-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                >
+                    In Service / Repair
+                </button>
+            </div>
+
             {/* Filters */}
             <div className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-100">
                 <div className="relative flex-1">
@@ -208,100 +261,152 @@ export default function InventoryPage() {
             </div>
 
             {/* Table */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <table className="min-w-full divide-y divide-slate-200">
-                    <thead className="bg-slate-50">
-                        <tr>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Item Details</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">SKU</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Stock Level</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Location</th>
-                            <th className="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-slate-200">
-                        {loading ? (
-                            <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-500">Loading inventory...</td></tr>
-                        ) : filteredItems.length === 0 ? (
-                            <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-500">No items found.</td></tr>
-                        ) : (
-                            filteredItems.map((item) => (
-                                <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center">
-                                            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg mr-3">
-                                                <Package className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <div className="font-bold text-slate-900">{item.name}</div>
-                                                    {!item.isVerified && (
-                                                        <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700 rounded-full animate-pulse">
-                                                            Pending Approval
-                                                        </span>
-                                                    )}
+            {activeTab === 'INVENTORY' ? (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <table className="min-w-full divide-y divide-slate-200">
+                        <thead className="bg-slate-50">
+                            <tr>
+                                <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Item Details</th>
+                                <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">SKU</th>
+                                <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Stock Level</th>
+                                <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Location</th>
+                                <th className="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-slate-200">
+                            {loading ? (
+                                <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-500">Loading inventory...</td></tr>
+                            ) : filteredItems.length === 0 ? (
+                                <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-500">No items found.</td></tr>
+                            ) : (
+                                filteredItems.map((item) => (
+                                    <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center">
+                                                <div className="p-2 bg-blue-50 text-blue-600 rounded-lg mr-3">
+                                                    <Package className="w-5 h-5" />
                                                 </div>
-                                                <div className="text-xs text-slate-500">{item.description || '-'}</div>
+                                                <div>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="font-bold text-slate-900">{item.name}</div>
+                                                        {!item.isVerified && (
+                                                            <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700 rounded-full animate-pulse">
+                                                                Pending Approval
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="text-xs text-slate-500">{item.description || '-'}</div>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm font-mono text-slate-600">{item.sku}</td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex flex-col">
-                                            <span className={`text-sm font-bold ${item.quantity <= item.minStock ? 'text-red-600' : 'text-slate-900'}`}>
-                                                {item.quantity} {item.unit}
-                                            </span>
-                                            {item.quantity <= item.minStock && (
-                                                <span className="text-[10px] font-bold text-red-500 flex items-center mt-0.5">
-                                                    <AlertTriangle className="w-3 h-3 mr-1" /> Low Stock
+                                        </td>
+                                        <td className="px-6 py-4 text-sm font-mono text-slate-600">{item.sku}</td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex flex-col">
+                                                <span className={`text-sm font-bold ${item.quantity <= item.minStock ? 'text-red-600' : 'text-slate-900'}`}>
+                                                    {item.quantity} {item.unit}
                                                 </span>
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-slate-600">{item.location || '-'}</td>
-                                    <td className="px-6 py-4 text-right">
-                                        <div className="flex justify-end gap-2">
+                                                {item.quantity <= item.minStock && (
+                                                    <span className="text-[10px] font-bold text-red-500 flex items-center mt-0.5">
+                                                        <AlertTriangle className="w-3 h-3 mr-1" /> Low Stock
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-slate-600">{item.location || '-'}</td>
+                                        <td className="px-6 py-4 text-right">
+                                            <div className="flex justify-end gap-2">
+                                                <button
+                                                    onClick={() => { setSelectedItem(item); setIsAdjustModalOpen(true) }}
+                                                    className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                                                    title="Request Stock Adjustment"
+                                                >
+                                                    <ArrowUp className="w-4 h-4" />
+                                                </button>
+                                                {!item.isVerified && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                                    <button
+                                                        onClick={() => handleApprove(item.id)}
+                                                        className="px-2 py-1 text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors"
+                                                    >
+                                                        Approve
+                                                    </button>
+                                                )}
+                                                {(session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                                    <button
+                                                        onClick={() => { setSelectedItem(item); setIsModalOpen(true) }}
+                                                        className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                        title="Edit Item"
+                                                    >
+                                                        <Edit2 className="w-4 h-4" />
+                                                    </button>
+                                                )}
+                                                {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
+                                                    <button
+                                                        onClick={() => handleDelete(item.id)}
+                                                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                        title="Delete Item"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            ) : (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <table className="min-w-full divide-y divide-slate-200">
+                        <thead className="bg-orange-50">
+                            <tr>
+                                <th className="px-6 py-4 text-left text-xs font-bold text-orange-800 uppercase tracking-wider">Item Details</th>
+                                <th className="px-6 py-4 text-left text-xs font-bold text-orange-800 uppercase tracking-wider">SKU</th>
+                                <th className="px-6 py-4 text-left text-xs font-bold text-orange-800 uppercase tracking-wider">Qty In Service</th>
+                                <th className="px-6 py-4 text-right text-xs font-bold text-orange-800 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-slate-200">
+                            {loading ? (
+                                <tr><td colSpan={4} className="px-6 py-8 text-center text-slate-500">Loading service items...</td></tr>
+                            ) : filteredItems.filter(i => i.quantityInService > 0).length === 0 ? (
+                                <tr><td colSpan={4} className="px-6 py-8 text-center text-slate-500">No items currently in service.</td></tr>
+                            ) : (
+                                filteredItems.filter(i => i.quantityInService > 0).map((item) => (
+                                    <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center">
+                                                <div className="p-2 bg-orange-100 text-orange-600 rounded-lg mr-3">
+                                                    <Package className="w-5 h-5" />
+                                                </div>
+                                                <div>
+                                                    <div className="font-bold text-slate-900">{item.name}</div>
+                                                    <div className="text-xs text-slate-500">{item.description || '-'}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm font-mono text-slate-600">{item.sku}</td>
+                                        <td className="px-6 py-4">
+                                            <span className="text-sm font-bold text-orange-600">
+                                                {item.quantityInService} {item.unit}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
                                             <button
-                                                onClick={() => { setSelectedItem(item); setIsAdjustModalOpen(true) }}
-                                                className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
-                                                title="Request Stock Adjustment"
+                                                onClick={() => { setSelectedItem(item); setIsServiceModalOpen(true) }}
+                                                className="px-3 py-1.5 text-xs font-bold bg-blue-50 text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
                                             >
-                                                <ArrowUp className="w-4 h-4" />
+                                                Process
                                             </button>
-                                            {!item.isVerified && (session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
-                                                <button
-                                                    onClick={() => handleApprove(item.id)}
-                                                    className="px-2 py-1 text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors"
-                                                >
-                                                    Approve
-                                                </button>
-                                            )}
-                                            {(session?.user?.role === 'TECHNICIAN' || session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
-                                                <button
-                                                    onClick={() => { setSelectedItem(item); setIsModalOpen(true) }}
-                                                    className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                                                    title="Edit Item"
-                                                >
-                                                    <Edit2 className="w-4 h-4" />
-                                                </button>
-                                            )}
-                                            {(session?.user?.role === 'MANAGER' || session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN') && (
-                                                <button
-                                                    onClick={() => handleDelete(item.id)}
-                                                    className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                    title="Delete Item"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
-            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            )}
 
             {/* Adjustment Modal */}
             {isAdjustModalOpen && selectedItem && (
@@ -348,6 +453,65 @@ export default function InventoryPage() {
                             <div className="pt-4 flex justify-end gap-3">
                                 <button type="button" onClick={() => setIsAdjustModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancel</button>
                                 <button type="submit" className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30">Submit Request</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Service Process Modal */}
+            {isServiceModalOpen && selectedItem && (
+                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <h3 className="font-bold text-lg text-slate-900">Process Service Item</h3>
+                            <button onClick={() => setIsServiceModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <form onSubmit={handleProcessService} className="p-6 space-y-4">
+                            <div className="p-4 bg-orange-50 rounded-xl mb-4 border border-orange-100">
+                                <div className="font-bold text-slate-900">{selectedItem.name}</div>
+                                <div className="text-sm text-slate-500">In Service: {selectedItem.quantityInService} {selectedItem.unit}</div>
+                            </div>
+
+                            <div className="flex gap-2 p-1 bg-slate-100 rounded-xl">
+                                <button
+                                    type="button"
+                                    onClick={() => setServiceAction('FIXED')}
+                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${serviceAction === 'FIXED' ? 'bg-white text-green-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    Fixed (Restock)
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setServiceAction('FAILED')}
+                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${serviceAction === 'FAILED' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    Failed (Dispose)
+                                </button>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Quantity Processed</label>
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    required
+                                    min="1"
+                                    max={selectedItem.quantityInService}
+                                    defaultValue={1}
+                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Notes</label>
+                                <textarea name="notes" required className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none resize-none h-20" placeholder=" Repair details or failure reason..." />
+                            </div>
+
+                            <div className="pt-4 flex justify-end gap-3">
+                                <button type="button" onClick={() => setIsServiceModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancel</button>
+                                <button type="submit" className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30">Confirm</button>
                             </div>
                         </form>
                     </div>

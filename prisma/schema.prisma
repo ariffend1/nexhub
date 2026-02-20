@@ -69,6 +69,7 @@ model Asset {
   @@index([parentAssetId])
   @@index([serialNumber])
   @@index([status])
+  @@index([status, location]) // Optimization for asset filtering
 }
 
 model AssetComponentHistory {
@@ -315,6 +316,7 @@ model Inventory {
   description                       String?
   sku                               String                   @unique
   quantity                          Int                      @default(0)
+  quantityInService                 Int                      @default(0) // New field for items in repair/service
   minStock                          Int                      @default(5)
   unit                              String                   @default("pcs")
   location                          String?
@@ -414,7 +416,8 @@ model Notification {
 
 model PartRequest {
   id          String    @id @default(cuid())
-  ticketId    String
+  ticketId    String?
+  taskId      String?
   inventoryId String
   quantity    Int
   status      String    @default("PENDING")
@@ -423,7 +426,8 @@ model PartRequest {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   Inventory   Inventory @relation(fields: [inventoryId], references: [id])
-  Ticket      Ticket    @relation(fields: [ticketId], references: [id])
+  Ticket      Ticket?   @relation(fields: [ticketId], references: [id])
+  Task        Task?     @relation(fields: [taskId], references: [id])
 }
 
 model Permission {
@@ -586,6 +590,7 @@ model StockRequest {
   @@index([requestedById])
   @@index([status])
   @@index([type])
+  @@index([status, type]) // Optimization for stock request filtering
 }
 
 model SystemSetting {
@@ -613,6 +618,7 @@ model Task {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   checklists  Checklist[]
+  PartRequest PartRequest[]
   assignee    User?          @relation("Task_assigneeIdToUser", fields: [assigneeId], references: [id])
   createdBy   User?          @relation("Task_createdByIdToUser", fields: [createdById], references: [id])
 
@@ -666,6 +672,8 @@ model Ticket {
   @@index([priority])
   @@index([reporterId])
   @@index([status])
+  @@index([status, assigneeId]) // Optimization for "My Tickets"
+  @@index([status, priority])   // Optimization for dashboard widgets
 }
 
 model User {
@@ -715,6 +723,9 @@ model User {
   WorkNote                                                          WorkNote[]
   AssetComponentHistory                                             AssetComponentHistory[]  @relation("AssetComponentHistoryPerformedBy")
   AssetMaintenanceLog                                               AssetMaintenanceLog[]    @relation("AssetMaintenanceLogLoggedBy")
+
+
+  @@index([role, isBlocked]) // Optimization for user management
 }
 
 model WorkNote {
@@ -871,7 +882,7 @@ model DirectoryCategory {
   order      Int              @default(0)
   visibility String           @default("PUBLIC") // PUBLIC, INTERNAL
   createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
+  updatedAt  DateTime         @updatedAt @default(now())
   entries    DirectoryEntry[]
 
   @@index([order])
@@ -887,7 +898,7 @@ model DirectoryEntry {
   location    String?
   isPublic    Boolean           @default(true)
   createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  updatedAt   DateTime          @updatedAt @default(now())
   category    DirectoryCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@index([categoryId])

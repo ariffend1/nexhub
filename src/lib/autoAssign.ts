@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from './prisma'
+import { Prisma } from '@prisma/client'
 
 interface TechnicianWorkload {
     userId: string
@@ -23,9 +24,10 @@ const DEFAULT_CONFIG: AutoAssignConfig = {
 /**
  * Get auto-assignment configuration from SystemSettings
  */
-export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
+export async function getAutoAssignConfig(tx?: Prisma.TransactionClient): Promise<AutoAssignConfig> {
+    const client = tx || prisma
     try {
-        const settings = await prisma.systemSettings.findMany({
+        const settings = await client.systemSettings.findMany({
             where: {
                 key: {
                     in: ['ENABLE_AUTO_ASSIGN', 'AUTO_ASSIGN_MAX_LOAD']
@@ -55,10 +57,11 @@ export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
 /**
  * Get workload statistics for all technicians
  */
-export async function getTechnicianWorkloads(): Promise<TechnicianWorkload[]> {
+export async function getTechnicianWorkloads(tx?: Prisma.TransactionClient): Promise<TechnicianWorkload[]> {
+    const client = tx || prisma
     try {
         // Get all technicians (TECHNICIAN, MANAGER roles can handle tickets)
-        const technicians = await prisma.user.findMany({
+        const technicians = await client.user.findMany({
             where: {
                 role: {
                     in: ['TECHNICIAN', 'MANAGER']
@@ -77,7 +80,7 @@ export async function getTechnicianWorkloads(): Promise<TechnicianWorkload[]> {
         const workloads: TechnicianWorkload[] = await Promise.all(
             technicians.map(async (tech) => {
                 const [openCount, highPriorityCount] = await Promise.all([
-                    prisma.ticket.count({
+                    client.ticket.count({
                         where: {
                             assigneeId: tech.id,
                             status: {
@@ -85,7 +88,7 @@ export async function getTechnicianWorkloads(): Promise<TechnicianWorkload[]> {
                             }
                         }
                     }),
-                    prisma.ticket.count({
+                    client.ticket.count({
                         where: {
                             assigneeId: tech.id,
                             status: {
@@ -121,14 +124,14 @@ export async function getTechnicianWorkloads(): Promise<TechnicianWorkload[]> {
  * @param category Optional IT category for future skill-based routing
  * @returns User ID of best technician, or null if none available
  */
-export async function findBestTechnician(_category?: string): Promise<string | null> {
-    const config = await getAutoAssignConfig()
+export async function findBestTechnician(_category?: string, tx?: Prisma.TransactionClient): Promise<string | null> {
+    const config = await getAutoAssignConfig(tx)
 
     if (!config.enabled) {
         return null
     }
 
-    const workloads = await getTechnicianWorkloads()
+    const workloads = await getTechnicianWorkloads(tx)
 
     if (workloads.length === 0) {
         console.log('Auto-assign: No technicians available')
@@ -156,15 +159,16 @@ export async function findBestTechnician(_category?: string): Promise<string | n
  * @param category Optional IT category
  * @returns The assigned user ID, or null if not assigned
  */
-export async function autoAssignTicket(ticketId: string, _category?: string): Promise<string | null> {
-    const assigneeId = await findBestTechnician(_category)
+export async function autoAssignTicket(ticketId: string, _category?: string, tx?: Prisma.TransactionClient): Promise<string | null> {
+    const client = tx || prisma
+    const assigneeId = await findBestTechnician(_category, client)
 
     if (!assigneeId) {
         return null
     }
 
     // Update the ticket with the assignee
-    await prisma.ticket.update({
+    await client.ticket.update({
         where: { id: ticketId },
         data: {
             assigneeId,

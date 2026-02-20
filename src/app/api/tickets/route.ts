@@ -135,40 +135,44 @@ export async function POST(request: Request) {
         const { calculateSlaDeadline } = await import('@/lib/sla')
         const slaDeadline = await calculateSlaDeadline(priority || 'MEDIUM')
 
-        const ticket = await prisma.ticket.create({
-            data: {
-                ticketNumber,
-                title,
-                description,
-                priority: priority || 'MEDIUM',
-                assigneeId: assigneeId || null,
-                reporterId,
-                slaDeadline
-            }
-        })
-
-        // Auto-assign if no assignee specified
-        let finalAssigneeId = assigneeId
-        if (!assigneeId) {
-            const { autoAssignTicket } = await import('@/lib/autoAssign')
-            const autoAssignedId = await autoAssignTicket(ticket.id)
-            if (autoAssignedId) {
-                finalAssigneeId = autoAssignedId
-                console.log(`Ticket ${ticketNumber} auto-assigned to technician ${autoAssignedId}`)
-            }
-        }
-
-        // Notify Assignee (manual or auto-assigned)
-        if (finalAssigneeId) {
-            await prisma.notification.create({
+        const ticket = await prisma.$transaction(async (tx) => {
+            const newTicket = await tx.ticket.create({
                 data: {
-                    userId: finalAssigneeId,
-                    title: assigneeId ? 'New Ticket Assigned' : 'New Ticket Auto-Assigned',
-                    message: `You have been ${assigneeId ? 'assigned' : 'auto-assigned'} to ticket: ${ticket.title}`,
-                    link: `/dashboard/tickets?id=${ticket.id}`
+                    ticketNumber,
+                    title,
+                    description,
+                    priority: priority || 'MEDIUM',
+                    assigneeId: assigneeId || null,
+                    reporterId,
+                    slaDeadline
                 }
             })
-        }
+
+            // Auto-assign if no assignee specified
+            let finalAssigneeId = assigneeId
+            if (!assigneeId) {
+                const { autoAssignTicket } = await import('@/lib/autoAssign')
+                const autoAssignedId = await autoAssignTicket(newTicket.id, undefined, tx)
+                if (autoAssignedId) {
+                    finalAssigneeId = autoAssignedId
+                    console.log(`Ticket ${ticketNumber} auto-assigned to technician ${autoAssignedId}`)
+                }
+            }
+
+            // Notify Assignee (manual or auto-assigned)
+            if (finalAssigneeId) {
+                await tx.notification.create({
+                    data: {
+                        userId: finalAssigneeId,
+                        title: assigneeId ? 'New Ticket Assigned' : 'New Ticket Auto-Assigned',
+                        message: `You have been ${assigneeId ? 'assigned' : 'auto-assigned'} to ticket: ${newTicket.title}`,
+                        link: `/dashboard/tickets?id=${newTicket.id}`
+                    }
+                })
+            }
+
+            return newTicket
+        })
 
         if (session?.user) {
             // Fetch user ID since session might not have it directly typed yet
@@ -186,8 +190,8 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(ticket)
-    } catch {
-        console.error('Error creating ticket:')
+    } catch (error) {
+        console.error('Error creating ticket:', error)
         return NextResponse.json({ error: 'Failed to create ticket' }, { status: 500 })
     }
 }
@@ -274,34 +278,40 @@ export async function PUT(request: Request) {
             updateData.resolvedAt = new Date()
         }
 
-        const ticket = await prisma.ticket.update({
-            where: { id },
-            data: updateData
+        const ticket = await prisma.$transaction(async (tx) => {
+            const updatedTicket = await tx.ticket.update({
+                where: { id },
+                data: updateData
+            })
+
+            // Notify Assignee if changed
+            if (data.assigneeId) {
+                await tx.notification.create({
+                    data: {
+                        userId: data.assigneeId,
+                        title: 'Ticket Assigned',
+                        message: `You have been assigned to ticket: ${updatedTicket.title}`,
+                        link: `/dashboard/tickets?id=${updatedTicket.id}`
+                    }
+                })
+            }
+
+            // Notify Reporter if status changed
+            if (data.status) {
+                await tx.notification.create({
+                    data: {
+                        userId: updatedTicket.reporterId,
+                        title: 'Ticket Status Updated',
+                        message: `Ticket "${updatedTicket.title}" is now ${data.status}`,
+                        link: `/dashboard/tickets?id=${updatedTicket.id}`
+                    }
+                })
+            }
+            return updatedTicket
         })
 
-        // Notify Assignee if changed
-        if (data.assigneeId) {
-            await prisma.notification.create({
-                data: {
-                    userId: data.assigneeId,
-                    title: 'Ticket Assigned',
-                    message: `You have been assigned to ticket: ${ticket.title}`,
-                    link: `/dashboard/tickets?id=${ticket.id}`
-                }
-            })
-        }
-
-        // Notify Reporter if status changed
+        // Side effects outside transaction
         if (data.status) {
-            await prisma.notification.create({
-                data: {
-                    userId: ticket.reporterId,
-                    title: 'Ticket Status Updated',
-                    message: `Ticket "${ticket.title}" is now ${data.status}`,
-                    link: `/dashboard/tickets?id=${ticket.id}`
-                }
-            })
-
             // Send Email to Reporter
             const reporter = await prisma.user.findUnique({ where: { id: ticket.reporterId } })
             if (reporter) {

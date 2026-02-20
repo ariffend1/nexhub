@@ -4,16 +4,18 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { checkAndAlertLowStock } from '@/lib/inventory/alerts'
 
+// ... imports
+
 export async function POST(request: Request) {
     const session = await getServerSession(authOptions)
     if (!session) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { ticketId, inventoryId, quantity } = await request.json()
+    const { ticketId, taskId, inventoryId, quantity } = await request.json()
 
-    if (!ticketId || !inventoryId || !quantity) {
-        return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    if ((!ticketId && !taskId) || !inventoryId || !quantity) {
+        return NextResponse.json({ error: 'Missing required fields (ticketId or taskId required)' }, { status: 400 })
     }
 
     const qty = parseInt(quantity)
@@ -22,7 +24,6 @@ export async function POST(request: Request) {
     }
 
     try {
-        // Use transaction to ensure data integrity
         const result = await prisma.$transaction(async (tx) => {
             // 1. Check Stock
             const item = await tx.inventory.findUnique({
@@ -46,33 +47,77 @@ export async function POST(request: Request) {
             // 3. Create Part Request Record
             const partRequest = await tx.partRequest.create({
                 data: {
-                    ticketId,
+                    ticketId: ticketId || undefined,
+                    taskId: taskId || undefined,
                     inventoryId,
                     quantity: qty,
                     status: 'FULFILLED',
                     requestedBy: session.user.id,
-                    approvedBy: session.user.id // Auto-approved since stock exists
+                    approvedBy: session.user.id
                 }
             })
 
-            // 4. Add System Comment to Ticket
-            await tx.comment.create({
+            // 4. Log Inventory Transaction
+            await tx.inventoryTransaction.create({
                 data: {
-                    content: `[SYSTEM] Used part: ${qty} ${item.unit} of ${item.name}`,
-                    ticketId,
-                    userId: session.user.id
+                    inventoryId,
+                    userId: session.user.id,
+                    type: 'USAGE',
+                    quantity: -qty,
+                    previousQty: item.quantity,
+                    newQty: item.quantity - qty,
+                    referenceId: ticketId || taskId,
+                    notes: `Used in ${ticketId ? 'Ticket #' + ticketId : 'Task #' + taskId}`
                 }
             })
+
+            // 5. Add System Comment (Only for Tickets currently)
+            if (ticketId) {
+                await tx.comment.create({
+                    data: {
+                        content: `[SYSTEM] Used part: ${qty} ${item.unit} of ${item.name}`,
+                        ticketId,
+                        userId: session.user.id
+                    }
+                })
+            }
 
             return partRequest
         })
 
-        // Check for low stock alert
         await checkAndAlertLowStock(inventoryId)
 
         return NextResponse.json(result)
 
     } catch (error: any) {
         return NextResponse.json({ error: error.message || 'Transaction failed' }, { status: 400 })
+    }
+}
+
+export async function GET(request: Request) {
+    const { searchParams } = new URL(request.url)
+    const ticketId = searchParams.get('ticketId')
+    const taskId = searchParams.get('taskId')
+
+    if (!ticketId && !taskId) return NextResponse.json({ error: 'Ticket ID or Task ID required' }, { status: 400 })
+
+    try {
+        const parts = await prisma.partRequest.findMany({
+            where: {
+                OR: [
+                    { ticketId: ticketId || undefined },
+                    { taskId: taskId || undefined }
+                ]
+            },
+            include: {
+                Inventory: {
+                    select: { name: true, sku: true, unit: true }
+                }
+            },
+            orderBy: { createdAt: 'desc' }
+        })
+        return NextResponse.json(parts)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to fetch parts' }, { status: 500 })
     }
 }
