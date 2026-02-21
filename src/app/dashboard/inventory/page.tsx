@@ -83,9 +83,10 @@ export default function InventoryPage() {
         try {
             const res = await fetch('/api/inventory')
             const data = await res.json()
-            setItems(data)
+            setItems(Array.isArray(data) ? data : [])
         } catch {
             console.error('Failed to fetch inventory')
+            setItems([])
         } finally {
             setLoading(false)
         }

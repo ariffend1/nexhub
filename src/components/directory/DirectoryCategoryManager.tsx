@@ -67,7 +67,7 @@ export default function DirectoryCategoryManager({ isOpen, onClose, categories, 
         if (!confirm('Delete this category?')) return
 
         try {
-            const res = await fetch(`/api/directory/categories?id=${id}`, { method: 'DELETE' })
+            const res = await fetch(`/api/directory/categories/${id}`, { method: 'DELETE' })
             if (!res.ok) throw new Error('Failed to delete')
 
             toast.success('Category deleted')
