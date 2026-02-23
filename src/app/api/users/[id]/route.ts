@@ -21,7 +21,7 @@ export async function PATCH(
     }
 
     try {
-        const { role, isApproved, isBlocked } = await request.json()
+        const { role, isApproved, isBlocked, telegramId } = await request.json()
         const targetUserId = params.id
 
         // Prevent self-block
@@ -46,7 +46,8 @@ export async function PATCH(
             data: {
                 role,
                 isApproved,
-                isBlocked
+                isBlocked,
+                telegramId: telegramId !== undefined ? telegramId : undefined
             },
             select: {
                 id: true,
@@ -54,7 +55,8 @@ export async function PATCH(
                 email: true,
                 role: true,
                 isApproved: true,
-                isBlocked: true
+                isBlocked: true,
+                telegramId: true
             }
         })
 

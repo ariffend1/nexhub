@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 
         // 2. If User Not Found
         if (!user) {
-            await sendTelegramMessage(telegramId, `🚫 *Akses Ditolak*\n\nAkun Telegram ini belum terhubung dengan NexHub.\nSilakan hubungi Admin untuk mendaftarkan ID Telegram Anda: \`${telegramId}\``)
+            await sendTelegramMessage(telegramId, `🚫 *Akses Ditolak*\n\nAkun Telegram ini belum terhubung dengan NexHub.\n\nSilakan buka menu **Profile Settings** di NexHub dan masukkan Telegram ID Anda: \`${telegramId}\`\n\nAtau hubungi Admin IT untuk didaftarkan secara manual.`)
             return NextResponse.json({ status: 'ok' })
         }
 

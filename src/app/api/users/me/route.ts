@@ -21,6 +21,7 @@ export async function GET() {
                 phone: true,
                 department: true,
                 profilePhoto: true,
+                telegramId: true,
                 createdAt: true,
             }
         })
@@ -44,7 +45,7 @@ export async function PATCH(req: Request) {
         }
 
         const body = await req.json()
-        const { name, phone, department, profilePhoto, currentPassword, newPassword } = body
+        const { name, phone, department, profilePhoto, telegramId, currentPassword, newPassword } = body
 
         const updateData: Record<string, unknown> = {}
 
@@ -52,6 +53,7 @@ export async function PATCH(req: Request) {
         if (phone !== undefined) updateData.phone = phone
         if (department !== undefined) updateData.department = department
         if (profilePhoto !== undefined) updateData.profilePhoto = profilePhoto
+        if (telegramId !== undefined) updateData.telegramId = telegramId
 
         // Handle password change
         if (newPassword) {
@@ -87,6 +89,7 @@ export async function PATCH(req: Request) {
                 phone: true,
                 department: true,
                 profilePhoto: true,
+                telegramId: true,
             }
         })
 

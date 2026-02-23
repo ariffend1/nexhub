@@ -12,6 +12,7 @@ interface UserProfile {
     role: string
     phone: string | null
     department: string | null
+    telegramId: string | null
     profilePhoto: string | null
     createdAt: string
 }
@@ -30,6 +31,7 @@ export default function ProfilePage() {
     const [name, setName] = useState('')
     const [phone, setPhone] = useState('')
     const [department, setDepartment] = useState('')
+    const [telegramId, setTelegramId] = useState('')
     const [photoPreview, setPhotoPreview] = useState<string | null>(null)
 
     // Password change
@@ -51,6 +53,7 @@ export default function ProfilePage() {
                 setName(data.name || '')
                 setPhone(data.phone || '')
                 setDepartment(data.department || '')
+                setTelegramId(data.telegramId || '')
                 setPhotoPreview(data.profilePhoto || null)
             }
         } catch (err) {
@@ -82,7 +85,7 @@ export default function ProfilePage() {
         setMessage(null)
 
         try {
-            const body: Record<string, string | null> = { name, phone, department }
+            const body: Record<string, string | null> = { name, phone, department, telegramId }
             if (photoPreview !== profile?.profilePhoto) {
                 body.profilePhoto = photoPreview
             }
@@ -245,6 +248,16 @@ export default function ProfilePage() {
                             value={department}
                             onChange={(e) => setDepartment(e.target.value)}
                             placeholder="e.g. IT Operations"
+                            className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Telegram ID (For Bot Access)</label>
+                        <input
+                            type="text"
+                            value={telegramId}
+                            onChange={(e) => setTelegramId(e.target.value)}
+                            placeholder="e.g. 123456789"
                             className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                     </div>

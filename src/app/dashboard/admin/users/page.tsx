@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import {
     Users, Shield, CheckCircle, XCircle, Search,
-    MoreVertical, Edit2, AlertTriangle, Key, UserCheck
+    MoreVertical, Edit2, AlertTriangle, Key, UserCheck, MessageCircle
 } from 'lucide-react'
 
 interface User {
@@ -16,6 +16,7 @@ interface User {
     isApproved: boolean
     isBlocked: boolean
     profilePhoto: string | null
+    telegramId: string | null
     createdAt: string
 }
 
@@ -204,10 +205,24 @@ export default function UsersPage() {
                                             )}
 
                                             <button
+                                                onClick={() => {
+                                                    const currentId = user.telegramId || '';
+                                                    const newId = window.prompt(`Enter Telegram ID for ${user.name}:`, currentId);
+                                                    if (newId !== null && newId !== currentId) {
+                                                        handleUpdateUser(user.id, { telegramId: newId });
+                                                    }
+                                                }}
+                                                className={`p-1.5 rounded-lg transition-colors ${user.telegramId ? 'hover:bg-blue-100 text-blue-600' : 'hover:bg-slate-100 text-slate-400'}`}
+                                                title={user.telegramId ? `Linked: ${user.telegramId} (Click to change)` : "Link Telegram ID"}
+                                            >
+                                                <MessageCircle className="w-4 h-4" />
+                                            </button>
+
+                                            <button
                                                 onClick={() => handleUpdateUser(user.id, { isBlocked: !user.isBlocked })}
                                                 className={`p-1.5 rounded-lg transition-colors ${user.isBlocked
-                                                        ? 'hover:bg-green-100 text-green-600'
-                                                        : 'hover:bg-red-100 text-red-600'
+                                                    ? 'hover:bg-green-100 text-green-600'
+                                                    : 'hover:bg-red-100 text-red-600'
                                                     }`}
                                                 title={user.isBlocked ? "Unblock User" : "Block User"}
                                                 disabled={user.role === 'SUPER_ADMIN'}
