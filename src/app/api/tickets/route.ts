@@ -155,7 +155,7 @@ export async function POST(request: Request) {
                 const autoAssignedId = await autoAssignTicket(newTicket.id, undefined, tx)
                 if (autoAssignedId) {
                     finalAssigneeId = autoAssignedId
-                    console.log(`Ticket ${ticketNumber} auto-assigned to technician ${autoAssignedId}`)
+                    // Auto-assignment logged in audit trail
                 }
             }
 
