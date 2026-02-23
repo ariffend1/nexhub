@@ -67,6 +67,10 @@ export async function PUT(request: Request) {
             const change = req.type === 'IN' ? req.quantity : -req.quantity
             const newQty = req.inventory.quantity + change
 
+            if (newQty < 0) {
+                return NextResponse.json({ error: 'Insufficient stock for this adjustment' }, { status: 400 })
+            }
+
             // 3. Transaction: Update Inventory + Log Transaction + Update Request
             await prisma.$transaction([
                 prisma.inventory.update({

@@ -80,10 +80,28 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             await prisma.$transaction(async (tx) => {
                 for (const item of opnameItems) {
                     if (item.physicalQty !== null) {
+                        const invItem = await tx.inventory.findUnique({ where: { id: item.inventoryId } })
+                        if (!invItem) continue;
+
                         await tx.inventory.update({
                             where: { id: item.inventoryId },
                             data: { quantity: item.physicalQty }
                         })
+
+                        if (item.difference !== null && item.difference !== 0) {
+                            await tx.inventoryTransaction.create({
+                                data: {
+                                    inventoryId: item.inventoryId,
+                                    userId: session.user.id,
+                                    type: item.difference > 0 ? 'OPNAME_IN' : 'OPNAME_OUT',
+                                    quantity: item.difference,
+                                    previousQty: invItem.quantity,
+                                    newQty: item.physicalQty,
+                                    notes: `Stock Opname #${id} adjustment. Reason: ${item.reason || '-'}`,
+                                    referenceId: id
+                                }
+                            })
+                        }
                     }
                 }
 
