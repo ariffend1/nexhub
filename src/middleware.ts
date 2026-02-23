@@ -73,6 +73,7 @@ export default withAuth(
                 if (pathname.startsWith('/api')) {
                     if (pathname.startsWith('/api/auth')) return true
                     if (pathname.startsWith('/api/scan')) return true // Public scan endpoint
+                    if (pathname.startsWith('/api/cron')) return true // Cron endpoint (self-secured)
                     if (isLoggedIn) return true
                     return false
                 }

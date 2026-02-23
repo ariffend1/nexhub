@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import * as bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 
 export async function GET() {
     try {
