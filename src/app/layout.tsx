@@ -40,7 +40,6 @@ export const viewport: Viewport = {
 
 import { Providers } from "@/components/Providers";
 import MaintenanceCheck from "@/components/MaintenanceCheck";
-import ChatSystem from "@/components/ChatSystem";
 import PWARegister from "@/components/PWARegister";
 import CommandPalette from "@/components/CommandPalette";
 import { ToastProvider } from "@/components/providers/toast-provider";
@@ -64,7 +63,6 @@ export default function RootLayout({
           <PWARegister />
           <CommandPalette />
           <MaintenanceCheck>{children}</MaintenanceCheck>
-          <ChatSystem />
         </Providers>
       </body>
     </html>

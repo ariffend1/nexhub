@@ -51,6 +51,14 @@ export async function POST(request: Request, { params }: RouteParams) {
             }
         })
 
+        // Broadcast to Pusher
+        const { pusherServer, PUSHER_CHANNELS } = await import('@/lib/pusher')
+
+        await pusherServer.trigger(PUSHER_CHANNELS.CHAT, 'new-message', {
+            sessionId: id,
+            message
+        })
+
         // Update session timestamp
         await prisma.chatSession.update({
             where: { id },

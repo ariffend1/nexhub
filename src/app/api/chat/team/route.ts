@@ -63,6 +63,13 @@ export async function POST(request: Request) {
             }
         })
 
+        // Broadcast to Pusher Team Channel
+        const { pusherServer, PUSHER_CHANNELS } = await import('@/lib/pusher')
+
+        await pusherServer.trigger(PUSHER_CHANNELS.CHAT, 'team-message', {
+            message
+        })
+
         return NextResponse.json(message)
     } catch (error) {
         console.error('Failed to send team message:', error)

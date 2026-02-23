@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useSession } from 'next-auth/react'
+import Pusher from 'pusher-js'
 import {
     MessageCircle,
     X,
@@ -58,31 +59,62 @@ export function ChatWidget() {
     const userId = session?.user?.id
     const isSupport = ['TECHNICIAN', 'MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
 
-    // Fetch sessions
+    // Setup Pusher connection
     useEffect(() => {
-        if (isOpen) {
-            fetchSessions()
-            const interval = setInterval(fetchSessions, 5000) // Poll every 5 seconds
-            return () => clearInterval(interval)
-        }
-    }, [isOpen])
+        if (!isOpen) return
 
-    // Fetch messages for active session
+        // Fetch initial data
+        fetchSessions()
+        if (activeTab === 'team' && isSupport) fetchTeamMessages()
+
+        // Init Pusher
+        const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
+            cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+        })
+
+        const channel = pusher.subscribe('nexhub-chat')
+
+        // Listen for new messages globally
+        channel.bind('new-message', (data: { sessionId: string; message: ChatMessage }) => {
+            // Update active session messages if it matches
+            setActiveSession(prev => {
+                if (prev?.id === data.sessionId) {
+                    setMessages(msgs => [...msgs, data.message])
+                    return { ...prev, lastMessage: data.message }
+                }
+                return prev
+            })
+            // Update session list to show last message
+            setSessions(prev => prev.map(s =>
+                s.id === data.sessionId ? { ...s, lastMessage: data.message, updatedAt: new Date().toISOString() } : s
+            ).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()))
+        })
+
+        // Listen for team messages
+        if (isSupport) {
+            channel.bind('team-message', (data: { message: ChatMessage }) => {
+                setTeamMessages(prev => [...prev, data.message])
+            })
+        }
+
+        return () => {
+            channel.unbind_all()
+            channel.unsubscribe()
+            pusher.disconnect()
+        }
+    }, [isOpen, isSupport])
+
+    // Fetch messages for active session when session changes
     useEffect(() => {
         if (activeSession) {
             fetchMessages(activeSession.id)
-            const interval = setInterval(() => fetchMessages(activeSession.id), 3000)
-            return () => clearInterval(interval)
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeSession?.id])
 
-    // Fetch team messages
+    // Fetch team messages when switching to team tab and if not yet fetched
     useEffect(() => {
-        if (isOpen && activeTab === 'team' && isSupport) {
+        if (isOpen && activeTab === 'team' && isSupport && teamMessages.length === 0) {
             fetchTeamMessages()
-            const interval = setInterval(fetchTeamMessages, 3000)
-            return () => clearInterval(interval)
         }
     }, [isOpen, activeTab, isSupport])
 
@@ -172,11 +204,7 @@ export function ChatWidget() {
             })
             if (res.ok) {
                 setNewMessage('')
-                if (activeTab === 'team') {
-                    fetchTeamMessages()
-                } else {
-                    fetchMessages(activeSession!.id)
-                }
+                // PUSHER WILL HANDLE ADDING THE MESSAGE TO THE UI
             }
         } catch (error) {
             console.error('Failed to send message:', error)

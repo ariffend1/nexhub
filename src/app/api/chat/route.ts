@@ -100,6 +100,15 @@ export async function POST(request: Request) {
             }
         })
 
+        // Broadcast to Pusher
+        const { pusherServer, PUSHER_CHANNELS } = await import('@/lib/pusher')
+
+        // Mem-broadcast ke channel global (sementara) dan event spesifik untuk sesi ini
+        await pusherServer.trigger(PUSHER_CHANNELS.CHAT, 'new-message', {
+            sessionId: chatSession.id,
+            message
+        })
+
         return NextResponse.json(message)
 
     } catch (error) {
