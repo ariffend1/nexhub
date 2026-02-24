@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { User, Shield, Activity, Save, Plus, Database, Cpu, Building, Lock, Clock, MessageSquare, FolderOpen, Pencil, Trash2, GripVertical } from 'lucide-react'
 import { useSession } from 'next-auth/react'
+import { HelpButton } from '@/components/HelpButton'
 
 interface UserData {
     id: string
@@ -31,7 +32,10 @@ export default function SettingsPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Settings</h1>
+            <div className="flex items-center gap-3">
+                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Settings</h1>
+                <HelpButton pageKey="settings" />
+            </div>
 
             <div className="flex gap-6">
                 {/* Sidebar Settings Menu */}

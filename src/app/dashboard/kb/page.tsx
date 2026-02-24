@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Search, Book, User as UserIcon, Calendar, Globe, Lock } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { HelpButton } from '@/components/HelpButton'
 
 interface Article {
     id: string
@@ -53,9 +54,12 @@ export default function KnowledgeBasePage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold text-slate-900">Knowledge Base</h1>
-                    <p className="text-slate-500 mt-1">Share solutions and guides with the team.</p>
+                <div className="flex items-center gap-3">
+                    <div>
+                        <h1 className="text-3xl font-bold text-slate-900">Knowledge Base</h1>
+                        <p className="text-slate-500 mt-1">Share solutions and guides with the team.</p>
+                    </div>
+                    <HelpButton pageKey="kb" />
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
