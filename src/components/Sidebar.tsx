@@ -141,8 +141,8 @@ export function Sidebar() {
     const isMenuEnabled = (menuKey: string): boolean => {
         if (user?.role === 'SUPER_ADMIN') return true
 
-        // Security Hardcheck: Users menu ONLY for ADMIN and SUPER_ADMIN
-        if (menuKey === 'users' && user?.role !== 'ADMIN') {
+        // Security Hardcheck: Admin menus ONLY for ADMIN and SUPER_ADMIN
+        if ((menuKey === 'users' || menuKey === 'audit') && user?.role !== 'ADMIN') {
             return false
         }
 

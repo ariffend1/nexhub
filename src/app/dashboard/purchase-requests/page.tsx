@@ -23,6 +23,7 @@ interface PurchaseRequest {
 export default function PurchaseRequestsPage() {
     const { data: session, status } = useSession()
     const router = useRouter()
+    const isAdmin = ['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '')
     const [requests, setRequests] = useState<PurchaseRequest[]>([])
     const [loading, setLoading] = useState(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
@@ -171,7 +172,7 @@ export default function PurchaseRequestsPage() {
                                         Requested by <span className="font-medium text-slate-700">{req.requestedBy.name}</span> on {new Date(req.createdAt).toLocaleDateString()}
                                     </p>
                                 </div>
-                                {session?.user?.role === 'MANAGER' && req.status === 'PENDING' && (
+                                {isAdmin && req.status === 'PENDING' && (
                                     <div className="flex gap-2">
                                         <button
                                             onClick={() => handleUpdateStatus(req.id, 'APPROVED')}
@@ -184,6 +185,16 @@ export default function PurchaseRequestsPage() {
                                             className="px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 rounded-lg text-sm font-medium transition-colors"
                                         >
                                             Reject
+                                        </button>
+                                    </div>
+                                )}
+                                {isAdmin && req.status === 'APPROVED' && (
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => handleUpdateStatus(req.id, 'ORDERED')}
+                                            className="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-sm font-medium transition-colors"
+                                        >
+                                            Mark as Ordered
                                         </button>
                                     </div>
                                 )}

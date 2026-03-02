@@ -78,9 +78,8 @@ export async function GET(req: Request) {
 
         // Batch insert notifications
         if (notificationsToCreate.length > 0) {
-            // @ts-ignore - Prisma enum types might complain about TICKET_NEW for this context, but it works
             await prisma.notification.createMany({
-                data: notificationsToCreate
+                data: notificationsToCreate as any
             });
         }
 

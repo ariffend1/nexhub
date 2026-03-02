@@ -47,6 +47,8 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: str
     LOST: { label: 'Lost', color: 'text-red-700', bgColor: 'bg-red-100' },
 }
 
+import { BarcodeScanner } from '@/components/BarcodeScanner'
+
 export default function CheckoutDetailPage() {
     const { data: session } = useSession()
     const router = useRouter()
@@ -54,6 +56,7 @@ export default function CheckoutDetailPage() {
     const [checkout, setCheckout] = useState<Checkout | null>(null)
     const [loading, setLoading] = useState(true)
     const [actionLoading, setActionLoading] = useState(false)
+    const [showScanner, setShowScanner] = useState(false)
 
     useEffect(() => {
         if (params.id) {
@@ -102,6 +105,26 @@ export default function CheckoutDetailPage() {
         } finally {
             setActionLoading(false)
         }
+    }
+
+    async function handleBarcodeScan(scannedText: string) {
+        setShowScanner(false)
+
+        if (!checkout) return
+
+        // Look for the item in the checkout list that matches the barcode
+        // First try to match by assetId or inventoryId exactly
+        let foundItem = checkout.items.find(item =>
+            !item.scannedIn && !item.isLost && (item.assetId === scannedText || item.inventoryId === scannedText)
+        )
+
+        if (!foundItem) {
+            alert(`Item with Barcode/QR "${scannedText}" not found in this checkout, or it has already been returned.`)
+            return
+        }
+
+        // If found, automatically trigger the return logic
+        await handleAction('SCAN_RETURN_ITEM', { itemId: foundItem.id })
     }
 
     async function handleDelete() {
@@ -244,14 +267,23 @@ export default function CheckoutDetailPage() {
                 )}
 
                 {canReturn && (
-                    <button
-                        onClick={() => handleAction('RETURN')}
-                        disabled={actionLoading}
-                        className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/30"
-                    >
-                        <CheckCircle className="w-4 h-4 inline mr-2" />
-                        Return All Items
-                    </button>
+                    <>
+                        <button
+                            onClick={() => setShowScanner(true)}
+                            className="px-5 py-2.5 bg-slate-100 text-slate-700 font-medium rounded-xl hover:bg-slate-200 transition-all shadow-sm"
+                        >
+                            <Camera className="w-4 h-4 inline mr-2" />
+                            Scan to Return
+                        </button>
+                        <button
+                            onClick={() => handleAction('RETURN')}
+                            disabled={actionLoading}
+                            className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/30"
+                        >
+                            <CheckCircle className="w-4 h-4 inline mr-2" />
+                            Return All Items
+                        </button>
+                    </>
                 )}
             </div>
 
@@ -443,6 +475,15 @@ export default function CheckoutDetailPage() {
                     </div>
                 </div>
             </div>
+
+            {showScanner && (
+                <BarcodeScanner
+                    onClose={() => setShowScanner(false)}
+                    onScan={(decodedText) => {
+                        handleBarcodeScan(decodedText)
+                    }}
+                />
+            )}
         </div>
     )
 }

@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 // SLA setting keys (includes auto-assignment settings)
 const SLA_KEYS = [
     'SLA_HIGH',

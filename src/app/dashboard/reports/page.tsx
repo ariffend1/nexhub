@@ -228,6 +228,11 @@ export default function ReportsPage() {
         finally { setLoading(false) }
     }, [assetFilters, ticketFilters, inventoryFilters, taskFilters])
 
+    useEffect(() => {
+        // Fetch summary once on mount to have KPI data for all tabs
+        fetch('/api/reports/summary').then(res => res.json()).then(data => setSummary(data))
+    }, [])
+
     useEffect(() => { fetchTab(activeTab) }, [activeTab, fetchTab])
 
     // ─── Export Helpers ──────────────────────────────────────────
@@ -495,6 +500,34 @@ export default function ReportsPage() {
             {/* ─── ASSETS TAB ───────────────────────────────────── */}
             {!loading && activeTab === 'assets' && (
                 <div className="space-y-4">
+                    {summary && (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <Box className="w-4 h-4 text-blue-500" /> Total Assets
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{summary.totalAssets}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <TrendingUp className="w-4 h-4 text-emerald-500" /> Total Value
+                                </p>
+                                <p className="text-2xl font-bold text-emerald-600 font-mono text-sm">{fmtIDR(assets.reduce((s, a) => s + a.price, 0))}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <CheckCircle2 className="w-4 h-4 text-green-500" /> Available
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{assets.filter(a => a.status === 'AVAILABLE').length}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <AlertTriangle className="w-4 h-4 text-red-500" /> Broken
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{assets.filter(a => a.status === 'BROKEN').length}</p>
+                            </div>
+                        </div>
+                    )}
                     <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-3">
                         <div className="flex-1 relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -554,6 +587,36 @@ export default function ReportsPage() {
             {/* ─── TICKETS TAB ──────────────────────────────────── */}
             {!loading && activeTab === 'tickets' && (
                 <div className="space-y-4">
+                    {summary && (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <Ticket className="w-4 h-4 text-amber-500" /> Total Tickets
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{summary.totalTickets}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <AlertTriangle className="w-4 h-4 text-red-500" /> Open Tickets
+                                </p>
+                                <p className="text-2xl font-bold text-red-600">{summary.openTickets}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <CheckCircle2 className="w-4 h-4 text-green-500" /> Resolved (Month)
+                                </p>
+                                <p className="text-2xl font-bold text-green-600">{summary.resolvedThisMonth}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <TrendingUp className="w-4 h-4 text-blue-500" /> Success Rate
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">
+                                    {Math.round((summary.resolvedThisMonth / (summary.totalTickets || 1)) * 100)}%
+                                </p>
+                            </div>
+                        </div>
+                    )}
                     <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-3">
                         <select value={ticketFilters.status} onChange={e => setTicketFilters({ ...ticketFilters, status: e.target.value })}
                             className="px-3 py-2 border border-slate-200 rounded-xl text-sm w-full md:w-44">
@@ -608,7 +671,37 @@ export default function ReportsPage() {
             {/* ─── INVENTORY TAB ────────────────────────────────── */}
             {!loading && activeTab === 'inventory' && (
                 <div className="space-y-4">
-                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-3 items-center">
+                    {summary && (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <Package className="w-4 h-4 text-indigo-500" /> Total Items
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{summary.totalInventoryItems}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <AlertTriangle className="w-4 h-4 text-red-500" /> Low Stock
+                                </p>
+                                <p className="text-2xl font-bold text-red-600">{summary.lowStockCount}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <Wrench className="w-4 h-4 text-purple-500" /> In Service
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{summary.activeServiceItems}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <TrendingUp className="w-4 h-4 text-blue-500" /> Stock Health
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">
+                                    {Math.round(((summary.totalInventoryItems - summary.lowStockCount) / (summary.totalInventoryItems || 1)) * 100)}%
+                                </p>
+                            </div>
+                        </div>
+                    )}
+                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-4">
                         <div className="flex-1 relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input type="text" placeholder="Search item name..." value={inventoryFilters.search}
@@ -662,6 +755,36 @@ export default function ReportsPage() {
             {/* ─── TASKS TAB ────────────────────────────────────── */}
             {!loading && activeTab === 'tasks' && (
                 <div className="space-y-4">
+                    {summary && (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <ClipboardList className="w-4 h-4 text-blue-500" /> Total Tasks
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{summary.totalTasks}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <CheckCircle2 className="w-4 h-4 text-green-500" /> Completed
+                                </p>
+                                <p className="text-2xl font-bold text-green-600">{summary.completedTasks}</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <TrendingUp className="w-4 h-4 text-emerald-500" /> Completion Rate
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">{summary.taskCompletionRate}%</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                                <p className="text-xs font-semibold text-slate-500 uppercase flex items-center gap-2 mb-1">
+                                    <Package className="w-4 h-4 text-amber-500" /> Part Requests
+                                </p>
+                                <p className="text-2xl font-bold text-slate-900">
+                                    {tasks.reduce((sum, t) => sum + t.partRequestsCount, 0)}
+                                </p>
+                            </div>
+                        </div>
+                    )}
                     <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-3">
                         <select value={taskFilters.status} onChange={e => setTaskFilters({ ...taskFilters, status: e.target.value })}
                             className="px-3 py-2 border border-slate-200 rounded-xl text-sm w-full md:w-44">

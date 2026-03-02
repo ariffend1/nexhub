@@ -235,6 +235,46 @@ export const EmailTemplates = {
             "Buka Dashboard Utama",
             `${process.env.NEXTAUTH_URL}/dashboard`
         )
+    }),
+
+    lowStock: (itemName: string, quantity: number, minStock: number) => ({
+        subject: `🚨 Peringatan Stok Rendah: ${itemName}`,
+        html: baseLayout(
+            "Peringatan Stok Inventaris",
+            `
+            <div style="background-color: #fff7ed; border-radius: 12px; padding: 25px; border: 1px solid #ffedd5; text-align: center;">
+                <div style="font-size: 40px; margin-bottom: 10px;">📦</div>
+                <h3 style="color: #9a3412; margin: 0 0 10px 0;">Stok Hampir Habis</h3>
+                <p style="color: #c2410c; margin: 0; font-weight: 600;">Item: ${itemName}</p>
+                <div style="margin-top: 15px; font-size: 18px; font-weight: 800; color: #ea580c;">
+                    Sisa Stok: ${quantity} (Min: ${minStock})
+                </div>
+            </div>
+            <p style="margin-top: 20px; font-size: 14px;">Segera lakukan pengadaan atau restock untuk memastikan kelancaran operasional.</p>
+            `,
+            "Lihat Inventaris",
+            `${process.env.NEXTAUTH_URL}/dashboard/inventory`
+        )
+    }),
+
+    prApprovalRequired: (itemName: string, quantity: number, requestedBy: string, cost: string | null) => ({
+        subject: `📝 Persetujuan Pengadaan Diperlukan: ${itemName}`,
+        html: baseLayout(
+            "Permintaan Persetujuan Pengadaan",
+            `
+            <p>Halo,</p>
+            <p>Terdapat permintaan pengadaan baru yang memerlukan persetujuan Anda:</p>
+            <div style="background-color: #f8fafc; border-radius: 12px; padding: 25px; border: 1px solid #e2e8f0;">
+                <p style="margin: 0 0 10px 0;"><strong>Item:</strong> ${itemName}</p>
+                <p style="margin: 0 0 10px 0;"><strong>Jumlah:</strong> ${quantity}</p>
+                <p style="margin: 0 0 10px 0;"><strong>Peminta:</strong> ${requestedBy}</p>
+                ${cost ? `<p style="margin: 0;"><strong>Estimasi Biaya:</strong> ${cost}</p>` : ''}
+            </div>
+            <p style="margin-top: 20px;">Silakan tinjau permintaan ini di modul Purchase Requests.</p>
+            `,
+            "Tinjau Permintaan",
+            `${process.env.NEXTAUTH_URL}/dashboard/purchase-requests`
+        )
     })
 };
 

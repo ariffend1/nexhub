@@ -3,6 +3,8 @@ import { authOptions } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import { machineId } from "node-machine-id"
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
     const session = await getServerSession(authOptions)
 

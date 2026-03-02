@@ -5,6 +5,8 @@ import { prisma } from '@/lib/prisma'
 import { cachedResponse } from '@/lib/cache-response'
 import dayjs from 'dayjs'
 
+export const dynamic = 'force-dynamic'
+
 // Safe count helper that returns 0 if model doesn't exist
 async function safeCount(countFn: () => Promise<number>): Promise<number> {
     try {

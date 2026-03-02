@@ -4,6 +4,8 @@ import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: Request) {
     const session = await getServerSession(authOptions)
     const allowedRoles = ['MANAGER', 'SUPER_ADMIN', 'ADMIN', 'ROOT']
@@ -52,8 +54,24 @@ export async function POST(request: Request) {
                 status: 'PENDING'
             }
         })
+
+        // Trigger Notification
+        try {
+            const { sendPrApprovalNotification } = await import('@/lib/notifications')
+            await sendPrApprovalNotification(
+                pr.id,
+                pr.itemName,
+                pr.quantity,
+                session.user.name || 'Unknown',
+                pr.estimatedCost ? Number(pr.estimatedCost) : null
+            )
+        } catch (notifierError) {
+            console.error('Failed to send PR status notification:', notifierError)
+        }
+
         return NextResponse.json(pr)
-    } catch {
+    } catch (error) {
+        console.error('PR creation error:', error)
         return NextResponse.json({ error: 'Failed to create purchase request' }, { status: 500 })
     }
 }

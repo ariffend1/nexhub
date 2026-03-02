@@ -32,6 +32,8 @@ interface SelectedItem {
     requiresApproval: boolean
 }
 
+import { BarcodeScanner } from '@/components/BarcodeScanner'
+
 export default function NewCheckoutPage() {
     const { data: session } = useSession()
     const router = useRouter()
@@ -46,6 +48,7 @@ export default function NewCheckoutPage() {
     const [searchInventory, setSearchInventory] = useState('')
     const [activeTab, setActiveTab] = useState<'assets' | 'inventory'>('assets')
     const [submitting, setSubmitting] = useState(false)
+    const [showScanner, setShowScanner] = useState(false)
 
     useEffect(() => {
         fetchAssets()
@@ -156,6 +159,41 @@ export default function NewCheckoutPage() {
         }
     }
 
+    function handleBarcodeScan(scannedText: string) {
+        setShowScanner(false)
+        console.log("Scanned text:", scannedText)
+
+        // Try to find in assets (by ID or Serial Number)
+        const foundAsset = assets.find(a =>
+            a.id === scannedText ||
+            a.serialNumber.toLowerCase() === scannedText.toLowerCase()
+        )
+
+        if (foundAsset) {
+            addAsset(foundAsset)
+            // Switch tab to show them what they just scanned (optional, but good UX)
+            setActiveTab('assets')
+            setSearchAsset(foundAsset.serialNumber)
+            return
+        }
+
+        // Try to find in inventory (by ID or SKU)
+        const foundInventory = inventory.find(i =>
+            i.id === scannedText ||
+            i.sku.toLowerCase() === scannedText.toLowerCase()
+        )
+
+        if (foundInventory) {
+            addInventory(foundInventory)
+            setActiveTab('inventory')
+            setSearchInventory(foundInventory.sku)
+            return
+        }
+
+        // If not found in either
+        alert(`Item with Barcode/QR "${scannedText}" not found or not available.`)
+    }
+
     const filteredAssets = assets.filter(a =>
         a.name.toLowerCase().includes(searchAsset.toLowerCase()) ||
         a.serialNumber.toLowerCase().includes(searchAsset.toLowerCase()) ||
@@ -211,8 +249,8 @@ export default function NewCheckoutPage() {
                             </div>
 
                             {/* Search */}
-                            <div className="p-4 border-b border-slate-100">
-                                <div className="relative">
+                            <div className="p-4 border-b border-slate-100 flex gap-2">
+                                <div className="relative flex-1">
                                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                     <input
                                         type="text"
@@ -222,6 +260,14 @@ export default function NewCheckoutPage() {
                                         className="w-full rounded-lg border-slate-200 bg-slate-50 pl-10 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
                                     />
                                 </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowScanner(true)}
+                                    className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors flex items-center justify-center shrink-0"
+                                    title="Scan Barcode / QR Code"
+                                >
+                                    <QrCode className="w-5 h-5" />
+                                </button>
                             </div>
 
                             {/* Item List */}
@@ -397,6 +443,15 @@ export default function NewCheckoutPage() {
                     </div>
                 </div>
             </form>
+
+            {showScanner && (
+                <BarcodeScanner
+                    onClose={() => setShowScanner(false)}
+                    onScan={(decodedText) => {
+                        handleBarcodeScan(decodedText)
+                    }}
+                />
+            )}
         </div>
     )
 }

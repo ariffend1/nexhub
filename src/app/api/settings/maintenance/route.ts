@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
     try {
         const setting = await prisma.systemSetting.findUnique({

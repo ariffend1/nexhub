@@ -4,6 +4,9 @@ import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
+import { pusherServer, PUSHER_CHANNELS } from '@/lib/pusher'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
     try {
@@ -80,6 +83,12 @@ export async function POST(request: Request) {
         await logActivity(user.id, 'CREATE_ASSET',
             `Created asset ${asset.name} (Verified: ${asset.isVerified})`)
 
+        // Real-time Dashboard Update
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'ASSET_CREATED',
+            name: asset.name
+        }).catch(err => console.error('Pusher trigger error:', err))
+
         return NextResponse.json(asset)
     } catch (error: any) {
         console.error('Asset Create Error:', error)
@@ -118,6 +127,12 @@ export async function PUT(request: Request) {
         await logActivity(user.id, data.isVerified === true ? 'VERIFY_ASSET' : 'UPDATE_ASSET',
             `${data.isVerified === true ? 'Verified' : 'Updated'} asset ${asset.name}`)
 
+        // Real-time Dashboard Update
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'ASSET_UPDATED',
+            name: asset.name
+        }).catch(err => console.error('Pusher trigger error:', err))
+
         return NextResponse.json(asset)
     } catch (error: any) {
         console.error('Asset Update Error:', error)
@@ -147,6 +162,11 @@ export async function DELETE(request: Request) {
 
         // Log activity
         await logActivity(user.id, 'DELETE_ASSET', `Deleted asset ${asset.name}`)
+
+        // Real-time Dashboard Update
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'ASSET_DELETED'
+        }).catch(err => console.error('Pusher trigger error:', err))
 
         return NextResponse.json({ success: true })
     } catch {

@@ -146,25 +146,16 @@ export default function AssetDetailPage() {
         documentTitle: `Asset-${asset?.serialNumber || 'Label'}`,
     })
 
-    const handleDownloadNiimbot = async (mode: 'NIIMBOT_15x30' | 'NIIMBOT_CABLE') => {
-        if (!labelRefNiimbot.current) return
-        setPrintMode(mode)
+    const handlePrintNiimbot = useReactToPrint({
+        contentRef: labelRefNiimbot,
+        documentTitle: `Niimbot-${asset?.serialNumber || 'Label'}`,
+    })
 
-        // Wait for render update (tiny delay)
-        setTimeout(async () => {
-            if (labelRefNiimbot.current) {
-                try {
-                    const dataUrl = await toPng(labelRefNiimbot.current, { quality: 1.0, pixelRatio: 3 }) // High res
-                    const link = document.createElement('a')
-                    link.download = `niimbot-${mode}-${asset?.serialNumber}.png`
-                    link.href = dataUrl
-                    link.click()
-                    setShowLabelMenu(false)
-                } catch (err) {
-                    console.error('Failed to generate PNG', err)
-                    alert('Failed to generate label image')
-                }
-            }
+    const handlePrintNiimbotClick = (mode: 'NIIMBOT_15x30' | 'NIIMBOT_CABLE') => {
+        setPrintMode(mode)
+        setTimeout(() => {
+            handlePrintNiimbot()
+            setShowLabelMenu(false)
         }, 100)
     }
 
@@ -496,19 +487,19 @@ export default function AssetDetailPage() {
                                 </button>
 
                                 <div className="p-3 border-b border-t border-slate-100 bg-slate-50">
-                                    <p className="text-xs font-bold text-slate-500 uppercase">Niimbot Mobile/PC (Download)</p>
+                                    <p className="text-xs font-bold text-slate-500 uppercase">Niimbot Mobile/PC (Direct Print)</p>
                                 </div>
                                 <button
-                                    onClick={() => handleDownloadNiimbot('NIIMBOT_15x30')}
+                                    onClick={() => handlePrintNiimbotClick('NIIMBOT_15x30')}
                                     className="w-full text-left px-4 py-3 hover:bg-slate-50 text-sm text-slate-700 flex items-center gap-2"
                                 >
-                                    <Download className="w-4 h-4 text-green-600" /> Download Sticker (15x30mm)
+                                    <Printer className="w-4 h-4 text-green-600" /> Print Sticker (15x30mm)
                                 </button>
                                 <button
-                                    onClick={() => handleDownloadNiimbot('NIIMBOT_CABLE')}
+                                    onClick={() => handlePrintNiimbotClick('NIIMBOT_CABLE')}
                                     className="w-full text-left px-4 py-3 hover:bg-slate-50 text-sm text-slate-700 flex items-center gap-2"
                                 >
-                                    <Download className="w-4 h-4 text-green-600" /> Download Cable Label
+                                    <Printer className="w-4 h-4 text-green-600" /> Print Cable Label
                                 </button>
                             </div>
                         )}
@@ -533,8 +524,8 @@ export default function AssetDetailPage() {
                 </div>
             </div>
 
-            {/* Hidden Print Components */}
-            <div style={{ display: 'none' }}>
+            {/* Hidden Print Components - Rendered off-screen for image generation and printing */}
+            <div style={{ position: 'absolute', left: '-9999px', top: 0, visibility: 'hidden', height: 0, overflow: 'hidden' }}>
                 <div ref={labelRefDesktop}>
                     <AssetLabel asset={asset} mode="DESKTOP_50x30" />
                 </div>

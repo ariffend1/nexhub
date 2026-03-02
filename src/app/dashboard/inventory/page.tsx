@@ -1,11 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ArrowUp, X, ClipboardCheck, FileSpreadsheet, Calendar, Download } from 'lucide-react'
+import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ArrowUp, X, ClipboardCheck, FileSpreadsheet, Calendar, Download, QrCode } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
 import { HelpButton } from '@/components/HelpButton'
+import { BarcodeScanner } from '@/components/BarcodeScanner'
 
 import { toast } from 'sonner'
 
@@ -43,6 +44,7 @@ export default function InventoryPage() {
     const [activeTab, setActiveTab] = useState<'INVENTORY' | 'SERVICE'>('INVENTORY')
     const [isServiceModalOpen, setIsServiceModalOpen] = useState(false)
     const [serviceAction, setServiceAction] = useState<'FIXED' | 'FAILED'>('FIXED')
+    const [showScanner, setShowScanner] = useState(false)
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -249,15 +251,25 @@ export default function InventoryPage() {
 
             {/* Filters */}
             <div className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-100">
-                <div className="relative flex-1">
-                    <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                    <input
-                        type="text"
-                        placeholder="Search by Name or SKU..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
-                    />
+                <div className="relative flex-1 flex gap-2">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Search by Name or SKU..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                        />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowScanner(true)}
+                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors flex items-center justify-center shrink-0"
+                        title="Scan Barcode / QR Code to Search"
+                    >
+                        <QrCode className="w-5 h-5" />
+                    </button>
                 </div>
             </div>
 
@@ -553,12 +565,23 @@ export default function InventoryPage() {
                             }
                         }} className="p-6 space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">Item Name</label>
+                                <label className="block text-sm font-medium text-slate-700 mb-1 flex justify-between">
+                                    <span>Item Name</span>
+                                </label>
                                 <input name="name" defaultValue={selectedItem?.name} required className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">SKU</label>
-                                <input name="sku" defaultValue={selectedItem?.sku} required className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-mono" />
+                                <label className="block text-sm font-medium text-slate-700 mb-1 flex justify-between">
+                                    <span>SKU</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowScanner(true)}
+                                        className="text-blue-600 hover:text-blue-700 text-xs font-semibold flex items-center gap-1"
+                                    >
+                                        <QrCode className="w-3 h-3" /> Scan Barcode
+                                    </button>
+                                </label>
+                                <input id="skuInput" name="sku" defaultValue={selectedItem?.sku} required className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-mono" />
                             </div>
                             {!selectedItem && (
                                 <div className="grid grid-cols-2 gap-4">
@@ -708,6 +731,26 @@ export default function InventoryPage() {
                     </div>
                 )
             }
+
+            {showScanner && (
+                <BarcodeScanner
+                    onClose={() => setShowScanner(false)}
+                    onScan={(decodedText) => {
+                        setShowScanner(false);
+
+                        // Try to auto fill the input if it exists
+                        const skuInput = document.getElementById('skuInput') as HTMLInputElement;
+                        if (skuInput) {
+                            skuInput.value = decodedText;
+                            toast.success(`Barcode scanned: ${decodedText}`);
+                        } else {
+                            // If they scanned from outside modal, search instead
+                            setSearchTerm(decodedText);
+                            toast.info(`Searching for: ${decodedText}`);
+                        }
+                    }}
+                />
+            )}
         </div >
     )
 }

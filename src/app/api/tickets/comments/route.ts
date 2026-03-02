@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const ticketId = searchParams.get('ticketId')
@@ -55,8 +57,26 @@ export async function POST(request: Request) {
             }
         })
 
+        // Trigger Notification
+        try {
+            const ticket = await prisma.ticket.findUnique({ where: { id: ticketId }, select: { ticketNumber: true } })
+            if (ticket) {
+                const { sendCommentNotification } = await import('@/lib/notifications')
+                await sendCommentNotification(
+                    ticketId,
+                    ticket.ticketNumber,
+                    content,
+                    user.name || 'User',
+                    user.id
+                )
+            }
+        } catch (error) {
+            console.error('Failed to send comment notification:', error)
+        }
+
         return NextResponse.json(comment)
-    } catch {
+    } catch (error) {
+        console.error('Failed to create comment:', error)
         return NextResponse.json({ error: 'Failed to create comment' }, { status: 500 })
     }
 }

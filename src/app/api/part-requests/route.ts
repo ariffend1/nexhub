@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { checkAndAlertLowStock } from '@/lib/inventory/alerts'
 
+export const dynamic = 'force-dynamic'
+
 // ... imports
 
 export async function POST(request: Request) {

@@ -5,6 +5,8 @@ import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
 import { checkAndAlertLowStock } from '@/lib/inventory/alerts'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
     try {
         const requests = await prisma.stockAdjustmentRequest.findMany({

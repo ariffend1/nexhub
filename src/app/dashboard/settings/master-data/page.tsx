@@ -256,7 +256,7 @@ export default function MasterDataPage() {
             )}
 
             {/* Tabs */}
-            <div className="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-md w-full overflow-x-auto">
+            <div className="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-md w-full overflow-x-auto custom-scrollbar">
                 {error && (
                     <div className="px-4 py-2 text-sm text-red-600 bg-red-50 rounded-lg border border-red-200">
                         {error}
@@ -266,7 +266,7 @@ export default function MasterDataPage() {
                     <div className="px-4 py-2 text-sm text-slate-500 italic">No categories found. Create one to start.</div>
                 )}
                 {categories.map((cat) => (
-                    <div key={cat} className="flex items-center gap-1">
+                    <div key={cat} className="flex items-center gap-1 shrink-0">
                         <button
                             onClick={() => setActiveTab(cat)}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === cat

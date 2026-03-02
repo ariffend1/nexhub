@@ -4,6 +4,8 @@ import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const type = searchParams.get('type')
@@ -62,10 +64,24 @@ export async function POST(request: Request) {
     }
 
     try {
+        const existing = await prisma.masterData.findFirst({
+            where: {
+                category: type.toUpperCase(),
+                name: {
+                    equals: name.trim(),
+                    mode: 'insensitive'
+                }
+            }
+        })
+
+        if (existing) {
+            return NextResponse.json({ error: `Item '${existing.name}' sudah ada di kategori ini.` }, { status: 400 })
+        }
+
         const data = await prisma.masterData.create({
             data: {
                 category: type.toUpperCase(),
-                name
+                name: name.trim()
             }
         })
         return NextResponse.json(data)

@@ -9,6 +9,7 @@ import { QRCodeCanvas } from 'qrcode.react'
 import { exportToExcel, ExportConfigs } from '@/lib/excel-export'
 import { HelpButton } from '@/components/HelpButton'
 import { SkeletonTable } from '@/components/Skeleton'
+import { BarcodeScanner } from '@/components/BarcodeScanner'
 
 interface Asset {
     id: string
@@ -39,6 +40,7 @@ export default function AssetsPage() {
     const [isExportModalOpen, setIsExportModalOpen] = useState(false)
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
+    const [showScanner, setShowScanner] = useState(false)
 
     useEffect(() => {
         if (status === 'authenticated' && session?.user?.role === 'EMPLOYEE') {
@@ -215,15 +217,25 @@ export default function AssetsPage() {
 
             {/* Filters & Search */}
             <div className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-100">
-                <div className="relative flex-1">
-                    <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                    <input
-                        type="text"
-                        placeholder="Search assets by name, brand, or serial..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
-                    />
+                <div className="relative flex-1 flex gap-2">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Search assets by name, brand, or serial..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full rounded-xl border-slate-200 bg-slate-50 pl-12 py-3 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none"
+                        />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowScanner(true)}
+                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors flex items-center justify-center shrink-0"
+                        title="Scan Barcode / QR Code to Search"
+                    >
+                        <QrCode className="w-5 h-5" />
+                    </button>
                 </div>
                 <div className="relative">
                     <button
@@ -445,8 +457,18 @@ export default function AssetsPage() {
                                 </div>
 
                                 <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Serial Number</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1.5 flex justify-between">
+                                        <span>Serial Number</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowScanner(true)}
+                                            className="text-blue-600 hover:text-blue-700 text-xs font-semibold flex items-center gap-1"
+                                        >
+                                            <QrCode className="w-3 h-3" /> Scan Barcode
+                                        </button>
+                                    </label>
                                     <input
+                                        id="serialNumberInput"
                                         name="serialNumber"
                                         defaultValue={editingAsset?.serialNumber}
                                         placeholder="S/N: XXXXX-XXXXX"
@@ -601,6 +623,26 @@ export default function AssetsPage() {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {showScanner && (
+                <BarcodeScanner
+                    onClose={() => setShowScanner(false)}
+                    onScan={(decodedText) => {
+                        setShowScanner(false);
+
+                        // Try to auto fill the input if it exists
+                        const snInput = document.getElementById('serialNumberInput') as HTMLInputElement;
+                        if (snInput) {
+                            snInput.value = decodedText;
+                            toast.success(`Barcode scanned: ${decodedText}`);
+                        } else {
+                            // If they scanned from outside modal, search instead
+                            setSearchTerm(decodedText);
+                            toast.info(`Searching for: ${decodedText}`);
+                        }
+                    }}
+                />
             )}
         </div>
     )

@@ -101,7 +101,12 @@ export default function KnowledgeBasePage() {
                             className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-all border border-slate-100 flex flex-col cursor-pointer group"
                         >
                             <div className="flex items-start justify-between mb-4">
-                                <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 group-hover:bg-blue-100 text-xs font-bold uppercase tracking-wider transition-colors">
+                                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${article.category === 'Hardware' ? 'bg-orange-50 text-orange-600 group-hover:bg-orange-100' :
+                                    article.category === 'Software' ? 'bg-blue-50 text-blue-600 group-hover:bg-blue-100' :
+                                        article.category === 'Network' ? 'bg-purple-50 text-purple-600 group-hover:bg-purple-100' :
+                                            article.category === 'Security' ? 'bg-red-50 text-red-600 group-hover:bg-red-100' :
+                                                'bg-slate-50 text-slate-600 group-hover:bg-slate-100'
+                                    }`}>
                                     {article.category}
                                 </span>
                                 {article.isPublic ? (
@@ -156,6 +161,7 @@ export default function KnowledgeBasePage() {
                             })
 
                             setIsModalOpen(false)
+                            router.refresh()
                             fetchArticles()
                         }} className="flex-1 overflow-y-auto p-6 space-y-5">
                             <div>
@@ -173,8 +179,11 @@ export default function KnowledgeBasePage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Content</label>
-                                <textarea name="content" required rows={10} placeholder="Write your guide here..." className="w-full rounded-xl border-slate-200 px-4 py-2.5 focus:ring-2 focus:ring-blue-500/20 outline-none border resize-none"></textarea>
+                                <label className="block text-sm font-medium text-slate-700 mb-1.5 flex justify-between">
+                                    <span>Content</span>
+                                    <span className="text-xs text-slate-400 font-normal">Markdown supported</span>
+                                </label>
+                                <textarea name="content" required rows={10} placeholder="Write your guide here... You can use **bold**, *italic*, lists, etc." className="w-full rounded-xl border-slate-200 px-4 py-2.5 focus:ring-2 focus:ring-blue-500/20 outline-none border resize-none font-mono text-sm"></textarea>
                             </div>
                             <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl">
                                 <input type="checkbox" name="isPublic" id="isPublic" className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />

@@ -5,7 +5,7 @@ import { motion } from "framer-motion"
 import { toast } from "sonner"
 import {
     Monitor, Phone, Wifi, Server, Mail, MoreHorizontal, Folder, Settings,
-    Search, Copy, MapPin, Plus, Pencil, Trash2, ChevronDown, Check, ExternalLink
+    Search, Copy, MapPin, Plus, Pencil, Trash2, ChevronDown, Check, ExternalLink, Users
 } from "lucide-react"
 import DirectoryFormModal from "./DirectoryFormModal"
 import DeleteConfirmModal from "./DeleteConfirmModal"
@@ -45,6 +45,7 @@ const ICON_MAP: Record<string, React.ComponentType<any>> = {
     mail: Mail,
     'more-horizontal': MoreHorizontal,
     folder: Folder,
+    users: Users,
 }
 
 function CategoryIcon({ iconName, color, size = 16 }: { iconName: string; color: string; size?: number }) {
@@ -345,7 +346,7 @@ export default function DirectoryTable({ userRole }: DirectoryTableProps) {
                                             >
                                                 <Copy className="w-4 h-4" />
                                             </button>
-                                            {canEdit && (
+                                            {canEdit && entry.categoryId !== 'VIRTUAL_EMPLOYEE_CAT' && (
                                                 <>
                                                     <button
                                                         onClick={() => handleEdit(entry)}

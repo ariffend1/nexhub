@@ -8,6 +8,8 @@ import { sendEmail } from '@/lib/email'
 import { TicketCreateSchema, TicketUpdateSchema, validateInput } from '@/lib/validations'
 import { cachedResponse } from '@/lib/cache-response'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
@@ -135,6 +137,7 @@ export async function POST(request: Request) {
         const { calculateSlaDeadline } = await import('@/lib/sla')
         const slaDeadline = await calculateSlaDeadline(priority || 'MEDIUM')
 
+        let createdTicketId = ''
         const ticket = await prisma.$transaction(async (tx) => {
             const newTicket = await tx.ticket.create({
                 data: {
@@ -159,40 +162,54 @@ export async function POST(request: Request) {
                 }
             }
 
-            // Notify Assignee (manual or auto-assigned)
-            if (finalAssigneeId) {
-                await tx.notification.create({
-                    data: {
-                        userId: finalAssigneeId,
-                        title: assigneeId ? 'New Ticket Assigned' : 'New Ticket Auto-Assigned',
-                        message: `You have been ${assigneeId ? 'assigned' : 'auto-assigned'} to ticket: ${newTicket.title}`,
-                        link: `/dashboard/tickets?id=${newTicket.id}`
-                    }
-                })
-            }
-
+            createdTicketId = newTicket.id
             return newTicket
         })
 
-        if (session?.user) {
-            // Fetch user ID since session might not have it directly typed yet
-            const user = await prisma.user.findUnique({ where: { email: session.user.email! } })
-            if (user) {
-                await logActivity(user.id, 'CREATE_TICKET', `Created ticket ${ticket.title}`)
-
-                // Send Email to Reporter
-                await sendEmail({
-                    to: user.email,
-                    subject: `[NexHub] Ticket Created: ${ticket.title}`,
-                    html: `<p>Hi ${user.name},</p><p>Your ticket has been created successfully.</p><p><strong>Title:</strong> ${ticket.title}</p><p><strong>ID:</strong> ${ticket.id}</p>`
-                })
+        // -- SIDE EFFECTS OUTSIDE TRANSACTION to prevent Timeout Rollbacks --
+        try {
+            const finalAssigneeId = ticket.assigneeId
+            if (finalAssigneeId) {
+                const { sendTicketAssignedNotification } = await import('@/lib/notifications')
+                await sendTicketAssignedNotification(ticket.id, ticket.ticketNumber, ticket.title, finalAssigneeId)
             }
+
+            const { sendNewTicketNotification } = await import('@/lib/notifications')
+            await sendNewTicketNotification(ticket.id, ticket.ticketNumber, ticket.title, ticket.priority)
+
+            const { pusherServer, PUSHER_CHANNELS } = await import('@/lib/pusher')
+            await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+                type: 'TICKET_CREATED'
+            })
+        } catch (sideErr) {
+            console.error('Non-critical side-effect failed during ticket creation:', sideErr)
+        }
+
+        try {
+            if (session?.user) {
+                const user = await prisma.user.findUnique({ where: { email: session.user.email! } })
+                if (user) {
+                    await logActivity(user.id, 'CREATE_TICKET', `Created ticket ${ticket.title}`)
+                    const { EmailTemplates } = await import('@/lib/email')
+                    const template = EmailTemplates.newTicket(ticket.ticketNumber, ticket.title, ticket.priority)
+                    await sendEmail({
+                        to: user.email,
+                        subject: template.subject,
+                        html: template.html
+                    })
+                }
+            }
+        } catch (emailErr) {
+            console.error('Email template failure:', emailErr)
         }
 
         return NextResponse.json(ticket)
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error creating ticket:', error)
-        return NextResponse.json({ error: 'Failed to create ticket' }, { status: 500 })
+        return NextResponse.json(
+            { error: error?.message || 'Failed to create ticket', details: error?.toString() },
+            { status: 500 }
+        )
     }
 }
 

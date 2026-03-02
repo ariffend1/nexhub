@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 import { LicenseManager } from "@/lib/license-manager"
 
+export const dynamic = 'force-dynamic'
+
 // GET /api/settings - Get all system settings
 export async function GET() {
     try {

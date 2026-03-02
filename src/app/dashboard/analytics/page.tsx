@@ -35,6 +35,14 @@ interface AnalyticsData {
     ticketTrends?: { name: string; tickets: number; resolved: number }[]
     priorityDistribution?: { name: string; value: number }[]
     techPerformance?: { name: string; resolved: number }[]
+    summary?: {
+        totalOpen: number
+        totalResolved: number
+        totalToday: number
+        avgResponseTime: number
+        avgResolutionTime: number
+        slaAchievementRate: number
+    }
 }
 
 interface AssetAnalyticsData {
@@ -71,7 +79,8 @@ export default function AnalyticsPage() {
                 ...oldJson,
                 ticketTrends: newJson.ticketTrends,
                 priorityDistribution: newJson.priorityDistribution,
-                techPerformance: newJson.techPerformance
+                techPerformance: newJson.techPerformance,
+                summary: newJson.summary
             })
 
             if (assetRes.ok) {
@@ -166,9 +175,70 @@ export default function AnalyticsPage() {
                 </div>
             )}
 
-            <div className="border-t border-slate-200 my-8"></div>
+            {/* Efficiency Metrics Section */}
+            {data.summary && (
+                <div className="space-y-6">
+                    <h2 className="text-xl font-bold text-slate-800">Support Efficiency</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">Avg Response Time</p>
+                            <p className="text-2xl font-bold text-indigo-600">{data.summary.avgResponseTime} hrs</p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">Avg Resolution Time</p>
+                            <p className="text-2xl font-bold text-purple-600">{data.summary.avgResolutionTime} hrs</p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">Tickets Open</p>
+                            <p className="text-2xl font-bold text-blue-600">{data.summary.totalOpen}</p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">Tickets Resolved (Today)</p>
+                            <p className="text-2xl font-bold text-emerald-600">{data.summary.totalToday}</p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <p className="text-slate-500 text-sm mb-1">SLA Achievement Rate</p>
+                            <p className="text-2xl font-bold text-orange-600">{data.summary.slaAchievementRate}%</p>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Resolution Performance Trend */}
+                {data.ticketTrends && data.ticketTrends.length > 0 && (
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 md:col-span-2">
+                        <div className="flex items-center mb-6">
+                            <div className="p-2 bg-emerald-50 rounded-lg mr-3">
+                                <Activity className="w-5 h-5 text-emerald-600" />
+                            </div>
+                            <h3 className="text-lg font-bold text-slate-900">Support Velocity (Created vs Resolved)</h3>
+                        </div>
+                        <div className="h-72">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart data={data.ticketTrends} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                                    <defs>
+                                        <linearGradient id="colorTickets" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1} />
+                                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                                        </linearGradient>
+                                        <linearGradient id="colorResolved" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.1} />
+                                            <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                    <XAxis dataKey="name" />
+                                    <YAxis />
+                                    <Tooltip />
+                                    <Legend verticalAlign="top" height={36} />
+                                    <Area type="monotone" dataKey="tickets" stroke="#3b82f6" fillOpacity={1} fill="url(#colorTickets)" name="New Tickets" />
+                                    <Area type="monotone" dataKey="resolved" stroke="#10b981" fillOpacity={1} fill="url(#colorResolved)" name="Resolved Tickets" />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                )}
                 {/* Ticket Status */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex items-center mb-6">

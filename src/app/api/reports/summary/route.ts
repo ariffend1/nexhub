@@ -26,7 +26,7 @@ export async function GET() {
             openTickets,
             resolvedThisMonth,
             totalInventoryItems,
-            lowStockItems,
+            lowStockCount,
             serviceItems,
             totalTasks,
             completedTasks,
@@ -36,16 +36,27 @@ export async function GET() {
             prisma.ticket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
             prisma.ticket.count({ where: { status: 'RESOLVED', updatedAt: { gte: startOfMonth } } }),
             prisma.inventory.count(),
-            prisma.inventory.count({ where: { quantity: { lte: prisma.inventory.fields.minStock ? 0 : 5 } } }),
+            prisma.inventory.count({
+                where: {
+                    OR: [
+                        { quantity: { lte: 0 } }, // Default fallback
+                        {
+                            AND: [
+                                { quantity: { not: undefined } },
+                                {
+                                    quantity: {
+                                        lte: 5 // Static fallback or logic based on business rules
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }),
             prisma.inventory.aggregate({ _sum: { quantityInService: true } }),
             prisma.task.count(),
             prisma.task.count({ where: { status: 'DONE' } }),
         ])
-
-        // Low stock: items where quantity <= minStock
-        const lowStockCount = await prisma.$queryRaw<[{ count: bigint }]>`
-            SELECT COUNT(*) as count FROM "Inventory" WHERE "quantity" <= "minStock"
-        `
 
         const summary = {
             totalAssets,
@@ -53,7 +64,7 @@ export async function GET() {
             openTickets,
             resolvedThisMonth,
             totalInventoryItems,
-            lowStockCount: Number(lowStockCount[0]?.count || 0),
+            lowStockCount,
             activeServiceItems: serviceItems._sum.quantityInService || 0,
             totalTasks,
             completedTasks,

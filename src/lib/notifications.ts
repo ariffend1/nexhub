@@ -1,4 +1,6 @@
 import { prisma } from './prisma'
+import { sendEmail, EmailTemplates } from './email'
+import { pusherServer } from './pusher'
 
 type NotificationType =
     | 'TICKET_NEW'
@@ -21,7 +23,7 @@ interface CreateNotificationParams {
  * Create a notification for a user
  */
 export async function createNotification(params: CreateNotificationParams) {
-    return prisma.notification.create({
+    const notification = await prisma.notification.create({
         data: {
             userId: params.userId,
             title: params.title,
@@ -30,6 +32,22 @@ export async function createNotification(params: CreateNotificationParams) {
             link: params.link
         }
     })
+
+    // Trigger Pusher for real-time notification
+    try {
+        const { PUSHER_CHANNELS } = await import('./pusher')
+        await pusherServer.trigger(`user-notification-${params.userId}`, 'new-notification', notification)
+
+        // Also trigger dashboard update if it's a notification that impacts dashboard stats
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'NOTIFICATION_CREATED',
+            notificationType: params.type
+        })
+    } catch (error) {
+        console.error('Failed to trigger pusher for notification:', error)
+    }
+
+    return notification
 }
 
 /**
@@ -39,15 +57,10 @@ export async function createNotifications(
     userIds: string[],
     data: Omit<CreateNotificationParams, 'userId'>
 ) {
-    return prisma.notification.createMany({
-        data: userIds.map(userId => ({
-            userId,
-            title: data.title,
-            message: data.message,
-            type: data.type,
-            link: data.link
-        }))
-    })
+    // Instead of createMany, we use map/Promise.all to ensure each triggers Pusher
+    return Promise.all(
+        userIds.map(userId => createNotification({ ...data, userId }))
+    )
 }
 
 /**
@@ -131,8 +144,10 @@ export async function sendNewTicketNotification(
 export async function sendTicketAssignedNotification(
     ticketId: string,
     ticketNumber: string,
+    title: string,
     assigneeId: string
 ) {
+    // In-app notification
     await createNotification({
         userId: assigneeId,
         title: 'Ticket Assigned',
@@ -140,16 +155,153 @@ export async function sendTicketAssignedNotification(
         type: 'TICKET_ASSIGNED',
         link: `/dashboard/tickets?id=${ticketId}`
     })
+
+    // Email notification
+    try {
+        const user = await prisma.user.findUnique({ where: { id: assigneeId }, select: { email: true, name: true } })
+        if (user?.email) {
+            await sendEmail({
+                to: user.email,
+                subject: `[NexHub] Ticket Assigned: ${ticketNumber}`,
+                html: `
+                <p>Hi ${user.name},</p>
+                <p>You have been assigned to a new ticket:</p>
+                <div style="background-color: #f8fafc; border-radius: 12px; padding: 20px; border: 1px solid #e2e8f0;">
+                    <p><strong>Ticket ID:</strong> ${ticketNumber}</p>
+                    <p><strong>Title:</strong> ${title}</p>
+                </div>
+                <p><a href="${process.env.NEXTAUTH_URL}/dashboard/tickets?id=${ticketId}">View Ticket Details</a></p>
+                `
+            })
+        }
+    } catch (error) {
+        console.error('Failed to send assignment email:', error)
+    }
 }
 
 /**
  * Send low stock alert
  */
 export async function sendLowStockAlert(itemName: string, currentQty: number, minStock: number) {
-    await notifyByRole(['MANAGER', 'ADMIN', 'SUPER_ADMIN'], {
+    const roles = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
+
+    // In-app notification
+    await notifyByRole(roles, {
         title: 'Low Stock Alert',
         message: `${itemName} is low: ${currentQty} left (min: ${minStock})`,
         type: 'STOCK_ALERT',
         link: '/dashboard/inventory'
     })
+
+    // Email notification
+    try {
+        const managers = await prisma.user.findMany({
+            where: {
+                role: { in: roles as any },
+                isBlocked: false,
+                isApproved: true
+            },
+            select: { email: true }
+        })
+
+        const emails = managers.map(m => m.email).filter(Boolean) as string[]
+        if (emails.length > 0) {
+            const template = EmailTemplates.lowStock(itemName, currentQty, minStock)
+            await sendEmail({
+                to: emails,
+                subject: template.subject,
+                html: template.html
+            })
+        }
+    } catch (error) {
+        console.error('Failed to send low stock emails:', error)
+    }
+}
+
+/**
+ * Send PR Approval required notification
+ */
+export async function sendPrApprovalNotification(
+    prId: string,
+    itemName: string,
+    quantity: number,
+    requestedByName: string,
+    cost: number | null
+) {
+    const roles = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
+
+    // In-app notification
+    await notifyByRole(roles, {
+        title: 'New PR Approval Required',
+        message: `${requestedByName} requested ${quantity}x ${itemName}`,
+        type: 'STOCK_ALERT', // Using STOCK_ALERT as a close match or add new type
+        link: '/dashboard/purchase-requests'
+    })
+
+    // Email notification
+    try {
+        const managers = await prisma.user.findMany({
+            where: {
+                role: { in: roles as any },
+                isBlocked: false,
+                isApproved: true
+            },
+            select: { email: true }
+        })
+
+        const emails = managers.map(m => m.email).filter(Boolean) as string[]
+        if (emails.length > 0) {
+            const formattedCost = cost ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(cost) : null
+            const template = EmailTemplates.prApprovalRequired(itemName, quantity, requestedByName, formattedCost)
+            await sendEmail({
+                to: emails,
+                subject: template.subject,
+                html: template.html
+            })
+        }
+    } catch (error) {
+        console.error('Failed to send PR approval emails:', error)
+    }
+}
+
+/**
+ * Send notification for new comment
+ */
+export async function sendCommentNotification(
+    ticketId: string,
+    ticketNumber: string,
+    commentContent: string,
+    commenterName: string,
+    commenterId: string
+) {
+    // Fetch ticket to find reporter and assignee
+    const ticket = await prisma.ticket.findUnique({
+        where: { id: ticketId },
+        select: {
+            reporterId: true,
+            assigneeId: true,
+            title: true
+        }
+    })
+
+    if (!ticket) return
+
+    const recipients = new Set<string>()
+    if (ticket.reporterId !== commenterId) recipients.add(ticket.reporterId)
+    if (ticket.assigneeId && ticket.assigneeId !== commenterId) recipients.add(ticket.assigneeId)
+
+    if (recipients.size === 0) return
+
+    const userIds = Array.from(recipients)
+
+    // In-app notification
+    await createNotifications(userIds, {
+        title: `New Comment on #${ticketNumber}`,
+        message: `${commenterName}: ${commentContent.substring(0, 50)}${commentContent.length > 50 ? '...' : ''}`,
+        type: 'COMMENT_NEW',
+        link: `/dashboard/tickets?id=${ticketId}`
+    })
+
+    // Optional: Email notification for comments?
+    // For now stick to in-app to avoid email spam, but can be added here easily.
 }

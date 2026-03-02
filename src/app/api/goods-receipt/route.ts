@@ -4,6 +4,8 @@ import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 // Get all goods receipts
 export async function GET() {
     const session = await getServerSession(authOptions)

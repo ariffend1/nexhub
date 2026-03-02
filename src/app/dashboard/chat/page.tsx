@@ -7,6 +7,7 @@ import {
     Send, XCircle, Ticket
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import Pusher from 'pusher-js'
 
 interface Message {
     id: string
@@ -76,9 +77,51 @@ export default function ChatManagementPage() {
 
     useEffect(() => {
         fetchSessions()
-        const interval = setInterval(fetchSessions, 5000)
-        return () => clearInterval(interval)
-    }, [])
+
+        // Setup Pusher
+        const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
+            cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+        })
+
+        const channel = pusher.subscribe('nexhub-chat')
+
+        channel.bind('new-message', (data: { sessionId: string; message: Message }) => {
+            // Update sessions list (last message and order)
+            setSessions(prev => {
+                const updated = prev.map(s =>
+                    s.id === data.sessionId
+                        ? { ...s, lastMessage: data.message, updatedAt: new Date().toISOString() }
+                        : s
+                )
+                // If it's the currently selected session, we handle message append elsewhere 
+                // or we can do it here by checking selectedSessionId
+                return updated
+            })
+
+            // If the message is for the currently selected session, append it
+            if (data.sessionId === selectedSessionId) {
+                setSessions(prev => prev.map(s =>
+                    s.id === data.sessionId
+                        ? { ...s, messages: [...(s.messages || []), data.message] }
+                        : s
+                ))
+            }
+        })
+
+        channel.bind('session-updated', (data: { sessionId: string; status: string }) => {
+            setSessions(prev => prev.map(s =>
+                s.id === data.sessionId
+                    ? { ...s, status: data.status as any }
+                    : s
+            ))
+        })
+
+        return () => {
+            channel.unbind_all()
+            channel.unsubscribe()
+            pusher.disconnect()
+        }
+    }, [selectedSessionId])
 
     useEffect(() => {
         if (selectedSessionId) {
@@ -113,7 +156,7 @@ export default function ChatManagementPage() {
         }
     }
 
-    // Fetch details for selected session
+    // Fetch details for selected session (Initial fetch only)
     useEffect(() => {
         if (!selectedSessionId) return
 
@@ -122,7 +165,6 @@ export default function ChatManagementPage() {
                 const res = await fetch(`/api/chat/sessions/${selectedSessionId}`)
                 if (res.ok) {
                     const data = await res.json()
-                    // Merge messages into the sessions state
                     setSessions(prev => prev.map(s =>
                         s.id === selectedSessionId
                             ? { ...s, messages: data.messages }
@@ -135,8 +177,6 @@ export default function ChatManagementPage() {
         }
 
         fetchDetails()
-        const interval = setInterval(fetchDetails, 3000)
-        return () => clearInterval(interval)
     }, [selectedSessionId])
 
     async function handleSendMessage(e: React.FormEvent) {

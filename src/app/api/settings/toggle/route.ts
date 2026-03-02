@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
 
+export const dynamic = 'force-dynamic'
+
 // Define all menu items with their keys
 const MENU_KEYS = [
     'dashboard', 'analytics', 'calendar', 'assets', 'tickets', 'tasks',

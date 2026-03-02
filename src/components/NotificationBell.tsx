@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { Bell, X, CheckCheck } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import Pusher from 'pusher-js'
+import { motion, AnimatePresence } from 'framer-motion'
 
 interface Notification {
     id: string
@@ -21,6 +23,7 @@ export default function NotificationBell() {
     const [unreadCount, setUnreadCount] = useState(0)
     const [notifications, setNotifications] = useState<Notification[]>([])
     const [_isLoading, setIsLoading] = useState(false)
+    const [isAnimating, setIsAnimating] = useState(false)
     const isFetchingRef = useRef(false)
 
     // Fetch notifications via polling (every 10 seconds)
@@ -45,17 +48,38 @@ export default function NotificationBell() {
         }
     }, [session?.user])
 
-    // Initial fetch and polling
+    // Initial fetch and Pusher Setup
     useEffect(() => {
-        if (!session?.user) return
+        if (!session?.user?.id) return
 
         setIsLoading(true)
         fetchNotifications()
 
-        // Poll every 10 seconds
-        const interval = setInterval(fetchNotifications, 10000)
-        return () => clearInterval(interval)
-    }, [session?.user, fetchNotifications])
+        // Setup Pusher
+        const pusherKey = process.env.NEXT_PUBLIC_PUSHER_KEY
+        const pusherCluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER
+
+        if (pusherKey && pusherCluster) {
+            const pusher = new Pusher(pusherKey, {
+                cluster: pusherCluster,
+            })
+
+            const channel = pusher.subscribe(`user-notification-${session.user.id}`)
+
+            channel.bind('new-notification', (data: Notification) => {
+                setNotifications(prev => [data, ...prev])
+                setUnreadCount(prev => prev + 1)
+                setIsAnimating(true)
+                setTimeout(() => setIsAnimating(false), 500)
+            })
+
+            return () => {
+                channel.unbind_all()
+                channel.unsubscribe()
+                pusher.disconnect()
+            }
+        }
+    }, [session?.user?.id, fetchNotifications])
 
     const markAsRead = useCallback(async (id?: string) => {
         try {
@@ -123,18 +147,27 @@ export default function NotificationBell() {
 
     return (
         <div className="relative">
-            <button
+            <motion.button
                 onClick={() => setIsOpen(!isOpen)}
+                animate={isAnimating ? {
+                    rotate: [0, -15, 15, -15, 15, 0],
+                    scale: [1, 1.2, 1.2, 1.2, 1.2, 1]
+                } : {}}
+                transition={{ duration: 0.5 }}
                 className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                 title="Notifications"
             >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    <motion.span
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center border-2 border-white dark:border-slate-800"
+                    >
                         {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
+                    </motion.span>
                 )}
-            </button>
+            </motion.button>
 
             {isOpen && (
                 <>

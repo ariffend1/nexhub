@@ -63,6 +63,15 @@ private/
 *.dump
 *.backup
 *.db
+*.tar.gz
+*.zip
+backups/
+neon_export/
+playwright-report/
+*.sqlite
+*.sqlite3
+db-backup/
+*.db
 *.sqlite
 *.sqlite3
 db-backup/

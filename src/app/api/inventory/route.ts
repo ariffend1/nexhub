@@ -4,6 +4,10 @@ import { cachedResponse } from '@/lib/cache-response'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { logActivity } from '@/lib/audit'
+import { sendLowStockAlert } from '@/lib/notifications'
+import { pusherServer, PUSHER_CHANNELS } from '@/lib/pusher'
+
+export const dynamic = 'force-dynamic'
 
 
 export async function GET(request: Request) {
@@ -59,6 +63,16 @@ export async function POST(request: Request) {
 
         await logActivity(user.id, 'CREATE_INVENTORY', `Created inventory item ${item.name}`)
 
+        if (item.quantity <= item.minStock) {
+            await sendLowStockAlert(item.name, item.quantity, item.minStock)
+        }
+
+        // Real-time Dashboard Update
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'INVENTORY_CREATED',
+            name: item.name
+        }).catch(err => console.error('Pusher trigger error:', err))
+
         return NextResponse.json(item)
     } catch (error: any) {
         return NextResponse.json({ error: `Failed to create item: ${error.message}` }, { status: 500 })
@@ -109,6 +123,16 @@ export async function PUT(request: Request) {
         await logActivity(user.id, updateData.isVerified === true ? 'VERIFY_INVENTORY' : 'UPDATE_INVENTORY',
             `${updateData.isVerified === true ? 'Verified' : 'Updated'} inventory item ${item.name}`)
 
+        if (item.quantity <= item.minStock) {
+            await sendLowStockAlert(item.name, item.quantity, item.minStock)
+        }
+
+        // Real-time Dashboard Update
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'INVENTORY_UPDATED',
+            name: item.name
+        }).catch(err => console.error('Pusher trigger error:', err))
+
         return NextResponse.json(item)
     } catch (error: any) {
         return NextResponse.json({ error: `Failed to update item: ${error.message}` }, { status: 500 })
@@ -135,6 +159,14 @@ export async function DELETE(request: Request) {
     }
 
     try {
+        const item = await prisma.inventory.findUnique({
+            where: { id: id }
+        })
+
+        if (!item) {
+            return NextResponse.json({ error: 'Item not found' }, { status: 404 })
+        }
+
         // Delete related records first to avoid foreign key constraints
         // We delete them because this is a hard delete of the inventory item.
         // For audit purposes in a real prod env, we might want soft delete, but here we follow the hard delete pattern.
@@ -144,9 +176,14 @@ export async function DELETE(request: Request) {
         await prisma.partRequest.deleteMany({ where: { inventoryId: id } })
         await prisma.stockRequest.deleteMany({ where: { inventoryId: id } })
 
-        const item = await prisma.inventory.delete({ where: { id } })
+        await prisma.inventory.delete({ where: { id: id } })
 
         await logActivity(user.id, 'DELETE_INVENTORY', `Deleted inventory item ${item.name}`)
+
+        // Real-time Dashboard Update
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'INVENTORY_DELETED'
+        }).catch(err => console.error('Pusher trigger error:', err))
 
         return NextResponse.json({ success: true })
     } catch (error: any) {

@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import dayjs from 'dayjs'
 
+export const dynamic = 'force-dynamic'
+
 // Generate checkout number: CHK-YYYYMMDD-XXX
 async function generateCheckoutNumber(): Promise<string> {
     const today = dayjs().format('YYYYMMDD')

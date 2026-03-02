@@ -19,6 +19,8 @@ export const pusherServer = new PusherServer({
 export const PUSHER_CHANNELS = {
     // Channel untuk pesan chat universal di IT Directory (sementara menggunakan 1 channel, nanti disesuaikan berdasarkan session)
     CHAT: 'nexhub-chat',
+    // Channel untuk update dashboard real-time
+    DASHBOARD: 'nexhub-dashboard',
 }
 
 /**

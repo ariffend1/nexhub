@@ -51,8 +51,9 @@ export default function DirectoryFormModal({ isOpen, onClose, onSuccess, editEnt
                 description: editEntry.description || '',
             })
         } else {
+            const firstValidCat = categories.find(c => c.id !== 'VIRTUAL_EMPLOYEE_CAT')
             setForm({
-                categoryId: categories.length > 0 ? categories[0].id : '',
+                categoryId: firstValidCat ? firstValidCat.id : '',
                 value: '',
                 name: '',
                 location: '',
@@ -128,7 +129,7 @@ export default function DirectoryFormModal({ isOpen, onClose, onSuccess, editEnt
                             className="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-700 bg-white"
                         >
                             <option value="" disabled>Pilih kategori...</option>
-                            {categories.map((cat) => (
+                            {categories.filter(c => c.id !== 'VIRTUAL_EMPLOYEE_CAT').map((cat) => (
                                 <option key={cat.id} value={cat.id}>{cat.name}</option>
                             ))}
                         </select>

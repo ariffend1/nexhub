@@ -1,0 +1,16 @@
+public/uploads
+.git
+.git-dev
+.next
+node_modules
+*.zip
+*.tar.gz
+*.sqlite
+logs
+backups
+playwright-report
+test-results
+src_backup_v1_stable
+neon_export
+.vercel-dev
+secure

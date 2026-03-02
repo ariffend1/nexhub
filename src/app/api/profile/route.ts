@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 import { hash, compare } from "bcryptjs"
 
+export const dynamic = 'force-dynamic'
+
 // GET /api/profile - Get current user's profile
 export async function GET() {
     const session = await getServerSession(authOptions)

@@ -3,6 +3,10 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { cachedResponse } from '@/lib/cache-response'
+import { notifyByRole } from '@/lib/notifications'
+import { pusherServer, PUSHER_CHANNELS } from '@/lib/pusher'
+
+export const dynamic = 'force-dynamic'
 
 // Generate request number
 async function generateRequestNumber(): Promise<string> {
@@ -101,24 +105,19 @@ export async function POST(request: NextRequest) {
             }
         })
 
-        // Create notification for managers
-        const managers = await prisma.user.findMany({
-            where: { role: { in: ['MANAGER', 'ADMIN', 'SUPER_ADMIN'] }, isApproved: true },
-            select: { id: true }
+        // Create notification for managers via central notification system
+        await notifyByRole(['MANAGER', 'ADMIN', 'SUPER_ADMIN'], {
+            title: 'Permintaan Stok Baru',
+            message: `${session.user.name} mengajukan permintaan ${type === 'RESTOCK' ? 'restock' : 'item baru'}: "${itemName}" (${requestNumber})`,
+            type: 'STOCK_ALERT',
+            link: '/dashboard/stock-requests'
         })
 
-        if (managers.length > 0) {
-            await prisma.notification.createMany({
-                data: managers.map(m => ({
-                    id: crypto.randomUUID(),
-                    userId: m.id,
-                    title: 'Permintaan Stok Baru',
-                    message: `${session.user.name} mengajukan permintaan ${type === 'RESTOCK' ? 'restock' : 'item baru'}: "${itemName}" (${requestNumber})`,
-                    type: 'STOCK_ALERT' as const,
-                    link: '/dashboard/stock-requests'
-                }))
-            })
-        }
+        // Also trigger general dashboard update
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'STOCK_REQUEST_CREATED',
+            requestNumber
+        }).catch(err => console.error('Pusher trigger error:', err))
 
         return NextResponse.json(newRequest, { status: 201 })
     } catch (error) {

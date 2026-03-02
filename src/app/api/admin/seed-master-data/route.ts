@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(_request: Request) {
     const session = await getServerSession(authOptions)
 
@@ -14,18 +16,7 @@ export async function POST(_request: Request) {
     try {
         console.log('User initiated Master Data seeding...')
 
-        // Check if there are assets that depend on existing master data
-        // If there are, we shouldn't wipe the data as it would break relations
-        const assetCount = await prisma.asset.count()
-        if (assetCount > 0) {
-            return NextResponse.json({
-                error: 'Cannot seed while assets exist. Please clear assets first or manually add data to avoid breaking relations.'
-            }, { status: 400 })
-        }
-
-        // Clear existing data (safe because assetCount === 0)
-        await prisma.masterData.deleteMany({})
-        console.log('Cleared existing Master Data.')
+        // Remove the block containing asset count and deleteMany as we want this function to just "fill in the blanks"
 
         const brands = [
             'HP', 'Dell', 'Lenovo', 'Apple', 'Samsung',

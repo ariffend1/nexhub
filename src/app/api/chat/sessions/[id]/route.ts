@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 interface RouteParams {
     params: Promise<{ id: string }>
 }
@@ -180,9 +182,19 @@ export async function PATCH(request: Request, { params }: RouteParams) {
             data: updateData
         })
 
+        // Broadcast to Pusher
+        const { pusherServer, PUSHER_CHANNELS } = await import('@/lib/pusher')
+
+        await pusherServer.trigger(PUSHER_CHANNELS.CHAT, 'session-updated', {
+            sessionId: id,
+            status: updated.status,
+            handlerId: updated.handlerId,
+            handlerName: userName // Only accurate if action was 'handle'
+        })
+
         // Add system message if any
         if (systemMessage) {
-            await prisma.chatMessage.create({
+            const msg = await prisma.chatMessage.create({
                 data: {
                     sessionId: id,
                     senderId: userId,
@@ -191,6 +203,11 @@ export async function PATCH(request: Request, { params }: RouteParams) {
                     content: systemMessage,
                     isSystem: true
                 }
+            })
+
+            await pusherServer.trigger(PUSHER_CHANNELS.CHAT, 'new-message', {
+                sessionId: id,
+                message: msg
             })
         }
 

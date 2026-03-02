@@ -148,16 +148,20 @@ export default function DirectoryCategoryManager({ isOpen, onClose, categories, 
                                         </div>
                                     </div>
                                 </div>
-                                <button
-                                    onClick={() => handleDelete(cat.id, cat._count?.entries || 0)}
-                                    className={`p-2 rounded-lg transition-colors ${(cat._count?.entries || 0) > 0
-                                        ? 'text-slate-300 cursor-not-allowed'
-                                        : 'text-slate-400 hover:text-red-600 hover:bg-red-50'
-                                        }`}
-                                    title={(cat._count?.entries || 0) > 0 ? "Cannot delete non-empty category" : "Delete"}
-                                >
-                                    <Trash2 className="w-4 h-4" />
-                                </button>
+                                {cat.id !== 'VIRTUAL_EMPLOYEE_CAT' ? (
+                                    <button
+                                        onClick={() => handleDelete(cat.id, cat._count?.entries || 0)}
+                                        className={`p-2 rounded-lg transition-colors ${(cat._count?.entries || 0) > 0
+                                            ? 'text-slate-300 cursor-not-allowed'
+                                            : 'text-slate-400 hover:text-red-600 hover:bg-red-50'
+                                            }`}
+                                        title={(cat._count?.entries || 0) > 0 ? "Cannot delete non-empty category" : "Delete"}
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
+                                ) : (
+                                    <div className="w-8 h-8"></div>
+                                )}
                             </div>
                         ))}
                     </div>

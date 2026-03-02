@@ -54,6 +54,8 @@ export const dictionaries = {
             settings: 'Settings',
             admin: 'Admin',
             users: 'Users',
+            audit: 'Audit Log',
+            'scan-asset': 'Scan Asset',
             profile: 'Profile',
             logout: 'Logout',
             'maintenance-mode': 'Maintenance Mode'
@@ -133,6 +135,8 @@ export const dictionaries = {
             settings: 'Pengaturan',
             admin: 'Admin',
             users: 'Pengguna',
+            audit: 'Log Audit',
+            'scan-asset': 'Pindai Aset',
             profile: 'Profil',
             logout: 'Keluar',
             'maintenance-mode': 'Mode Pemeliharaan'

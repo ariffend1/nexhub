@@ -5,6 +5,8 @@ import { prisma } from '@/lib/prisma'
 import { cachedResponse } from '@/lib/cache-response'
 import dayjs from 'dayjs'
 
+export const dynamic = 'force-dynamic'
+
 // GET: List maintenance schedules (with upcoming filter)
 export async function GET(request: Request) {
     try {

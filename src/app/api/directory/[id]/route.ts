@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 const ALLOWED_ROLES = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
 
 export async function PUT(

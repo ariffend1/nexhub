@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { ArrowLeft, Calendar, User, Globe, Lock, Edit2, Trash2 } from 'lucide-react'
 import { useSession } from 'next-auth/react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 interface Article {
     id: string
@@ -161,10 +163,10 @@ export default function ArticleDetailPage() {
 
                 {/* Article Content */}
                 <div className="p-8">
-                    <div className="prose prose-slate max-w-none">
-                        <div className="text-slate-700 leading-relaxed whitespace-pre-wrap text-lg">
+                    <div className="prose prose-slate max-w-none prose-headings:font-bold prose-a:text-blue-600 hover:prose-a:text-blue-500">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {article.content}
-                        </div>
+                        </ReactMarkdown>
                     </div>
                 </div>
 

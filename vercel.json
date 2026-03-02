@@ -27,7 +27,7 @@
     "crons": [
         {
             "path": "/api/cron/check-overdue",
-            "schedule": "0 * * * *"
+            "schedule": "0 0 * * *"
         }
     ]
 }

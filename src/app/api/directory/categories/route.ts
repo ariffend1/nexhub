@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 const ALLOWED_ROLES = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
 
 // GET — List all categories (filtered by role)
@@ -19,7 +21,22 @@ export async function GET() {
             orderBy: { order: 'asc' },
             include: { _count: { select: { entries: true } } }
         })
-        return NextResponse.json(categories)
+
+        // Add virtual category for Employees
+        const employeeCount = await prisma.user.count({ where: { isBlocked: false } })
+        const virtualEmployeeCategory = {
+            id: 'VIRTUAL_EMPLOYEE_CAT',
+            name: 'Data Karyawan',
+            icon: 'users',
+            color: '#3B82F6', // Blue
+            order: -1, // Appear first
+            visibility: 'PUBLIC',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            _count: { entries: employeeCount }
+        }
+
+        return NextResponse.json([virtualEmployeeCategory, ...categories])
     } catch (error) {
         console.error('Error fetching categories:', error)
         return NextResponse.json({ error: 'Failed to fetch categories' }, { status: 500 })
