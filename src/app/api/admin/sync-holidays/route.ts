@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 // DayOff API actual response format
 interface HolidayApiResponse {
     tanggal: string  // "2024-01-1" format

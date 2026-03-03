@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { notifyByRole } from '@/lib/notifications';
 
+export const dynamic = 'force-dynamic'
+
 // Helper to determine the next scheduled date based on frequency
 function calculateNextMaintenance(currentDate: Date, frequency: string): Date {
     const next = new Date(currentDate);

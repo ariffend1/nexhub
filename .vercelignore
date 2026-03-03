@@ -1,6 +1,7 @@
 public/uploads
 .git
 .git-dev
+.git_hidden
 .next
 node_modules
 *.zip
