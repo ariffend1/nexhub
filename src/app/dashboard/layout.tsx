@@ -11,6 +11,7 @@ import CommandPalette from '@/components/CommandPalette'
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
+import { prisma } from "@/lib/prisma"
 
 export default async function DashboardLayout({
     children,
@@ -21,6 +22,23 @@ export default async function DashboardLayout({
 
     if (!session) {
         redirect('/login')
+    }
+
+    try {
+        const setting = await prisma.systemSetting.findUnique({
+            where: { key: 'MAINTENANCE_MODE' }
+        })
+
+        if (setting?.value === 'true') {
+            const role = session.user?.role
+            const BYPASS_ROLES = ['ROOT', 'SUPER_ADMIN', 'ADMIN', 'MANAGER']
+            if (!role || !BYPASS_ROLES.includes(role)) {
+                redirect('/maintenance')
+            }
+        }
+    } catch {
+        // Fail open if database is unreachable to prevent layout crash
+        console.error('Maintenance layout check failed')
     }
 
     return (
