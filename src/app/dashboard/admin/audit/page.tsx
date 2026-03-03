@@ -36,7 +36,27 @@ const ACTION_COLORS: Record<string, string> = {
     EXPORT: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300',
 }
 
+import { Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+
 export default function AuditTrailPage() {
+    return (
+        <Suspense fallback={
+            <div className="flex items-center justify-center py-20">
+                <RefreshCw className="w-6 h-6 text-slate-400 animate-spin" />
+            </div>
+        }>
+            <AuditContent />
+        </Suspense>
+    )
+}
+
+function AuditContent() {
+    const searchParams = useSearchParams()
+    // By reading useSearchParams (even if unused initially), Next.js is forced to de-opt to client-side 
+    // rendering completely and won't attempt to static generate this specific block during build.
+    const _forceDynamic = searchParams.get('dummy')
+
     const [logs, setLogs] = useState<AuditLog[]>([])
     const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 20, total: 0, totalPages: 0 })
     const [loading, setLoading] = useState(true)
