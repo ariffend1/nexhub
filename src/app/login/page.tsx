@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Lock, Mail, ArrowRight, ShieldCheck, Loader2 } from 'lucide-react'
 
-export default function LoginPage() {
+function LoginForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
     const [email, setEmail] = useState('')
@@ -219,5 +219,13 @@ function AlertTriangle(props: React.SVGProps<SVGSVGElement>) {
             <path d="M12 9v4" />
             <path d="M12 17h.01" />
         </svg>
+    )
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-950"><Loader2 className="w-8 h-8 animate-spin text-cyan-500" /></div>}>
+            <LoginForm />
+        </Suspense>
     )
 }

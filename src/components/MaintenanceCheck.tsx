@@ -5,9 +5,19 @@ import { authOptions } from '@/lib/auth'
 import { headers } from 'next/headers'
 
 export default async function MaintenanceCheck({ children }: { children: React.ReactNode }) {
+    // Skip static build execution to avoid breaking /_not-found which strictly requires static data collection
+    if (process.env.npm_lifecycle_event === 'build') {
+        return <>{children}</>
+    }
+
     // Skip check for maintenance page itself to avoid infinite loop
-    const headersList = await headers()
-    const pathname = headersList.get('x-invoke-path') || ''
+    let pathname = ''
+    try {
+        const headersList = await headers()
+        pathname = headersList.get('x-invoke-path') || ''
+    } catch {
+        // Fallback for missing headers context
+    }
 
     if (pathname === '/maintenance' || pathname.startsWith('/api') || pathname === '/login') {
         return <>{children}</>
