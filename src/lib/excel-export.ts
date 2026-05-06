@@ -1,7 +1,13 @@
-interface ExportOptions {
-    filename: string
-    sheetName?: string
-    columns: { header: string; key: string; width?: number }[]
+export interface ExportColumn {
+    header: string;
+    key: string;
+    width?: number;
+}
+
+export interface ExportOptions {
+    filename: string;
+    sheetName?: string;
+    columns: ExportColumn[];
 }
 
 /**
@@ -17,7 +23,7 @@ export async function exportToExcel<T extends Record<string, unknown>>(
     // Transform data to match column order
     const rows = data.map(item => {
         const row: Record<string, unknown> = {}
-        columns.forEach(col => {
+        columns.forEach((col: ExportColumn) => {
             row[col.header] = item[col.key] ?? ''
         })
         return row
@@ -27,7 +33,7 @@ export async function exportToExcel<T extends Record<string, unknown>>(
     const worksheet = XLSX.utils.json_to_sheet(rows)
 
     // Set column widths
-    worksheet['!cols'] = columns.map(col => ({
+    worksheet['!cols'] = columns.map((col: ExportColumn) => ({
         wch: col.width || 15
     }))
 
