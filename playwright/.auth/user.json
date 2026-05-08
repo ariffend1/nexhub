@@ -2,7 +2,7 @@
   "cookies": [
     {
       "name": "next-auth.csrf-token",
-      "value": "d28ec6769ab561c1ccba55ca0df40fad7b96beef907e510c80755142a8060f56%7C232dfaa23451e8895ffa1872902aae182a26b400aad432bddae74e6db2770d02",
+      "value": "3ccb3747228a8ed8df58d5e6b1792314545263179192d7d55836ce5d06dccecb%7C80524d9e6a8239fed7c120ba93bab917cad07f366fca4b29ac0a9d5487f5e975",
       "domain": "localhost",
       "path": "/",
       "expires": -1,
@@ -12,7 +12,7 @@
     },
     {
       "name": "next-auth.callback-url",
-      "value": "http%3A%2F%2Flocalhost%3A3000%2Flogin",
+      "value": "http%3A%2F%2Flocalhost%3A3050%2Flogin",
       "domain": "localhost",
       "path": "/",
       "expires": -1,
@@ -22,10 +22,10 @@
     },
     {
       "name": "next-auth.session-token",
-      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..9SjN_hI56dCHNrFY.GX-PwRd3oBSGXO_48iMckEKsq3DypcavAslfNO7WLtTS2YO_t3dVZsy4MMnT1bX4Pmr7q_4UAAGXOwfXUbk5q6fLCn2sanaKQ7CZbqWaqMxluAuGJoyKh8d9Ei3bHqtFrDm7Ia3wptXGlh3shoi1oYEHT-ySsxoyu31w4JwvwqVND0I7lH3jT8m-rVcFP2VUOiqkbBBs865uTTeUHDyySG2OEXwHWhTZ9qvlK0YyqrjJbmCUgZg6RqOIEDySUV5dAQWQNw.6WEgzmq9p9DwtptkgyaiGg",
+      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..UR-uzegEJiJ0dVJD.23ypP0bQMy4tY0UIGR3MoEP4xzGJB-nCqY_4IB9N_q0IZTKkMbjHekaC_Xumb-GNXHoT_TSJCY-F3GmWS7irrBdd79oOlWa_uEu3ko9oppoUmNQBFJZUH-p8PctZagewg4F6w_t1RZFzLMBzuqn1l7CPdC-R5kmz3mFh_OHyikWvEm8mArYu5XmqGNVknHbYUNwED8qwpYIMyvIT_QLh1u8ctfDb0pBGfkezYD2Pg0GUiaqyDS3PRoQOfVhTJCXOqvrHGJo._bKzFLtC7m26ixtrfAd0bw",
       "domain": "localhost",
       "path": "/",
-      "expires": 1774060777.135937,
+      "expires": 1775894622.088571,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"
@@ -33,11 +33,15 @@
   ],
   "origins": [
     {
-      "origin": "http://localhost:3000",
+      "origin": "http://localhost:3050",
       "localStorage": [
         {
           "name": "nextauth.message",
-          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1771468774}"
+          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1773302620}"
+        },
+        {
+          "name": "pusherTransportTLS",
+          "value": "{\"timestamp\":1773302622543,\"transport\":\"ws\",\"latency\":177,\"cacheSkipCount\":0}"
         }
       ]
     }

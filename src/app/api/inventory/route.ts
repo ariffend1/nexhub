@@ -24,7 +24,7 @@ export async function GET(request: Request) {
             },
             orderBy: { name: 'asc' }
         })
-        return cachedResponse(items, { revalidate: 60 })
+        return NextResponse.json(items)
     } catch {
         return NextResponse.json({ error: 'Failed to fetch inventory' }, { status: 500 })
     }

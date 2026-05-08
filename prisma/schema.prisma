@@ -64,6 +64,7 @@ model Asset {
   assetComponentHistoryAsParent                           AssetComponentHistory[] @relation("ComponentHistoryAsset")
   assetComponentHistoryAsComponent                        AssetComponentHistory[] @relation("ComponentHistoryComponent")
   assetMaintenanceLogs                                    AssetMaintenanceLog[]
+  checkoutItems                                           CheckoutItem[]
 
   @@index([location])
   @@index([parentAssetId])
@@ -221,6 +222,8 @@ model CheckoutItem {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
   EquipmentCheckout EquipmentCheckout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
+  asset             Asset?            @relation(fields: [assetId], references: [id])
+  inventory         Inventory?        @relation(fields: [inventoryId], references: [id])
 
   @@index([assetId])
   @@index([checkoutId])
@@ -333,6 +336,7 @@ model Inventory {
   StockAdjustmentRequest            StockAdjustmentRequest[]
   StockOpnameItem                   StockOpnameItem[]
   StockRequest                      StockRequest[]
+  checkoutItems                     CheckoutItem[]
 }
 
 model InventoryTransaction {

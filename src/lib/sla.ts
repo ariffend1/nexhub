@@ -106,7 +106,7 @@ export async function calculateSlaDeadline(priority: string): Promise<Date> {
 /**
  * Add business hours to a date
  */
-function addBusinessHours(startDate: Date, hours: number, config: SlaConfig): Date {
+export function addBusinessHours(startDate: Date, hours: number, config: SlaConfig): Date {
     const result = new Date(startDate)
     let remainingHours = hours
 

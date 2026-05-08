@@ -67,9 +67,9 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
                     </button>
                 </div>
 
-                <div className="p-4 bg-black relative min-h-[300px] flex items-center justify-center">
+                <div className="p-4 bg-black relative flex items-center justify-center">
                     {/* The div where html5-qrcode will render the camera view */}
-                    <div id="reader" className="w-full rounded-xl overflow-hidden [&>*]:!font-sans">
+                    <div id="reader" className="w-full max-w-sm aspect-square mx-auto rounded-xl overflow-hidden [&>*]:!font-sans shadow-inner">
                         {/* It injects its own UI here, we style it mostly via global css overrides 
                                or just accept the default layout it builds */}
                     </div>

@@ -150,8 +150,6 @@ export default function ScanPage() {
                                 lookupAsset(result)
                             }}
                             onError={(err) => setError(err)}
-                            width={320}
-                            height={320}
                         />
                     </div>
                 )}

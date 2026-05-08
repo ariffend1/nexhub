@@ -3,16 +3,34 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import dayjs from 'dayjs'
+import { z } from 'zod'
+import { logActivity } from '@/lib/audit'
+import { pusherServer, PUSHER_CHANNELS } from '@/lib/pusher'
 
 export const dynamic = 'force-dynamic'
 
+// Validation Schema
+const checkoutSchema = z.object({
+    purpose: z.string().min(3, 'Purpose is required'),
+    ticketId: z.string().optional().nullable(),
+    taskId: z.string().optional().nullable(),
+    notes: z.string().optional().nullable(),
+    requiresApproval: z.boolean().default(false),
+    items: z.array(z.object({
+        assetId: z.string().optional().nullable(),
+        inventoryId: z.string().optional().nullable(),
+        quantity: z.number().min(1).default(1)
+    })).min(1, 'At least one item is required')
+})
+
 // Generate checkout number: CHK-YYYYMMDD-XXX
-async function generateCheckoutNumber(): Promise<string> {
+async function generateCheckoutNumber(tx?: any): Promise<string> {
+    const db = tx || prisma
     const today = dayjs().format('YYYYMMDD')
     const prefix = `CHK-${today}-`
 
-    // Find last checkout of today
-    const lastCheckout = await prisma.equipmentCheckout.findFirst({
+    // Find last checkout of today with a lock if possible, or just retry logic
+    const lastCheckout = await db.equipmentCheckout.findFirst({
         where: {
             checkoutNumber: {
                 startsWith: prefix
@@ -20,7 +38,8 @@ async function generateCheckoutNumber(): Promise<string> {
         },
         orderBy: {
             checkoutNumber: 'desc'
-        }
+        },
+        select: { checkoutNumber: true }
     })
 
     let sequence = 1
@@ -88,11 +107,17 @@ export async function GET(request: Request) {
                 },
                 items: {
                     include: {
-                        // Note: These relations need to be added if we want asset/inventory details
+                        asset: {
+                            select: { id: true, name: true, serialNumber: true }
+                        },
+                        inventory: {
+                            select: { id: true, name: true, sku: true }
+                        }
                     }
                 }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            take: 50 // Default limit for optimization
         })
 
         return NextResponse.json(checkouts)
@@ -115,72 +140,134 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Only technicians can checkout equipment' }, { status: 403 })
         }
 
-        const body = await request.json()
-        const { purpose, ticketId, taskId, items, notes, requiresApproval } = body
+        const json = await request.json()
+        const result = checkoutSchema.safeParse(json)
 
-        if (!purpose || !items || items.length === 0) {
-            return NextResponse.json({ error: 'Purpose and at least one item required' }, { status: 400 })
+        if (!result.success) {
+            return NextResponse.json({ error: result.error.flatten() }, { status: 400 })
         }
 
-        // Generate checkout number
-        const checkoutNumber = await generateCheckoutNumber()
-
-        // Set expected return to 5PM today
-        const expectedReturn = dayjs().hour(17).minute(0).second(0).toDate()
+        const { purpose, ticketId, taskId, items, notes, requiresApproval } = result.data
 
         // Determine if approval is needed
         const needsApproval = requiresApproval === true
         const initialStatus = needsApproval ? 'PENDING_APPROVAL' : 'CHECKED_OUT'
         const approvalStatus = needsApproval ? 'PENDING' : 'NOT_REQUIRED'
 
-        // Create checkout with items
-        const checkout = await prisma.equipmentCheckout.create({
-            data: {
-                checkoutNumber,
-                technicianId: session.user.id as string,
-                purpose,
-                ticketId: ticketId || null,
-                taskId: taskId || null,
-                status: initialStatus,
-                approvalStatus,
-                expectedReturn,
-                checkoutTime: needsApproval ? null : new Date(),
-                notes: notes || null,
-                items: {
-                    create: items.map((item: { assetId?: string; inventoryId?: string; quantity?: number }) => ({
-                        assetId: item.assetId || null,
-                        inventoryId: item.inventoryId || null,
-                        quantity: item.quantity || 1,
-                        scannedOut: !needsApproval,
-                        scannedOutAt: needsApproval ? null : new Date()
-                    }))
-                }
-            },
-            include: {
-                technician: {
-                    select: { name: true }
+        // Set expected return to 5PM today
+        const expectedReturn = dayjs().hour(17).minute(0).second(0).toDate()
+
+        // Create checkout with items in a transaction
+        const checkout = await prisma.$transaction(async (tx) => {
+            // Generate checkout number inside transaction
+            const checkoutNumber = await generateCheckoutNumber(tx)
+
+            const newCheckout = await tx.equipmentCheckout.create({
+                data: {
+                    checkoutNumber,
+                    technicianId: session.user.id as string,
+                    purpose,
+                    ticketId,
+                    taskId,
+                    status: initialStatus,
+                    approvalStatus,
+                    expectedReturn,
+                    checkoutTime: needsApproval ? null : new Date(),
+                    notes,
+                    items: {
+                        create: items.map((item) => ({
+                            assetId: item.assetId,
+                            inventoryId: item.inventoryId,
+                            quantity: item.quantity,
+                            scannedOut: !needsApproval,
+                            scannedOutAt: needsApproval ? null : new Date()
+                        }))
+                    }
                 },
-                items: true
+                include: {
+                    technician: {
+                        select: { name: true }
+                    },
+                    items: true
+                }
+            })
+
+            // Update assets and inventory if not requiring approval (direct checkout)
+            if (!needsApproval) {
+                // 1. Update Asset status to IN_USE
+                const assetIds = items
+                    .filter((item: { assetId?: string }) => item.assetId)
+                    .map((item: { assetId: string }) => item.assetId)
+
+                if (assetIds.length > 0) {
+                    await tx.asset.updateMany({
+                        where: { id: { in: assetIds } },
+                        data: { status: 'IN_USE' }
+                    })
+                }
+
+                // 2. Decrement Inventory quantity
+                for (const item of items) {
+                    if (item.inventoryId) {
+                        const qty = Number(item.quantity) || 1
+                        console.log(`📉 Decrementing stock for ${item.inventoryId} by ${qty}`)
+                        const invItem = await tx.inventory.findUnique({
+                            where: { id: item.inventoryId }
+                        })
+
+                        if (!invItem) {
+                            console.error(`❌ Inventory item NOT FOUND: ${item.inventoryId}`)
+                            throw new Error(`Inventory item not found: ${item.inventoryId}`)
+                        }
+
+                        console.log(`✅ Current stock for ${invItem.name}: ${invItem.quantity}`)
+                        if (invItem.quantity < qty) {
+                            throw new Error(`Insufficient stock for ${invItem.name}. Available: ${invItem.quantity}`)
+                        }
+
+                        // Decrement stock
+                        await tx.inventory.update({
+                            where: { id: item.inventoryId },
+                            data: { quantity: { decrement: qty } }
+                        })
+
+                        // Create transaction log
+                        await tx.inventoryTransaction.create({
+                            data: {
+                                inventoryId: item.inventoryId,
+                                userId: session.user.id as string,
+                                type: 'CHECKOUT',
+                                quantity: -qty,
+                                previousQty: invItem.quantity,
+                                newQty: invItem.quantity - qty,
+                                referenceId: newCheckout.id,
+                                notes: `Direct Checkout ${checkoutNumber}`
+                            }
+                        })
+                    }
+                }
             }
+
+            return newCheckout
         })
 
-        // Update asset status to IN_USE if not requiring approval
-        if (!needsApproval) {
-            const assetIds = items
-                .filter((item: { assetId?: string }) => item.assetId)
-                .map((item: { assetId: string }) => item.assetId)
+        // 4. Audit Log
+        await logActivity(
+            session.user.id as string,
+            'CREATE_CHECKOUT',
+            `Created checkout ${checkout.checkoutNumber} for ${purpose}`
+        )
 
-            if (assetIds.length > 0) {
-                await prisma.asset.updateMany({
-                    where: { id: { in: assetIds } },
-                    data: { status: 'IN_USE' }
-                })
-            }
-        }
+        // 5. Pusher Notification
+        await pusherServer.trigger(PUSHER_CHANNELS.DASHBOARD, 'dashboard-update', {
+            type: 'CHECKOUT_CREATED',
+            checkoutNumber: checkout.checkoutNumber,
+            technician: checkout.technician.name
+        }).catch(err => console.error('Pusher error:', err))
 
         return NextResponse.json(checkout)
-    } catch (error) {
+    } catch (error: any) {
         console.error('Failed to create checkout:', error)
-        return NextResponse.json({ error: 'Failed to create checkout' }, { status: 500 })
+        return NextResponse.json({ error: error.message || 'Failed to create checkout' }, { status: 500 })
     }
 }

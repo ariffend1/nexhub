@@ -83,7 +83,7 @@ export default function InventoryPage() {
 
     async function fetchInventory() {
         try {
-            const res = await fetch('/api/inventory')
+            const res = await fetch('/api/inventory', { cache: 'no-store' })
             const data = await res.json()
             setItems(Array.isArray(data) ? data : [])
         } catch {

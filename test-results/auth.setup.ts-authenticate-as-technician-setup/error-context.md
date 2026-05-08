@@ -1,0 +1,47 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - region "Notifications alt+T"
+  - generic [ref=e2]:
+    - generic [ref=e9]:
+      - img [ref=e13]
+      - heading "NexHub" [level=1] [ref=e16]
+      - paragraph [ref=e17]:
+        - text: Modern Operations Platform.
+        - text: Secure. Efficient. Future-ready.
+      - generic [ref=e18]:
+        - generic [ref=e19]: Asset Management
+        - generic [ref=e20]: Support Center
+        - generic [ref=e21]: Operations Control
+    - generic [ref=e25]:
+      - generic [ref=e26]:
+        - heading "Welcome back" [level=2] [ref=e27]
+        - paragraph [ref=e28]: Sign in to access your dashboard
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - generic [ref=e32]: Email Address
+            - generic [ref=e33]:
+              - generic:
+                - img
+              - textbox "Email Address" [ref=e34]:
+                - /placeholder: name@company.com
+                - text: tech@ithub.com
+          - generic [ref=e35]:
+            - generic [ref=e36]: Password
+            - generic [ref=e37]:
+              - generic:
+                - img
+              - textbox "Password" [ref=e38]:
+                - /placeholder: ••••••••
+                - text: "123456"
+        - generic [ref=e39]:
+          - img [ref=e40]
+          - text: Invalid email or password
+        - button "Sign in" [ref=e42]:
+          - text: Sign in
+          - img [ref=e43]
+      - paragraph [ref=e46]: Secured by NexHub © 2026
+  - alert [ref=e47]
+```

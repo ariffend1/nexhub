@@ -131,68 +131,132 @@ export async function PATCH(
                     return NextResponse.json({ error: 'Checkout must be approved first' }, { status: 400 })
                 }
 
-                // Update all items as scanned out
-                await prisma.checkoutItem.updateMany({
-                    where: { checkoutId: params.id },
-                    data: {
-                        scannedOut: true,
-                        scannedOutAt: new Date()
-                    }
-                })
-
-                // Update asset statuses
-                const assetIds = checkout.items
-                    .filter(item => item.assetId)
-                    .map(item => item.assetId as string)
-
-                if (assetIds.length > 0) {
-                    await prisma.asset.updateMany({
-                        where: { id: { in: assetIds } },
-                        data: { status: 'IN_USE' }
+                const updated = await prisma.$transaction(async (tx) => {
+                    // Update all items as scanned out
+                    await tx.checkoutItem.updateMany({
+                        where: { checkoutId: params.id },
+                        data: {
+                            scannedOut: true,
+                            scannedOutAt: new Date()
+                        }
                     })
-                }
 
-                const updated = await prisma.equipmentCheckout.update({
-                    where: { id: params.id },
-                    data: {
-                        status: 'CHECKED_OUT',
-                        checkoutTime: new Date()
+                    // Update asset statuses
+                    const assetIds = checkout.items
+                        .filter(item => item.assetId)
+                        .map(item => item.assetId as string)
+
+                    if (assetIds.length > 0) {
+                        await tx.asset.updateMany({
+                            where: { id: { in: assetIds } },
+                            data: { status: 'IN_USE' }
+                        })
                     }
+
+                    // Update inventory stock
+                    for (const item of checkout.items) {
+                        if (item.inventoryId) {
+                            const invItem = await tx.inventory.findUnique({
+                                where: { id: item.inventoryId }
+                            })
+                            if (invItem) {
+                                if (invItem.quantity < item.quantity) {
+                                    throw new Error(`Insufficient stock for ${invItem.name}`)
+                                }
+
+                                await tx.inventory.update({
+                                    where: { id: item.inventoryId },
+                                    data: { quantity: { decrement: item.quantity } }
+                                })
+
+                                await tx.inventoryTransaction.create({
+                                    data: {
+                                        inventoryId: item.inventoryId,
+                                        userId: session.user.id as string,
+                                        type: 'CHECKOUT',
+                                        quantity: -item.quantity,
+                                        previousQty: invItem.quantity,
+                                        newQty: invItem.quantity - item.quantity,
+                                        referenceId: checkout.id,
+                                        notes: `Checkout ${checkout.checkoutNumber}`
+                                    }
+                                })
+                            }
+                        }
+                    }
+
+                    return await tx.equipmentCheckout.update({
+                        where: { id: params.id },
+                        data: {
+                            status: 'CHECKED_OUT',
+                            checkoutTime: new Date()
+                        }
+                    })
                 })
 
                 return NextResponse.json(updated)
             }
 
             case 'RETURN': {
-                // Return all items
-                await prisma.checkoutItem.updateMany({
-                    where: { checkoutId: params.id },
-                    data: {
-                        scannedIn: true,
-                        scannedInAt: new Date(),
-                        conditionIn: data.condition || 'GOOD'
-                    }
-                })
-
-                // Update asset statuses back to AVAILABLE
-                const assetIds = checkout.items
-                    .filter(item => item.assetId && !item.isLost)
-                    .map(item => item.assetId as string)
-
-                if (assetIds.length > 0) {
-                    await prisma.asset.updateMany({
-                        where: { id: { in: assetIds } },
-                        data: { status: 'AVAILABLE' }
+                const updated = await prisma.$transaction(async (tx) => {
+                    // Return all items
+                    await tx.checkoutItem.updateMany({
+                        where: { checkoutId: params.id },
+                        data: {
+                            scannedIn: true,
+                            scannedInAt: new Date(),
+                            conditionIn: data.condition || 'GOOD'
+                        }
                     })
-                }
 
-                const updated = await prisma.equipmentCheckout.update({
-                    where: { id: params.id },
-                    data: {
-                        status: 'RETURNED',
-                        actualReturn: new Date(),
-                        photoOnReturn: data.photoUrl || null
+                    // Update asset statuses back to AVAILABLE
+                    const assetIds = checkout.items
+                        .filter(item => item.assetId && !item.isLost)
+                        .map(item => item.assetId as string)
+
+                    if (assetIds.length > 0) {
+                        await tx.asset.updateMany({
+                            where: { id: { in: assetIds } },
+                            data: { status: 'AVAILABLE' }
+                        })
                     }
+
+                    // Update inventory stock (increment back)
+                    for (const item of checkout.items) {
+                        if (item.inventoryId && !item.scannedIn && !item.isLost) {
+                            const invItem = await tx.inventory.findUnique({
+                                where: { id: item.inventoryId }
+                            })
+                            if (invItem) {
+                                await tx.inventory.update({
+                                    where: { id: item.inventoryId },
+                                    data: { quantity: { increment: item.quantity } }
+                                })
+
+                                await tx.inventoryTransaction.create({
+                                    data: {
+                                        inventoryId: item.inventoryId,
+                                        userId: session.user.id as string,
+                                        type: 'RETURN',
+                                        quantity: item.quantity,
+                                        previousQty: invItem.quantity,
+                                        newQty: invItem.quantity + item.quantity,
+                                        referenceId: checkout.id,
+                                        notes: `Return ${checkout.checkoutNumber}`
+                                    }
+                                })
+                            }
+                        }
+                    }
+
+                    return await tx.equipmentCheckout.update({
+                        where: { id: params.id },
+                        data: {
+                            status: 'RETURNED',
+                            actualReturn: new Date(),
+                            photoOnReturn: data.photoUrl || null
+                        }
+                    })
                 })
 
                 // Notify managers about the return
@@ -218,34 +282,71 @@ export async function PATCH(
                 // Return single item by scan
                 const { itemId, condition, notes } = data
 
-                await prisma.checkoutItem.update({
-                    where: { id: itemId },
-                    data: {
-                        scannedIn: true,
-                        scannedInAt: new Date(),
-                        conditionIn: condition || 'GOOD',
-                        damageNotes: notes || null
-                    }
-                })
+                const itemToReturn = checkout.items.find(i => i.id === itemId)
+                if (!itemToReturn) {
+                    return NextResponse.json({ error: 'Item not found' }, { status: 404 })
+                }
 
-                // Check if all items returned
-                const remainingItems = await prisma.checkoutItem.count({
-                    where: {
-                        checkoutId: params.id,
-                        scannedIn: false,
-                        isLost: false
-                    }
-                })
+                if (itemToReturn.scannedIn) {
+                    return NextResponse.json({ error: 'Item already returned' }, { status: 400 })
+                }
 
-                // Update checkout status
-                const newStatus = remainingItems === 0 ? 'RETURNED' : 'PARTIALLY_RETURNED'
-                const updated = await prisma.equipmentCheckout.update({
-                    where: { id: params.id },
-                    data: {
-                        status: newStatus,
-                        actualReturn: remainingItems === 0 ? new Date() : null
-                    },
-                    include: { items: true }
+                const updated = await prisma.$transaction(async (tx) => {
+                    await tx.checkoutItem.update({
+                        where: { id: itemId },
+                        data: {
+                            scannedIn: true,
+                            scannedInAt: new Date(),
+                            conditionIn: condition || 'GOOD',
+                            damageNotes: notes || null
+                        }
+                    })
+
+                    // Update inventory stock (increment back)
+                    if (itemToReturn.inventoryId) {
+                        const invItem = await tx.inventory.findUnique({
+                            where: { id: itemToReturn.inventoryId }
+                        })
+                        if (invItem) {
+                            await tx.inventory.update({
+                                where: { id: itemToReturn.inventoryId },
+                                data: { quantity: { increment: itemToReturn.quantity } }
+                            })
+
+                            await tx.inventoryTransaction.create({
+                                data: {
+                                    inventoryId: itemToReturn.inventoryId,
+                                    userId: session.user.id as string,
+                                    type: 'RETURN',
+                                    quantity: itemToReturn.quantity,
+                                    previousQty: invItem.quantity,
+                                    newQty: invItem.quantity + itemToReturn.quantity,
+                                    referenceId: checkout.id,
+                                    notes: `Scan Return ${checkout.checkoutNumber}`
+                                }
+                            })
+                        }
+                    }
+
+                    // Check if all items returned
+                    const remainingItems = await tx.checkoutItem.count({
+                        where: {
+                            checkoutId: params.id,
+                            scannedIn: false,
+                            isLost: false
+                        }
+                    })
+
+                    // Update checkout status
+                    const newStatus = remainingItems === 0 ? 'RETURNED' : 'PARTIALLY_RETURNED'
+                    return await tx.equipmentCheckout.update({
+                        where: { id: params.id },
+                        data: {
+                            status: newStatus,
+                            actualReturn: remainingItems === 0 ? new Date() : null
+                        },
+                        include: { items: true }
+                    })
                 })
 
                 return NextResponse.json(updated)

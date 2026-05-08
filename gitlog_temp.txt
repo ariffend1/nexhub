@@ -1,0 +1,60 @@
+db2c2e9 2026-03-09 test(e2e): implement native Playwright tests and QA workflows
+ec7dae7 2026-02-16 chore: debug assets page title v2
+7f39054 2026-02-16 fix: force rebuild for dropdown asset category
+30173fc 2026-02-15 fix: update frontend to fetch ASSET_CATEGORY for asset type dropdown
+b7ddf71 2026-02-14 fix: remove unused type import in pdfGenerator
+5425bde 2026-02-14 refactor: optimize bundle size with dynamic imports for xlsx/jspdf
+3c24aeb 2026-02-13 fix: restore directory category manager UI and fix missing icon imports
+d2ae3c6 2026-02-12 release v1.1.2: Security Hardening & Docker Readiness
+9b8a181 2026-02-05 Release v1.1.1 Stable - UI Modernization & Bug Fixes
+cf78988 2026-01-09 fix: enforce role-based assignment restrictions - Technicians can only assign to Technicians
+08315d6 2026-01-09 fix: TECHNICIAN can only assign to other TECHNICIANs - role hierarchy enforcement
+ef53e05 2026-01-05 feat: Tasks module improvements, Ticket fixes, and simplified navigation
+2f26617 2025-12-28 perf: implement Mode Sat-Set (Parallel Dashboard Queries + Instant Master Data Load)
+b79fd0e 2025-12-27 fix: relax cdn caching for pages to improve data freshness
+51da250 2025-12-27 fix: master data caching issues and add UI cache-buster
+d95311b 2025-12-27 feat: add master data seeding and fix UI hoisting issues
+c8df6a0 2025-12-27 fix: disable API caching for tasks, users, assets for real-time updates
+abcb1ae 2025-12-27 chore: global optimization vercel.json + asset error logging
+36a2988 2025-12-27 feat: enable manager task deletion, add audit logging, fix audit log path confusion
+d3e3095 2025-12-26 feat: Immutable ticket content - Title/Desc locked after creation for audit trail
+c6f27b8 2025-12-26 fix: EMPLOYEE ticket permissions - read-only mode, hide assign, prevent duplicate
+e624119 2025-12-26 feat: Add loading states and role management dropdown to User Access Control
+2dbf971 2025-12-26 perf: Vercel optimization - caching, image optimization, code cleanup
+26712ab 2025-12-26 perf: Vercel Hobby Plan optimization - Add cache headers to 15 API routes (30s-1hr) - Create cache-response utility - Configure static asset caching in vercel.json - Enable AVIF/WebP image optimization
+0dc376b 2025-12-26 feat: add Goods Receipt module - schema, API, UI for receiving items from Purchase Requests
+dc2cf0e 2025-12-26 feat: add registration page with admin approval flow, update landing buttons
+c323f8e 2025-12-26 feat: add EN/ID language toggle to landing page with full translation
+a292f2b 2025-12-26 fix: make landing page more general, remove IT-specific language
+26298a6 2025-12-26 feat: redesign landing page, fix telegram lib to read token from db
+0884246 2025-12-26 fix: add ADMIN and ROOT roles to purchase-requests API authorization
+ca5b890 2025-12-26 fix: remove auto-refresh, keep manual button only to prevent crash
+30c4d1e 2025-12-26 feat: implement polling for notifications (10s) and dashboard refresh (60s)
+c210f18 2025-12-26 fix: disable auto-refresh to resolve React Error #185 (infinite loop)
+930ab0c 2025-12-26 fix: disable SSE to resolve React Error #185 (infinite loop)
+af0af72 2025-12-25 fix(sse): complete useRef migration - remove all state-based retry logic
+1c9e348 2025-12-25 fix: break SSE infinite loop by using useRef for retry counter
+6388dee 2025-12-25 fix: SSE infinite loop - add retry logic, error handling, and heartbeat
+ac0e2cc 2025-12-25 fix(dashboard): restore missing Operations Overview, Quick Actions, Security Watch sections
+d16162f 2025-12-25 feat(dashboard): implement advanced analytics with Recharts
+a4cc4dd 2025-12-25 fix: Remove duplicate MessageSquare import causing build failure
+49de463 2025-12-25 feat: Dashboard redesign - add Operations Overview with all module stats (Inventory, Chat, Requests, Checkouts, Tasks)
+dde69d2 2025-12-25 feat: Header EN/ID toggle, Chat Integration settings, Telegram Bot webhook
+7774df8 2025-12-24 docs: add ROADMAP and chat integration concept
+9cf8586 2025-12-24 feat: add HelpButton to all main pages (Inventory, Tasks, Calendar, Purchase Requests, Notifications)
+932a743 2025-12-24 feat: add Skeleton loading components and keyboard shortcuts (Ctrl+K for search)
+73477dc 2025-12-24 feat: add ENABLE_EXPORT and ENABLE_PRINT toggles for admin control
+a1e0386 2025-12-24 feat: UI improvements - dark mode polish, enhanced dashboard charts with animations
+793ec8d 2025-12-24 feat: add links to stock request and replacement request notifications
+92831c1 2025-12-24 fix: move notification bell to header right side
+adf2905 2025-12-24 fix: remove duplicate notification bell from header
+429c6c2 2025-12-24 feat: add CATEGORY dependency check for StockRequest
+f9197a1 2025-12-24 feat: add delete category feature in Master Data
+963fcaa 2025-12-24 fix: make delete button always visible in Master Data
+f141412 2025-12-24 feat: convert Brand/Type/Location/Category fields to dropdowns using Master Data
+38d6a22 2025-12-24 chore: update tagline to Modern Operations Platform
+ef134bf 2025-12-24 feat: add stock/replacement request systems + dark mode fix + UI pages
+2984b42 2025-12-23 feat: auto-assign, equipment notifications, PWA register, command palette
+820a2f6 2025-12-23 feat: re-implement chat system (component, api, layout, feature flag)
+aa7c3db 2025-12-22 feat: add maintenance schedule creation - modal and button
+167add9 2025-12-22 feat: extend help button content for chat, purchase-requests, calendar, analytics

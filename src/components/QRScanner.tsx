@@ -10,7 +10,7 @@ interface QRScannerProps {
     height?: number
 }
 
-export default function QRScanner({ onScan, onError, width = 300, height = 300 }: QRScannerProps) {
+export default function QRScanner({ onScan, onError }: QRScannerProps) {
     const [isScanning, setIsScanning] = useState(false)
     const [hasPermission, setHasPermission] = useState<boolean | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -97,8 +97,7 @@ export default function QRScanner({ onScan, onError, width = 300, height = 300 }
             {/* Scanner Container */}
             <div
                 ref={containerRef}
-                className="relative bg-black rounded-2xl overflow-hidden"
-                style={{ width, height }}
+                className="relative bg-black rounded-2xl overflow-hidden w-full max-w-sm aspect-square mx-auto shadow-inner"
             >
                 {!isScanning ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900">
