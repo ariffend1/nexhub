@@ -147,12 +147,12 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: result.error.flatten() }, { status: 400 })
         }
 
-        const { purpose, ticketId, taskId, items, notes, requiresApproval } = result.data
+        const { purpose, ticketId, taskId, items, notes } = result.data
 
-        // Determine if approval is needed
-        const needsApproval = requiresApproval === true
-        const initialStatus = needsApproval ? 'PENDING_APPROVAL' : 'CHECKED_OUT'
-        const approvalStatus = needsApproval ? 'PENDING' : 'NOT_REQUIRED'
+        // Force mandatory approval for all checkouts as per new policy
+        const needsApproval = true
+        const initialStatus = 'PENDING_APPROVAL'
+        const approvalStatus = 'PENDING'
 
         // Set expected return to 5PM today
         const expectedReturn = dayjs().hour(17).minute(0).second(0).toDate()
@@ -172,15 +172,15 @@ export async function POST(request: Request) {
                     status: initialStatus,
                     approvalStatus,
                     expectedReturn,
-                    checkoutTime: needsApproval ? null : new Date(),
+                    checkoutTime: null, // Always null initially since it needs approval
                     notes,
                     items: {
                         create: items.map((item) => ({
                             assetId: item.assetId,
                             inventoryId: item.inventoryId,
                             quantity: item.quantity,
-                            scannedOut: !needsApproval,
-                            scannedOutAt: needsApproval ? null : new Date()
+                            scannedOut: false, // Must be scanned out after approval
+                            scannedOutAt: null
                         }))
                     }
                 },
@@ -191,62 +191,6 @@ export async function POST(request: Request) {
                     items: true
                 }
             })
-
-            // Update assets and inventory if not requiring approval (direct checkout)
-            if (!needsApproval) {
-                // 1. Update Asset status to IN_USE
-                const assetIds = items
-                    .filter((item: { assetId?: string }) => item.assetId)
-                    .map((item: { assetId: string }) => item.assetId)
-
-                if (assetIds.length > 0) {
-                    await tx.asset.updateMany({
-                        where: { id: { in: assetIds } },
-                        data: { status: 'IN_USE' }
-                    })
-                }
-
-                // 2. Decrement Inventory quantity
-                for (const item of items) {
-                    if (item.inventoryId) {
-                        const qty = Number(item.quantity) || 1
-                        console.log(`📉 Decrementing stock for ${item.inventoryId} by ${qty}`)
-                        const invItem = await tx.inventory.findUnique({
-                            where: { id: item.inventoryId }
-                        })
-
-                        if (!invItem) {
-                            console.error(`❌ Inventory item NOT FOUND: ${item.inventoryId}`)
-                            throw new Error(`Inventory item not found: ${item.inventoryId}`)
-                        }
-
-                        console.log(`✅ Current stock for ${invItem.name}: ${invItem.quantity}`)
-                        if (invItem.quantity < qty) {
-                            throw new Error(`Insufficient stock for ${invItem.name}. Available: ${invItem.quantity}`)
-                        }
-
-                        // Decrement stock
-                        await tx.inventory.update({
-                            where: { id: item.inventoryId },
-                            data: { quantity: { decrement: qty } }
-                        })
-
-                        // Create transaction log
-                        await tx.inventoryTransaction.create({
-                            data: {
-                                inventoryId: item.inventoryId,
-                                userId: session.user.id as string,
-                                type: 'CHECKOUT',
-                                quantity: -qty,
-                                previousQty: invItem.quantity,
-                                newQty: invItem.quantity - qty,
-                                referenceId: newCheckout.id,
-                                notes: `Direct Checkout ${checkoutNumber}`
-                            }
-                        })
-                    }
-                }
-            }
 
             return newCheckout
         })

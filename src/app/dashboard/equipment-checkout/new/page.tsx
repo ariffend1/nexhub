@@ -80,17 +80,13 @@ export default function NewCheckoutPage() {
     function addAsset(asset: Asset) {
         if (selectedItems.find(i => i.type === 'asset' && i.id === asset.id)) return
 
-        // Check if expensive item (requires approval)
-        const expensiveTypes = ['Laptop', 'Camera', 'Network Analyzer', 'Server']
-        const requiresApproval = expensiveTypes.some(t => asset.type.toLowerCase().includes(t.toLowerCase()))
-
         setSelectedItems([...selectedItems, {
             type: 'asset',
             id: asset.id,
             name: asset.name,
             serialNumber: asset.serialNumber,
             quantity: 1,
-            requiresApproval
+            requiresApproval: true // Mandatory approval
         }])
     }
 
@@ -103,7 +99,7 @@ export default function NewCheckoutPage() {
             name: item.name,
             sku: item.sku,
             quantity: 1,
-            requiresApproval: false
+            requiresApproval: true // Mandatory approval
         }])
     }
 
@@ -126,7 +122,8 @@ export default function NewCheckoutPage() {
 
         setSubmitting(true)
         try {
-            const requiresApproval = selectedItems.some(i => i.requiresApproval)
+            // All checkouts now require approval as per new policy
+            const requiresApproval = true 
 
             const res = await fetch('/api/equipment-checkout', {
                 method: 'POST',
