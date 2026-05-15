@@ -13,7 +13,7 @@
 
 ### Prerequisites
 - Node.js 18+
-- PostgreSQL 14+ 
+- PostgreSQL 14+
 - npm or yarn
 
 ### Installation
@@ -22,6 +22,7 @@ git clone <repository-url>
 cd nexhub
 npm install
 cp .env.example .env
+# ⚠️ EDIT .env with your actual database credentials
 npx prisma db push
 npx ts-node prisma/seed-super-admin.ts
 npm run dev
@@ -31,15 +32,37 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## 🔐 Environment Setup
+
+### 1. Create `.env` file from template
+```bash
+cp .env.example .env
+```
+
+### 2. Generate secure secrets
+```bash
+# Generate NEXTAUTH_SECRET (min 32 characters)
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+### 3. Configure database connection
+```env
+DATABASE_URL="postgresql://username:password@host:port/database"
+```
+
+### ⚠️ NEVER commit `.env` file to Git!
+**Always use `.env.example` for template only.**
+
+---
+
 ## 🔑 Default Login (Super Admin)
 
-| Field | Value |
-|-------|-------|
-| **URL** | `http://localhost:3000/root-portal/login` |
-| **Email** | `support@nexhub.id` |
-| **Password** | `nexhub-secure-root-2025` |
+**First time setup:**
+1. Run: `npx ts-node prisma/seed-super-admin.ts`
+2. Navigate to: `http://localhost:3000/root-portal/login`
+3. Use credentials from seed output
 
-> ⚠️ **Important**: Super Admin can ONLY login via Root Portal
+> ⚠️ **Important**: Change default password after first login!
 
 ---
 
@@ -48,9 +71,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 **Ticket Management** • **Asset Management** • **Directory System** • **Inventory System** • **Task Management** • **Purchase Requests** • **Knowledge Base** • **Analytics & Reporting** • **Calendar View** • **Kanban Board**
 
 ### Key Highlights
-- ✅ Role-based access (5 levels: SUPER_ADMIN, ADMIN, MANAGER, TECHNICIAN, EMPLOYEE)
-- ✅ Offline RSA-signed license keys with Machine ID hardware lock
-- ✅ Excel/PDF export & QR Code generation for assets
+- ✅ Role-based access (5 levels)
+- ✅ Offline RSA-signed license keys
+- ✅ Excel/PDF export & QR Code generation
 - ✅ Audit logging & maintenance mode
 - ✅ Company branding (PRO license)
 
@@ -70,16 +93,6 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 📋 Environment Setup
-
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/nexhub"
-NEXTAUTH_SECRET="your-secret-key"
-NEXTAUTH_URL="http://localhost:3000"
-```
-
----
-
 ## 🛠️ Useful Commands
 
 ```bash
@@ -87,7 +100,6 @@ npm run dev              # Start dev server
 npm run build            # Production build
 npx prisma studio       # Database GUI
 npx ts-node prisma/seed-super-admin.ts    # Reset super admin
-npx ts-node scripts/create-license.ts "Client" "2026-12-31" "MACHINE_ID"
 ```
 
 ---
@@ -101,6 +113,19 @@ src/
 ├── lib/               # Core utilities (auth, db, validations)
 └── utils/             # Helper functions
 ```
+
+---
+
+## 🔒 Security
+
+For detailed security guidelines and best practices, see [SECURITY.md](./SECURITY.md)
+
+**Key Security Points:**
+- ✅ Never commit sensitive data to Git
+- ✅ Use strong, unique credentials for each environment
+- ✅ Rotate secrets regularly (every 3-6 months)
+- ✅ Enable 2FA for admin accounts
+- ✅ Use HTTPS in production
 
 ---
 

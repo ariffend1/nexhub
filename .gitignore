@@ -1,51 +1,15 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-/src/generated/prisma
-
 # ========================================
-# EXTRA SECURITY PROTECTION
+# CRITICAL SECURITY: DO NOT TRACK SECRETS
 # ========================================
+
+# Environment variables with actual values
+.env
+.env.local
+.env.*.local
+.env.production.local
+.env.development.local
 
 # Sensitive credentials & secrets
 *.secret
@@ -56,77 +20,165 @@ next-env.d.ts
 credentials/
 secrets/
 private/
-.secrets
+.secrets/
+keys/
+rsa-keys/
 
-# Database files & backups
+# SSH keys
+*.pub
+*.openssh
+
+# ========================================
+# DATABASE & BACKUPS (SENSITIVE DATA)
+# ========================================
 *.sql
 *.dump
 *.backup
 *.db
-*.tar.gz
-*.zip
+*.sqlite
+*.sqlite3
+db-backup/
 backups/
 neon_export/
-playwright-report/
-*.sqlite
-*.sqlite3
-db-backup/
-*.db
-*.sqlite
-*.sqlite3
-db-backup/
+postgres_backup/
+*.tar.gz
+*.zip
+*.7z
+*.rar
 
-# Logs (all types)
+# ========================================
+# DEPENDENCIES
+# ========================================
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# ========================================
+# TESTING & COVERAGE
+# ========================================
+/coverage
+/test-results
+plawright-report/
+*.lcov
+.nyc_output/
+
+# ========================================
+# BUILD OUTPUTS
+# ========================================
+/.next/
+/out/
+/build/
+/dist/
+*.next
+
+# ========================================
+# LOGS
+# ========================================
 *.log
+*.log.*
 logs/
 log/
-*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-# IDE & Editor specific
-.vscode/settings.json
-.idea/
-*.swp
-*.swo
-*~
-
-# OS specific
-Thumbs.db
-.DS_Store
-.AppleDouble
-.LSOverride
-
-# Temporary files
+# ========================================
+# TEMPORARY FILES
+# ========================================
 *.tmp
 *.temp
 temp/
 tmp/
 .cache/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# Documentation artifacts (from AI chat)
+# ========================================
+# OS SPECIFIC
+# ========================================
+.DS_Store
+Thumbs.db
+.AppleDouble
+.LSOverride
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
+*.code-workspace
+
+# ========================================
+# IDE & EDITOR FILES
+# ========================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# ========================================
+# PRISMA & GENERATED FILES
+# ========================================
+/src/generated/prisma
+prisma/.env
+prisma/prisma-seed.backup
+
+# ========================================
+# TYPESCRIPT
+# ========================================
+*.tsbuildinfo
+next-env.d.ts
+
+# ========================================
+# VERCEL & DEPLOYMENT
+# ========================================
+.vercel
+*.vercelignore
+
+# ========================================
+# DOCUMENTATION & ARTIFACTS
+# ========================================
 .gemini/
 brain/
 artifacts/
 *.artifact
 
-# Local configuration (if any)
+# ========================================
+# LOCAL CONFIG FILES
+# ========================================
 config.local.js
 config.local.json
 *.local
 
-# SSL certificates
-*.crt
-*.cer
-*.der
-
-# API keys & tokens (extra protection)
-*apikey*
-*api-key*
-*token*
-*secret*
-
-# Test data & fixtures (if sensitive)
+# ========================================
+# TEST DATA & FIXTURES (SENSITIVE)
+# ========================================
 test-data/
 fixtures/sensitive/
+test-results/
+e2e-results/
 
-.vercel
-.env*.local
+# ========================================
+# BUNDLE ANALYSIS
+# ========================================
+.next/analyze/
+bundle-report.html
+bundle-report.json
