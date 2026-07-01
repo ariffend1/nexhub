@@ -28,7 +28,8 @@ export async function GET(request: Request) {
                 include: {
                     reporter: { select: { name: true, email: true } },
                     assignee: { select: { id: true, name: true, email: true } },
-                    asset: { select: { name: true, serialNumber: true } }
+                    asset: { select: { name: true, serialNumber: true } },
+                    tasks: { select: { id: true, title: true, status: true } }
                 }
             })
             return NextResponse.json(ticket)
@@ -54,7 +55,8 @@ export async function GET(request: Request) {
             include: {
                 reporter: { select: { name: true, email: true } },
                 assignee: { select: { id: true, name: true, email: true } },
-                asset: { select: { name: true, serialNumber: true } }
+                asset: { select: { name: true, serialNumber: true } },
+                tasks: { select: { id: true, title: true, status: true } }
             },
             orderBy: { createdAt: 'desc' },
             skip,
@@ -92,7 +94,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: validation.error }, { status: 400 })
         }
 
-        const { title, description, priority, assetId } = validation.data
+        const { title, description, priority, assetId, type } = validation.data
         const assigneeId = json.assigneeId // Optional, not in schema
 
         // Get current user session
@@ -147,7 +149,8 @@ export async function POST(request: Request) {
                     priority: priority || 'MEDIUM',
                     assigneeId: assigneeId || null,
                     reporterId,
-                    slaDeadline
+                    slaDeadline,
+                    type: type || 'Incident'
                 }
             })
 

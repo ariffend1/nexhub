@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { logActivity } from '@/lib/audit'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,5 +73,33 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    return GET(request)
+    try {
+        const session = await getServerSession(authOptions)
+        if (!session?.user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        const allowedRoles = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
+        if (!allowedRoles.includes(session.user.role as string)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
+
+        const json = await request.json()
+        const { reportType, format } = json
+
+        if (!reportType || !format) {
+            return NextResponse.json({ error: 'Report type and format are required' }, { status: 400 })
+        }
+
+        await logActivity(
+            (session.user as any).id,
+            'EXPORT_REPORT',
+            `Exported ${reportType} report as ${format.toUpperCase()}`
+        )
+
+        return NextResponse.json({ success: true })
+    } catch (error) {
+        console.error('Audit export log failed:', error)
+        return NextResponse.json({ error: 'Failed to log export audit' }, { status: 500 })
+    }
 }

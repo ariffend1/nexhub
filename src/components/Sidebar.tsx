@@ -16,7 +16,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 // Role-based menu configuration
 const ROLE_MENU_ACCESS: Record<string, string[]> = {
     EMPLOYEE: ['dashboard', 'calendar', 'tickets', 'chat', 'kb', 'settings', 'directory'],
-    TECHNICIAN: ['dashboard', 'analytics', 'calendar', 'support', 'tickets', 'tasks', 'chat',
+    TECHNICIAN: ['dashboard', 'analytics', 'calendar', 'support', 'tickets', 'chat',
         'assets', 'asset-list', 'checkouts', 'maintenance', 'kb', 'directory',
         'inventory', 'stock', 'request-stock', 'request-replacement',
         'procurement', 'purchase-requests', 'goods-receipt', 'settings'],

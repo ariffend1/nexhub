@@ -20,7 +20,8 @@ export const TicketCreateSchema = z.object({
     title: z.string().min(5).max(200),
     description: z.string().min(10).max(5000),
     priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
-    assetId: z.string().cuid().optional()
+    assetId: z.string().cuid().optional(),
+    type: z.string().optional()
 })
 
 export const TicketUpdateSchema = z.object({
@@ -28,7 +29,8 @@ export const TicketUpdateSchema = z.object({
     description: z.string().min(10).max(5000).optional(),
     status: z.enum(['OPEN', 'IN_PROGRESS', 'WAITING_FOR_PART', 'RESOLVED', 'CLOSED']).optional(),
     priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
-    assigneeId: z.string().cuid().nullable().optional()
+    assigneeId: z.string().cuid().nullable().optional(),
+    type: z.string().optional()
 })
 
 // ============ Asset Schemas ============
@@ -38,7 +40,7 @@ export const AssetCreateSchema = z.object({
     type: z.string().min(2).max(50),
     serialNumber: z.string().min(1).max(100),
     location: z.string().min(1).max(100),
-    status: z.enum(['AVAILABLE', 'IN_USE', 'BROKEN', 'MAINTENANCE', 'RETIRED']).optional(),
+    status: z.enum(['DRAFT', 'IN_STORAGE', 'DEPLOYED', 'MAINTENANCE', 'RETIRED']).optional(),
     price: z.number().positive().optional(),
     purchaseDate: z.string().datetime().optional(),
     warrantyExpiry: z.string().datetime().optional(),

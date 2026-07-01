@@ -722,3 +722,112 @@ html:not(.disable-transitions) * {
 .animate-slide-up {
   animation: slide-up 0.4s ease-out;
 }
+
+/* ================================================================
+   CLICKHUB THEME INTEGRATION
+   ================================================================ */
+
+/* Light mode overrides (when html does not have .dark) */
+html:not(.dark) {
+  --bg-main: #f0f2f5;
+  --bg-sidebar: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #f1f5f9;
+  --bg-hover: #f1f5f9;
+  --bg-code: #f8fafc;
+  --c-text: #1e293b;
+  --c-heading: #0f172a;
+  --c-secondary: #475569;
+  --c-muted: #94a3b8;
+  --c-dim: #cbd5e1;
+  --c-link: #6d28d9;
+  --c-border: #e2e8f0;
+  --c-border-input: #cbd5e1;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-modal: 0 25px 50px -12px rgba(0,0,0,0.15);
+  --c-scrollbar: #cbd5e1;
+  color-scheme: light;
+}
+
+/* Dark mode explicit vars */
+html.dark {
+  --bg-main: #1e2028;
+  --bg-sidebar: #1a1d23;
+  --bg-panel: #282c34;
+  --bg-card: #282c34;
+  --bg-input: rgba(31,41,55,0.5);
+  --bg-hover: rgba(55,65,81,0.5);
+  --bg-code: #1e2028;
+  --c-text: #ffffff;
+  --c-heading: #ffffff;
+  --c-secondary: #9ca3af;
+  --c-muted: #6b7280;
+  --c-dim: #4b5563;
+  --c-link: #a78bfa;
+  --c-border: #1f2937;
+  --c-border-input: #374151;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-modal: 0 25px 50px -12px rgba(0,0,0,0.5);
+  --c-scrollbar: #374151;
+  color-scheme: dark;
+}
+
+/* Overrides for hardcoded ClickHub colors in light mode */
+html:not(.dark) .bg-\[\#1e2028\] { background-color: #f0f2f5 !important; }
+html:not(.dark) .bg-\[\#282c34\] { background-color: #ffffff !important; }
+html:not(.dark) .bg-\[\#1a1d23\] { background-color: #ffffff !important; }
+html:not(.dark) .bg-\[\#2d313b\]:hover { background-color: #f1f5f9 !important; }
+html:not(.dark) .bg-\[\#1e2028\][class*="fixed"] { background-color: rgba(241,245,249,0.85) !important; backdrop-filter: blur(12px); }
+
+html:not(.dark) .bg-gray-800\/30 { background-color: #f1f5f9 !important; }
+html:not(.dark) .bg-gray-800\/50 { background-color: #f1f5f9 !important; }
+html:not(.dark) .bg-gray-800\/20 { background-color: #f8fafc !important; }
+html:not(.dark) .bg-gray-700\/50 { background-color: #e2e8f0 !important; }
+html:not(.dark) .bg-gray-700\/30 { background-color: #f1f5f9 !important; }
+html:not(.dark) .bg-gray-700\/80 { background-color: #e2e8f0 !important; }
+html:not(.dark) .bg-gray-700\/40 { background-color: #f1f5f9 !important; }
+html:not(.dark) .bg-gray-700\/60 { background-color: #e2e8f0 !important; }
+html:not(.dark) .bg-gray-700 { background-color: #e2e8f0 !important; }
+html:not(.dark) .bg-gray-800 { background-color: #f1f5f9 !important; }
+html:not(.dark) .bg-gray-700\/\? { background-color: #e2e8f0 !important; }
+html:not(.dark) .bg-black\/60 { background-color: rgba(0,0,0,0.3) !important; }
+
+/* Borders */
+html:not(.dark) .border-gray-700 { border-color: #e2e8f0 !important; }
+html:not(.dark) .border-gray-800 { border-color: #e2e8f0 !important; }
+html:not(.dark) .border-gray-800\/50 { border-color: #e2e8f0 !important; }
+html:not(.dark) .border-gray-600 { border-color: #cbd5e1 !important; }
+html:not(.dark) .border-gray-700\/50 { border-color: #e2e8f0 !important; }
+
+/* Text */
+html:not(.dark) .text-white { color: #1e293b !important; }
+html:not(.dark) .text-gray-300 { color: #475569 !important; }
+html:not(.dark) .text-gray-400 { color: #64748b !important; }
+html:not(.dark) .text-gray-500 { color: #94a3b8 !important; }
+html:not(.dark) .text-gray-600 { color: #94a3b8 !important; }
+html:not(.dark) .hover\:text-white:hover { color: #1e293b !important; }
+html:not(.dark) .hover\:text-violet-300:hover { color: #7c3aed !important; }
+html:not(.dark) .group-hover\:text-violet-300 { color: #7c3aed !important; }
+
+/* Inputs override for ClickHub pages */
+html:not(.dark) .clickhub-input {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+/* ClickHub Utilities */
+.line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Restore text-white for dark sidebar elements in light mode */
+html:not(.dark) nav .text-white,
+html:not(.dark) nav .text-slate-100,
+html:not(.dark) nav .text-slate-200,
+html:not(.dark) .bg-slate-900.text-white,
+html:not(.dark) .bg-slate-900 .text-white,
+html:not(.dark) .bg-slate-900 .text-slate-100,
+html:not(.dark) .bg-slate-900 .text-slate-200 {
+  color: #ffffff !important;
+}

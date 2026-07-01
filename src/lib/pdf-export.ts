@@ -16,7 +16,7 @@ export function generatePDFReport(tickets: TicketData[]) {
 
     // Title
     doc.setFontSize(18)
-    doc.text('NexIT - Ticket Report', 14, 22)
+    doc.text('NexHub - Ticket Report', 14, 22)
     doc.setFontSize(11)
     doc.setTextColor(100)
     doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30)

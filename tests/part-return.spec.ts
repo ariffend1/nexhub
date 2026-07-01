@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Part Return & Service Workflow', () => {
     test('User can navigate to inventory and see stock items', async ({ page }) => {
         await page.goto('/dashboard/inventory');
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('load');
 
         // Verify inventory page loaded
         await expect(page.locator('text=/inventory|inventaris|stock/i').first()).toBeVisible({ timeout: 15000 });
@@ -11,7 +11,7 @@ test.describe('Part Return & Service Workflow', () => {
 
     test('User can see Service tab in inventory', async ({ page }) => {
         await page.goto('/dashboard/inventory');
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('load');
 
         // Look for the "In Service" or "Service" tab/button
         const serviceTab = page.locator('button, [role="tab"]').filter({ hasText: /service|servis/i });
@@ -29,7 +29,7 @@ test.describe('Part Return & Service Workflow', () => {
     test('User can navigate to tickets from inventory', async ({ page }) => {
         // Navigate to tickets to verify return/swap functionality exists
         await page.goto('/dashboard/tickets');
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('load');
 
         // Verify tickets page loaded
         await expect(page.locator('text=/tiket|ticket|help desk/i').first()).toBeVisible({ timeout: 15000 });

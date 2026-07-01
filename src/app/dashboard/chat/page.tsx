@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import Pusher from 'pusher-js'
+import { toast } from 'sonner'
 
 interface Message {
     id: string
@@ -42,6 +43,32 @@ export default function ChatManagementPage() {
     const [sending, setSending] = useState(false)
     const [converting, setConverting] = useState(false)
     const messagesEndRef = useRef<HTMLDivElement>(null)
+
+    // Offline state handling
+    const [isOnline, setIsOnline] = useState(true)
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+        setIsOnline(window.navigator.onLine)
+
+        const handleOnline = () => {
+            setIsOnline(true)
+            toast.success('Koneksi terhubung kembali!')
+            fetchSessions()
+        }
+        const handleOffline = () => {
+            setIsOnline(false)
+            toast.error('Koneksi terputus. Anda sedang offline.')
+        }
+
+        window.addEventListener('online', handleOnline)
+        window.addEventListener('offline', handleOffline)
+
+        return () => {
+            window.removeEventListener('online', handleOnline)
+            window.removeEventListener('offline', handleOffline)
+        }
+    }, [])
 
     const selectedSession = sessions.find(s => s.id === selectedSessionId)
 
@@ -336,7 +363,8 @@ export default function ChatManagementPage() {
                                 {selectedSession.status === 'OPEN' && (
                                     <button
                                         onClick={handleTakeOver}
-                                        className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                                        disabled={!isOnline}
+                                        className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <CheckCircle className="w-4 h-4" /> Take Over
                                     </button>
@@ -344,8 +372,8 @@ export default function ChatManagementPage() {
                                 {selectedSession.status !== 'CLOSED' && (
                                     <button
                                         onClick={handleConvertToTicket}
-                                        disabled={converting}
-                                        className="px-3 py-1.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 flex items-center gap-2 disabled:opacity-50"
+                                        disabled={converting || !isOnline}
+                                        className="px-3 py-1.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <Ticket className="w-4 h-4" />
                                         {converting ? 'Converting...' : 'Convert to Ticket'}
@@ -353,12 +381,21 @@ export default function ChatManagementPage() {
                                 )}
                                 <button
                                     onClick={handleCloseSession}
-                                    className="px-3 py-1.5 bg-white border border-slate-200 text-red-600 text-sm rounded-lg hover:bg-red-50 flex items-center gap-2"
+                                    disabled={!isOnline}
+                                    className="px-3 py-1.5 bg-white border border-slate-200 text-red-600 text-sm rounded-lg hover:bg-red-50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <XCircle className="w-4 h-4" /> Close Session
                                 </button>
                             </div>
                         </div>
+
+                        {/* Offline Banner */}
+                        {!isOnline && (
+                            <div className="bg-red-50 border-b border-red-100 text-red-600 px-4 py-2 text-xs font-semibold flex items-center gap-2 animate-pulse justify-center">
+                                <XCircle className="w-4 h-4 flex-shrink-0" />
+                                <span>Koneksi Internet Terputus. Mode Baca Saja.</span>
+                            </div>
+                        )}
 
                         {/* Messages */}
                         <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/50">
@@ -404,13 +441,14 @@ export default function ChatManagementPage() {
                                 type="text"
                                 value={inputText}
                                 onChange={e => setInputText(e.target.value)}
-                                placeholder="Type a message..."
-                                className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                disabled={!isOnline || sending}
+                                placeholder={isOnline ? "Type a message..." : "Koneksi offline, tidak dapat mengirim pesan..."}
+                                className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed"
                             />
                             <button
                                 type="submit"
-                                disabled={!inputText.trim() || sending}
-                                className="p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled={!inputText.trim() || sending || !isOnline}
+                                className="p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 <Send className="w-5 h-5" />
                             </button>

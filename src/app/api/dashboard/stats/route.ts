@@ -58,9 +58,9 @@ export async function GET() {
 
             // Assets
             prisma.asset.count(),
-            prisma.asset.count({ where: { status: 'IN_USE' } }),
+            prisma.asset.count({ where: { status: 'DEPLOYED' } }),
             prisma.asset.count({ where: { status: 'MAINTENANCE' } }),
-            prisma.asset.count({ where: { status: 'BROKEN' } }),
+            prisma.asset.count({ where: { status: 'DRAFT' } }),
 
             // Tasks - use TODO instead of PENDING
             prisma.task.count({ where: { status: { in: ['TODO', 'IN_PROGRESS'] } } }),

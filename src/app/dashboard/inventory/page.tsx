@@ -157,6 +157,7 @@ export default function InventoryPage() {
 
         const formData = new FormData(e.currentTarget as HTMLFormElement)
         const quantity = formData.get('quantity')
+        const referenceId = formData.get('referenceId')
         const notes = formData.get('notes')
 
         try {
@@ -167,6 +168,7 @@ export default function InventoryPage() {
                     inventoryId: selectedItem.id,
                     quantity,
                     result: serviceAction,
+                    referenceId,
                     notes
                 })
             })
@@ -514,6 +516,16 @@ export default function InventoryPage() {
                                     min="1"
                                     max={selectedItem.quantityInService}
                                     defaultValue={1}
+                                    className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Reference ID (e.g. Ticket ID or Checkout ID)</label>
+                                <input
+                                    type="text"
+                                    name="referenceId"
+                                    required
+                                    placeholder="Enter Ticket ID or Checkout ID"
                                     className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
                                 />
                             </div>

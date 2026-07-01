@@ -100,11 +100,11 @@ interface Asset {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-    AVAILABLE: 'bg-green-100 text-green-700',
-    IN_USE: 'bg-blue-100 text-blue-700',
-    MAINTENANCE: 'bg-yellow-100 text-yellow-700',
-    BROKEN: 'bg-red-100 text-red-700',
-    DISPOSED: 'bg-slate-100 text-slate-700'
+    DRAFT: 'bg-slate-100 text-slate-700',
+    IN_STORAGE: 'bg-emerald-100 text-emerald-700',
+    DEPLOYED: 'bg-blue-100 text-blue-700',
+    MAINTENANCE: 'bg-amber-100 text-amber-700',
+    RETIRED: 'bg-rose-100 text-rose-700'
 }
 
 export default function AssetDetailPage() {
@@ -228,16 +228,16 @@ export default function AssetDetailPage() {
             // Reuse existing asset API with status filter? 
             // Better to have a dedicated query or filtered list.
             // For now, let's assume we can filter client side or backend supports it?
-            // Existing API: /api/assets?status=AVAILABLE (need to implement status filter in GET API if not exists)
+            // Existing API: /api/assets?status=IN_STORAGE (need to implement status filter in GET API if not exists)
             // Or use existing list and filter.
             // Let's rely on standard GET and client filter for now as MVP.
             // Wait, standard GET returns all.
             const res = await fetch('/api/assets')
             if (res.ok) {
                 const data: Asset[] = await res.json()
-                // Filter: Status AVAILABLE, limit fields? 
+                // Filter: Status IN_STORAGE, limit fields? 
                 // We need to filter assets that are NOT this asset, and have no parent.
-                setAvailableComponents(data.filter(a => a.status === 'AVAILABLE' && !a.parentAssetId && a.id !== params.id))
+                setAvailableComponents(data.filter(a => a.status === 'IN_STORAGE' && !a.parentAssetId && a.id !== params.id))
             }
         } catch (err) {
             console.error('Failed to fetch available components:', err)

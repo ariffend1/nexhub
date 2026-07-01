@@ -75,9 +75,53 @@ export async function GET(request: Request) {
                 await notifyByRole(rolesToNotify, {
                     title,
                     message,
-                    type: 'STATUS_CHANGE', // Can create a specific 'MAINTENANCE_ALERT' type later if needed
+                    type: 'STATUS_CHANGE',
                     link: `/dashboard/assets/${schedule.assetId}`
                 });
+
+                // Generate Preventive Maintenance Ticket
+                try {
+                    const date = new Date()
+                    const day = String(date.getDate()).padStart(2, '0')
+                    const month = String(date.getMonth() + 1).padStart(2, '0')
+                    const year = String(date.getFullYear()).slice(-2)
+                    const datePrefix = `T-${day}${month}${year}`
+
+                    const countToday = await prisma.ticket.count({
+                        where: {
+                            ticketNumber: {
+                                startsWith: datePrefix
+                            }
+                        }
+                    })
+
+                    const sequence = String(countToday + 1).padStart(3, '0')
+                    const ticketNumber = `${datePrefix}-${sequence}`
+
+                    // Find first available super admin or admin to reporter
+                    const systemUser = await prisma.user.findFirst({
+                        where: { role: 'SUPER_ADMIN' }
+                    }) || await prisma.user.findFirst()
+
+                    if (systemUser) {
+                        await prisma.ticket.create({
+                            data: {
+                                ticketNumber,
+                                title: `[Preventive Maintenance] ${schedule.title}`,
+                                description: `Automated PM Ticket for Asset: ${schedule.asset.name}. Location: ${schedule.asset.location || 'N/A'}. Serial Number: ${schedule.asset.serialNumber || 'N/A'}. Due date: ${schedule.scheduledDate.toLocaleDateString('id-ID')}.`,
+                                priority: 'MEDIUM',
+                                status: 'OPEN',
+                                type: 'Service Request',
+                                reporterId: systemUser.id,
+                                assetId: schedule.assetId,
+                                slaDeadline: new Date(Date.now() + 24 * 60 * 60 * 1000)
+                            }
+                        })
+                        console.log(`[CRON] Created PM Ticket ${ticketNumber} for Asset ${schedule.asset.name}`)
+                    }
+                } catch (ticketErr: any) {
+                    console.error('[CRON] Failed to generate preventive maintenance ticket:', ticketErr)
+                }
 
                 // 2. Calculate next occurrence so we don't spam them every day
                 // We advance the scheduledDate by its frequency

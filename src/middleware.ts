@@ -45,6 +45,7 @@ export default withAuth(
     {
         callbacks: {
             authorized({ req, token }) {
+                console.log('MIDDLEWARE CHECK:', req.nextUrl.pathname, 'Token:', token, 'Secret:', process.env.NEXTAUTH_SECRET);
                 const isLoggedIn = !!token
                 const nextUrl = req.nextUrl
                 const pathname = nextUrl.pathname

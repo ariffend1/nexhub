@@ -206,8 +206,8 @@ export default function ScanPage() {
                                     <p className="font-medium text-slate-900">{scannedAsset.name}</p>
                                     <p className="text-sm text-slate-500">{scannedAsset.brand} • {scannedAsset.type}</p>
                                     <p className="text-xs font-mono text-slate-400 mt-1">{scannedAsset.serialNumber}</p>
-                                    <span className={`inline-block mt-2 px-2 py-0.5 text-xs rounded font-medium ${scannedAsset.status === 'AVAILABLE' ? 'bg-green-100 text-green-700' :
-                                        scannedAsset.status === 'IN_USE' ? 'bg-purple-100 text-purple-700' :
+                                    <span className={`inline-block mt-2 px-2 py-0.5 text-xs rounded font-medium ${scannedAsset.status === 'IN_STORAGE' ? 'bg-green-100 text-green-700' :
+                                        scannedAsset.status === 'DEPLOYED' ? 'bg-purple-100 text-purple-700' :
                                             'bg-slate-100 text-slate-700'
                                         }`}>
                                         {scannedAsset.status}
@@ -216,7 +216,7 @@ export default function ScanPage() {
                             </div>
                             <button
                                 onClick={() => addToCheckout(scannedAsset)}
-                                disabled={scannedAsset.status !== 'AVAILABLE'}
+                                disabled={scannedAsset.status !== 'IN_STORAGE'}
                                 className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 Add to Checkout

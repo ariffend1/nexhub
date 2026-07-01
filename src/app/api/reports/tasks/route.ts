@@ -22,6 +22,8 @@ export async function GET(req: Request) {
         const status = searchParams.get('status')
         const priority = searchParams.get('priority')
         const assigneeId = searchParams.get('assigneeId')
+        const dateFrom = searchParams.get('dateFrom')
+        const dateTo = searchParams.get('dateTo')
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const where: any = {}
@@ -32,6 +34,12 @@ export async function GET(req: Request) {
             where.priority = priority as TicketPriority
         }
         if (assigneeId) where.assigneeId = assigneeId
+
+        if (dateFrom || dateTo) {
+            where.createdAt = {}
+            if (dateFrom) where.createdAt.gte = new Date(dateFrom)
+            if (dateTo) where.createdAt.lte = new Date(dateTo + 'T23:59:59Z')
+        }
 
         const tasks = await prisma.task.findMany({
             where,

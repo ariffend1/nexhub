@@ -11,9 +11,9 @@ interface SlaConfig {
 }
 
 const DEFAULT_SLA_CONFIG: SlaConfig = {
-    slaHigh: 2,      // 2 hours
-    slaMedium: 4,    // 4 hours
-    slaLow: 24,      // 24 hours
+    slaHigh: 8,      // 8 hours
+    slaMedium: 24,   // 24 hours
+    slaLow: 48,      // 48 hours
     slaMode: '24_7',
     workHoursStart: 8,
     workHoursEnd: 17,
@@ -81,16 +81,18 @@ export async function calculateSlaDeadline(priority: string): Promise<Date> {
     // Get hours based on priority
     let hours: number
     switch (priority) {
-        case 'HIGH':
         case 'CRITICAL':
-            hours = config.slaHigh
+            hours = 2 // Urgent: 2 hours
+            break
+        case 'HIGH':
+            hours = config.slaHigh // High: 8 hours
             break
         case 'MEDIUM':
-            hours = config.slaMedium
+            hours = config.slaMedium // Medium: 24 hours
             break
         case 'LOW':
         default:
-            hours = config.slaLow
+            hours = config.slaLow // Low: 48 hours
             break
     }
 

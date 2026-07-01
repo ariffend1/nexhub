@@ -148,7 +148,7 @@ export async function PATCH(
                 if (assetIds.length > 0) {
                     await prisma.asset.updateMany({
                         where: { id: { in: assetIds } },
-                        data: { status: 'IN_USE' }
+                        data: { status: 'DEPLOYED' }
                     })
                 }
 
@@ -218,6 +218,11 @@ export async function PATCH(
                 // Return single item by scan
                 const { itemId, condition, notes } = data
 
+                const item = checkout.items.find(i => i.id === itemId)
+                if (!item) {
+                    return NextResponse.json({ error: 'Item not found' }, { status: 404 })
+                }
+
                 await prisma.checkoutItem.update({
                     where: { id: itemId },
                     data: {
@@ -227,6 +232,15 @@ export async function PATCH(
                         damageNotes: notes || null
                     }
                 })
+
+                // Update asset status if it is a physical asset
+                if (item.assetId) {
+                    const newAssetStatus = (condition === 'DAMAGED' || condition === 'BROKEN') ? 'MAINTENANCE' : 'IN_STORAGE'
+                    await prisma.asset.update({
+                        where: { id: item.assetId },
+                        data: { status: newAssetStatus }
+                    })
+                }
 
                 // Check if all items returned
                 const remainingItems = await prisma.checkoutItem.count({

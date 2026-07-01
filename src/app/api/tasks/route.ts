@@ -7,15 +7,26 @@ import { logActivity } from '@/lib/audit'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
         const session = await getServerSession(authOptions)
         if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+        const { searchParams } = new URL(request.url)
+        const spaceId = searchParams.get('spaceId')
+        const listId = searchParams.get('listId')
 
         const where: any = {}
         // Employees only see tasks assigned to them
         if (session.user.role === 'EMPLOYEE') {
             where.assigneeId = session.user.id
+        }
+
+        if (spaceId) {
+            where.spaceId = spaceId
+        }
+        if (listId) {
+            where.listId = listId
         }
 
         const tasks = await prisma.task.findMany({
@@ -34,17 +45,18 @@ export async function GET() {
         })
         // Disable cache for tasks to ensure immediate updates
         return cachedResponse(tasks, { revalidate: 0 })
-    } catch {
+    } catch (error) {
+        console.error('Failed to fetch tasks:', error)
         return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 })
     }
 }
 
 export async function POST(request: Request) {
     const session = await getServerSession(authOptions)
-    // Only MANAGER, ADMIN, SUPER_ADMIN can create tasks (Task is for assigning work to others)
-    const allowedRoles = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
+    // Only MANAGER, ADMIN, SUPER_ADMIN, TECHNICIAN can create tasks
+    const allowedRoles = ['MANAGER', 'ADMIN', 'SUPER_ADMIN', 'TECHNICIAN']
     if (!session || !allowedRoles.includes(session.user.role)) {
-        return NextResponse.json({ error: 'Unauthorized: Only Manager/Admin can create tasks' }, { status: 403 })
+        return NextResponse.json({ error: 'Unauthorized: Only Manager/Admin/Technician can create tasks' }, { status: 403 })
     }
 
     try {
@@ -64,6 +76,9 @@ export async function POST(request: Request) {
         const dataToSave = {
             ...taskData,
             assigneeId: taskData.assigneeId || null,
+            spaceId: taskData.spaceId || null,
+            listId: taskData.listId || null,
+            ticketId: taskData.ticketId || null,
             dueDate: parsedDueDate,
             createdById: session.user.id,
             checklists: {
@@ -79,7 +94,8 @@ export async function POST(request: Request) {
         await logActivity(session.user.id, 'CREATE_TASK', `Created task: ${task.title}`)
 
         return NextResponse.json(task)
-    } catch {
+    } catch (error) {
+        console.error('Failed to create task:', error)
         return NextResponse.json({ error: 'Failed to create task' }, { status: 500 })
     }
 }
@@ -87,10 +103,6 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
     const session = await getServerSession(authOptions)
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-    // Employees can update tasks assigned to them (Status & Checklist)
-    // Detailed permission check is complex here, for now allowing update if logged in.
-    // Ideally we should check if task.assigneeId === session.user.id if role is EMPLOYEE.
 
     try {
         const json = await request.json()
@@ -130,6 +142,9 @@ export async function PUT(request: Request) {
             data: {
                 ...data,
                 assigneeId: data.assigneeId || null,
+                spaceId: data.spaceId !== undefined ? (data.spaceId || null) : undefined,
+                listId: data.listId !== undefined ? (data.listId || null) : undefined,
+                ticketId: data.ticketId !== undefined ? (data.ticketId || null) : undefined,
                 dueDate: parsedDueDate,
                 checklists: checklists ? {
                     create: checklists.filter((c: any) => !c.id).map((c: any) => ({ content: c.content, isCompleted: c.isCompleted }))
@@ -180,3 +195,4 @@ export async function DELETE(request: Request) {
         return NextResponse.json({ error: 'Failed to delete task' }, { status: 500 })
     }
 }
+

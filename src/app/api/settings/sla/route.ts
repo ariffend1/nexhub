@@ -31,9 +31,9 @@ export async function GET() {
         })
 
         const result: Record<string, number | string | boolean> = {
-            slaHigh: 2,
-            slaMedium: 4,
-            slaLow: 24,
+            slaHigh: 8,
+            slaMedium: 24,
+            slaLow: 48,
             slaMode: '24_7',
             workHoursStart: 8,
             workHoursEnd: 17,
@@ -46,13 +46,13 @@ export async function GET() {
         settings.forEach(s => {
             switch (s.key) {
                 case 'SLA_HIGH':
-                    result.slaHigh = parseInt(s.value) || 2
+                    result.slaHigh = parseInt(s.value) || 8
                     break
                 case 'SLA_MEDIUM':
-                    result.slaMedium = parseInt(s.value) || 4
+                    result.slaMedium = parseInt(s.value) || 24
                     break
                 case 'SLA_LOW':
-                    result.slaLow = parseInt(s.value) || 24
+                    result.slaLow = parseInt(s.value) || 48
                     break
                 case 'SLA_MODE':
                     result.slaMode = s.value || '24_7'
@@ -110,9 +110,9 @@ export async function POST(request: NextRequest) {
 
         // Upsert all settings
         const updates = [
-            { key: 'SLA_HIGH', value: String(slaHigh || 2) },
-            { key: 'SLA_MEDIUM', value: String(slaMedium || 4) },
-            { key: 'SLA_LOW', value: String(slaLow || 24) },
+            { key: 'SLA_HIGH', value: String(slaHigh || 8) },
+            { key: 'SLA_MEDIUM', value: String(slaMedium || 24) },
+            { key: 'SLA_LOW', value: String(slaLow || 48) },
             { key: 'SLA_MODE', value: slaMode || '24_7' },
             { key: 'WORK_HOURS_START', value: String(workHoursStart || 8) },
             { key: 'WORK_HOURS_END', value: String(workHoursEnd || 17) },

@@ -79,7 +79,7 @@ export default function ReplacementRequestsPage() {
 
     async function fetchAssets() {
         try {
-            const res = await fetch('/api/assets?status=IN_USE,BROKEN,MAINTENANCE')
+            const res = await fetch('/api/assets?status=DEPLOYED,MAINTENANCE')
             const data = await res.json()
             if (Array.isArray(data)) {
                 setAssets(data)

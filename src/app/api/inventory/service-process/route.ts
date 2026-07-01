@@ -13,10 +13,10 @@ export async function POST(request: Request) {
     }
 
     try {
-        const { inventoryId, quantity, result, notes } = await request.json()
+        const { inventoryId, quantity, result, notes, referenceId } = await request.json()
 
-        if (!inventoryId || !quantity || !result) {
-            return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+        if (!inventoryId || !quantity || !result || !referenceId) {
+            return NextResponse.json({ error: 'Missing required fields (including referenceId)' }, { status: 400 })
         }
 
         const qty = parseInt(quantity)
@@ -82,6 +82,7 @@ export async function POST(request: Request) {
                     quantity: result === 'FIXED' ? qty : 0, // Only affects stock if FIXED
                     previousQty: previousQty,
                     newQty: newQty,
+                    referenceId,
                     notes: notes || `Service Result: ${result}`
                 }
             })

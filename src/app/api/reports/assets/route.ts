@@ -40,6 +40,15 @@ export async function GET(req: Request) {
             where.type = category
         }
 
+        const dateFrom = searchParams.get('dateFrom')
+        const dateTo = searchParams.get('dateTo')
+
+        if (dateFrom || dateTo) {
+            where.createdAt = {}
+            if (dateFrom) where.createdAt.gte = new Date(dateFrom)
+            if (dateTo) where.createdAt.lte = new Date(dateTo + 'T23:59:59Z')
+        }
+
         // Fetch Data
         const assets = await prisma.asset.findMany({
             where,

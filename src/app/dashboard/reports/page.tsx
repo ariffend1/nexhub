@@ -8,6 +8,7 @@ import {
     AlertTriangle, CheckCircle2, TrendingUp, BarChart3
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { motion } from 'framer-motion'
 // ─── Print Styles ────────────────────────────────────────────────
 const printStyles = `
     @media print {
@@ -127,9 +128,9 @@ type TabId = 'summary' | 'assets' | 'tickets' | 'inventory' | 'tasks' | 'service
 const statusColor: Record<string, string> = {
     OPEN: 'bg-yellow-100 text-yellow-700', IN_PROGRESS: 'bg-blue-100 text-blue-700',
     RESOLVED: 'bg-green-100 text-green-700', CLOSED: 'bg-slate-100 text-slate-600',
-    AVAILABLE: 'bg-green-100 text-green-700', IN_USE: 'bg-blue-100 text-blue-700',
-    MAINTENANCE: 'bg-amber-100 text-amber-700', BROKEN: 'bg-red-100 text-red-700',
-    DISPOSED: 'bg-slate-200 text-slate-500', TODO: 'bg-slate-100 text-slate-600',
+    DRAFT: 'bg-slate-100 text-slate-700', IN_STORAGE: 'bg-emerald-100 text-emerald-700',
+    DEPLOYED: 'bg-blue-100 text-blue-700', MAINTENANCE: 'bg-amber-100 text-amber-700',
+    RETIRED: 'bg-rose-100 text-rose-700', TODO: 'bg-slate-100 text-slate-600',
     DONE: 'bg-green-100 text-green-700',
 }
 const priorityColor: Record<string, string> = {
@@ -159,6 +160,10 @@ export default function ReportsPage() {
     const [exporting, setExporting] = useState(false)
     const [showPreview, setShowPreview] = useState(false) // State for preview modal
 
+    // Date filters
+    const [startDate, setStartDate] = useState('')
+    const [endDate, setEndDate] = useState('')
+
 
 
     // Data states
@@ -179,14 +184,18 @@ export default function ReportsPage() {
     const fetchTab = useCallback(async (tab: TabId) => {
         setLoading(true)
         try {
+            const dateParams = new URLSearchParams()
+            if (startDate) dateParams.append('dateFrom', startDate)
+            if (endDate) dateParams.append('dateTo', endDate)
+
             switch (tab) {
                 case 'summary': {
-                    const res = await fetch('/api/reports/summary')
+                    const res = await fetch(`/api/reports/summary?${dateParams}`)
                     if (res.ok) setSummary(await res.json())
                     break
                 }
                 case 'assets': {
-                    const p = new URLSearchParams()
+                    const p = new URLSearchParams(dateParams)
                     if (assetFilters.location) p.append('location', assetFilters.location)
                     if (assetFilters.status) p.append('status', assetFilters.status)
                     if (assetFilters.category) p.append('category', assetFilters.category)
@@ -195,7 +204,7 @@ export default function ReportsPage() {
                     break
                 }
                 case 'tickets': {
-                    const p = new URLSearchParams()
+                    const p = new URLSearchParams(dateParams)
                     if (ticketFilters.status) p.append('status', ticketFilters.status)
                     if (ticketFilters.priority) p.append('priority', ticketFilters.priority)
                     const res = await fetch(`/api/reports/tickets?${p}`)
@@ -203,7 +212,7 @@ export default function ReportsPage() {
                     break
                 }
                 case 'inventory': {
-                    const p = new URLSearchParams()
+                    const p = new URLSearchParams(dateParams)
                     if (inventoryFilters.search) p.append('search', inventoryFilters.search)
                     if (inventoryFilters.lowStock) p.append('lowStock', 'true')
                     const res = await fetch(`/api/reports/inventory?${p}`)
@@ -211,7 +220,7 @@ export default function ReportsPage() {
                     break
                 }
                 case 'tasks': {
-                    const p = new URLSearchParams()
+                    const p = new URLSearchParams(dateParams)
                     if (taskFilters.status) p.append('status', taskFilters.status)
                     if (taskFilters.priority) p.append('priority', taskFilters.priority)
                     const res = await fetch(`/api/reports/tasks?${p}`)
@@ -219,19 +228,22 @@ export default function ReportsPage() {
                     break
                 }
                 case 'service': {
-                    const res = await fetch('/api/reports/service')
+                    const res = await fetch(`/api/reports/service?${dateParams}`)
                     if (res.ok) setService(await res.json())
                     break
                 }
             }
         } catch { console.error('Failed to fetch report') }
         finally { setLoading(false) }
-    }, [assetFilters, ticketFilters, inventoryFilters, taskFilters])
+    }, [assetFilters, ticketFilters, inventoryFilters, taskFilters, startDate, endDate])
 
     useEffect(() => {
-        // Fetch summary once on mount to have KPI data for all tabs
-        fetch('/api/reports/summary').then(res => res.json()).then(data => setSummary(data))
-    }, [])
+        // Fetch summary on mount or when date filters change to have KPI data
+        const dateParams = new URLSearchParams()
+        if (startDate) dateParams.append('dateFrom', startDate)
+        if (endDate) dateParams.append('dateTo', endDate)
+        fetch(`/api/reports/summary?${dateParams}`).then(res => res.json()).then(data => setSummary(data))
+    }, [startDate, endDate])
 
     useEffect(() => { fetchTab(activeTab) }, [activeTab, fetchTab])
 
@@ -287,6 +299,13 @@ export default function ReportsPage() {
 
             XLSX.writeFile(wb, fileName)
             toast.success('Excel exported successfully')
+
+            // Log export audit activity
+            fetch('/api/reports/export', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reportType: activeTab, format: 'excel' })
+            }).catch(err => console.error('Failed to log excel export audit:', err))
         } catch (e) {
             console.error('Excel Export Error:', e)
             toast.error('Failed to export Excel. See console for details.')
@@ -393,6 +412,13 @@ export default function ReportsPage() {
             const fileName = `NexHub_${sheetName.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`
             doc.save(fileName)
             toast.success('PDF exported successfully')
+
+            // Log export audit activity
+            fetch('/api/reports/export', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reportType: activeTab, format: 'pdf' })
+            }).catch(err => console.error('Failed to log pdf export audit:', err))
         } catch (error) {
             console.error('PDF Export Error:', error)
             toast.error('Export failed. Check console.')
@@ -435,6 +461,44 @@ export default function ReportsPage() {
                 )}
             </div>
 
+            {/* Global Date Filter */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                <div className="flex items-center gap-2 text-slate-700 font-semibold text-sm">
+                    <Filter className="w-4 h-4 text-blue-500" /> Filter Rentang Tanggal
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-500 font-medium">Mulai:</span>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                            className="px-3 py-1.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 outline-none text-slate-700 bg-slate-50"
+                        />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-500 font-medium">Sampai:</span>
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            className="px-3 py-1.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 outline-none text-slate-700 bg-slate-50"
+                        />
+                    </div>
+                    {(startDate || endDate) && (
+                        <button
+                            onClick={() => {
+                                setStartDate('')
+                                setEndDate('')
+                            }}
+                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                            Reset
+                        </button>
+                    )}
+                </div>
+            </div>
+
             {/* Tabs */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-1 flex gap-1 overflow-x-auto no-print">
                 {TABS.map(tab => {
@@ -468,31 +532,48 @@ export default function ReportsPage() {
                             { label: 'Low Stock Items', value: summary.lowStockCount, icon: AlertTriangle, color: 'text-red-600' },
                             { label: 'In Service', value: summary.activeServiceItems, icon: Wrench, color: 'text-purple-600' },
                         ].map((kpi, i) => (
-                            <div key={i} className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                            <motion.div
+                                key={i}
+                                whileHover={{ scale: 1.03, y: -2 }}
+                                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                                className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer"
+                            >
                                 <div className="flex items-center gap-3 mb-2">
-                                    <kpi.icon className={`w-5 h-5 ${kpi.color}`} />
+                                    <kpi.icon className={`w-5 h-5 ${kpi.color} animate-pulse`} />
                                     <p className="text-xs font-semibold text-slate-500 uppercase">{kpi.label}</p>
                                 </div>
                                 <p className={`text-3xl font-bold ${kpi.color}`}>{kpi.value}</p>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <motion.div
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                            className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer"
+                        >
                             <div className="flex items-center gap-2 mb-2"><BarChart3 className="w-5 h-5 text-blue-500" /><p className="text-sm font-semibold text-slate-600">Inventory Items</p></div>
                             <p className="text-3xl font-bold text-slate-900">{summary.totalInventoryItems}</p>
-                        </div>
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        </motion.div>
+                        <motion.div
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                            className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer"
+                        >
                             <div className="flex items-center gap-2 mb-2"><ClipboardList className="w-5 h-5 text-indigo-500" /><p className="text-sm font-semibold text-slate-600">Tasks</p></div>
                             <p className="text-3xl font-bold text-slate-900">{summary.completedTasks} <span className="text-lg text-slate-400">/ {summary.totalTasks}</span></p>
-                        </div>
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        </motion.div>
+                        <motion.div
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                            className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer"
+                        >
                             <div className="flex items-center gap-2 mb-2"><TrendingUp className="w-5 h-5 text-green-500" /><p className="text-sm font-semibold text-slate-600">Task Completion</p></div>
                             <p className="text-3xl font-bold text-green-600">{summary.taskCompletionRate}%</p>
                             <div className="mt-2 w-full bg-slate-100 rounded-full h-2">
                                 <div className="bg-green-500 h-2 rounded-full transition-all" style={{ width: `${summary.taskCompletionRate}%` }} />
                             </div>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
             )}
@@ -544,11 +625,11 @@ export default function ReportsPage() {
                         <select value={assetFilters.status} onChange={e => setAssetFilters({ ...assetFilters, status: e.target.value })}
                             className="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 w-full md:w-44">
                             <option value="">All Status</option>
-                            <option value="AVAILABLE">Available</option>
-                            <option value="IN_USE">In Use</option>
+                            <option value="DRAFT">Draft</option>
+                            <option value="IN_STORAGE">In Storage</option>
+                            <option value="DEPLOYED">Deployed</option>
                             <option value="MAINTENANCE">Maintenance</option>
-                            <option value="BROKEN">Broken</option>
-                            <option value="DISPOSED">Disposed</option>
+                            <option value="RETIRED">Retired</option>
                         </select>
                     </div>
                     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">

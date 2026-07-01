@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import {
     Plus,
     Search,
@@ -13,7 +14,8 @@ import {
     X,
     Loader2,
     FileSpreadsheet,
-    Package
+    Package,
+    CheckSquare
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { generatePDFReport } from '@/utils/pdfGenerator'
@@ -31,11 +33,13 @@ interface Ticket {
     description: string
     status: string
     priority: string
+    type: string
     createdAt: string
     resolvedAt?: string
     slaDeadline?: string
     assignee?: { id: string, name: string }
     reporter?: { id: string, name: string }
+    tasks?: { id: string, title: string, status: string }[]
 }
 
 interface User {
@@ -53,7 +57,9 @@ interface Comment {
 
 export default function TicketsPage() {
     const { data: session } = useSession()
+    const router = useRouter()
     const [tickets, setTickets] = useState<Ticket[]>([])
+    const [isConverting, setIsConverting] = useState(false)
     const [users, setUsers] = useState<User[]>([])
     const [loading, setLoading] = useState(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
@@ -86,6 +92,7 @@ export default function TicketsPage() {
     // Filter State
     const [filterStatus] = useState('ALL')
     const [filterPriority, setFilterPriority] = useState('ALL')
+    const [filterType, setFilterType] = useState('ALL')
     const [filterAssignee] = useState('ALL')
     const [searchQuery, setSearchQuery] = useState('')
 
@@ -282,6 +289,49 @@ export default function TicketsPage() {
         fetchUsedParts(ticket.id)
     }
 
+    async function handleConvertToTask(ticket: Ticket) {
+        if (isConverting) return
+        setIsConverting(true)
+        try {
+            const ticketNo = ticket.ticketNumber || `#${ticket.id.slice(0, 8).toUpperCase()}`
+            const res = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: `[${ticketNo}] ${ticket.title}`,
+                    description: ticket.description,
+                    status: 'TODO',
+                    type: 'TODO',
+                    priority: ticket.priority,
+                    spaceId: 'space-it-default',
+                    listId: 'list-it-default',
+                    ticketId: ticket.id,
+                    assigneeId: ticket.assignee?.id || null
+                })
+            })
+
+            if (res.ok) {
+                toast.success('Ticket successfully converted to task')
+                fetchTickets()
+                const updatedRes = await fetch(`/api/tickets?id=${ticket.id}`)
+                if (updatedRes.ok) {
+                    const updatedTicket = await updatedRes.json()
+                    setEditingTicket(updatedTicket)
+                } else {
+                    setIsModalOpen(false)
+                }
+            } else {
+                const err = await res.json()
+                toast.error(err.error || 'Failed to convert ticket to task')
+            }
+        } catch (err) {
+            console.error('Conversion failed:', err)
+            toast.error('Failed to convert ticket to task')
+        } finally {
+            setIsConverting(false)
+        }
+    }
+
     function openCreateModal() {
         setEditingTicket({
             id: '',
@@ -289,6 +339,7 @@ export default function TicketsPage() {
             description: '',
             status: 'OPEN',
             priority: 'MEDIUM',
+            type: 'Incident',
             createdAt: new Date().toISOString(),
             assignee: undefined,
             reporter: undefined
@@ -333,6 +384,7 @@ export default function TicketsPage() {
     const filteredTickets = tickets.filter(ticket => {
         const matchesStatus = filterStatus === 'ALL' || ticket.status === filterStatus
         const matchesPriority = filterPriority === 'ALL' || ticket.priority === filterPriority
+        const matchesType = filterType === 'ALL' || ticket.type === filterType
         const matchesAssignee = filterAssignee === 'ALL' ||
             (filterAssignee === 'UNASSIGNED' ? !ticket.assignee : ticket.assignee?.id === filterAssignee)
 
@@ -341,7 +393,7 @@ export default function TicketsPage() {
             ticket.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
             ticket.id.toLowerCase().includes(searchQuery.toLowerCase())
 
-        return matchesStatus && matchesPriority && matchesAssignee && matchesSearch
+        return matchesStatus && matchesPriority && matchesType && matchesAssignee && matchesSearch
     })
 
     // Helper to sort by priority
@@ -423,6 +475,9 @@ export default function TicketsPage() {
                     <div className="flex items-center gap-2 mb-1">
                         <span className="text-[10px] font-mono text-slate-400">
                             {ticket.ticketNumber || `#${ticket.id.slice(0, 8).toUpperCase()}`}
+                        </span>
+                        <span className={`text-[9px] px-2 py-0.5 rounded font-semibold ${ticket.type === 'Incident' ? 'bg-rose-50 text-rose-700 border border-rose-100' : 'bg-sky-50 text-sky-700 border border-sky-100'}`}>
+                            {ticket.type || 'Incident'}
                         </span>
                         {ticket.slaDeadline && (
                             <SlaBadge
@@ -580,9 +635,22 @@ export default function TicketsPage() {
                         <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
                     </div>
 
-                    {(filterPriority !== 'ALL' || searchQuery) && (
+                    <div className="relative">
+                        <select
+                            value={filterType}
+                            onChange={(e) => setFilterType(e.target.value)}
+                            className="appearance-none pl-4 pr-10 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 font-medium outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer min-w-[140px]"
+                        >
+                            <option value="ALL">All Types</option>
+                            <option value="Incident">Incident</option>
+                            <option value="Service Request">Service Request</option>
+                        </select>
+                        <FileText className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                    </div>
+
+                    {(filterPriority !== 'ALL' || filterType !== 'ALL' || searchQuery) && (
                         <button
-                            onClick={() => { setFilterPriority('ALL'); setSearchQuery('') }}
+                            onClick={() => { setFilterPriority('ALL'); setFilterType('ALL'); setSearchQuery('') }}
                             className="px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 rounded-md transition-colors"
                         >
                             Reset
@@ -681,6 +749,7 @@ export default function TicketsPage() {
                                             description: editingTicket.description,
                                             priority: editingTicket.priority,
                                             status: editingTicket.status,
+                                            type: editingTicket.type || 'Incident',
                                             assigneeId: editingTicket.assignee?.id || null
                                         }
 
@@ -779,6 +848,22 @@ export default function TicketsPage() {
                                                         readOnly={isContentReadOnly}
                                                         className={`w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none h-32 resize-none ${isContentReadOnly ? 'cursor-not-allowed opacity-70 bg-slate-100' : ''}`}
                                                     />
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Ticket Type</label>
+                                                    <div className="relative">
+                                                        <select
+                                                            name="type"
+                                                            value={editingTicket?.type || 'Incident'}
+                                                            onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, type: e.target.value }) : null)}
+                                                            className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
+                                                        >
+                                                            <option value="Incident">Incident</option>
+                                                            <option value="Service Request">Service Request</option>
+                                                        </select>
+                                                        <FileText className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                                    </div>
                                                 </div>
 
                                                 <div className="grid grid-cols-2 gap-4">
@@ -973,25 +1058,71 @@ export default function TicketsPage() {
                             )}
                         </div>
 
-                        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-end gap-3 sticky bottom-0 backdrop-blur-md z-10">
-                            <button
-                                type="button"
-                                onClick={() => setIsModalOpen(false)}
-                                className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            {/* Hide Save button for EMPLOYEE editing existing tickets */}
-                            {!(session?.user?.role === 'EMPLOYEE' && editingTicket?.id) && (
+                        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-between items-center sticky bottom-0 backdrop-blur-md z-10">
+                            <div className="flex items-center">
+                                {/* Convert to Task button */}
+                                {editingTicket?.id && session?.user?.role !== 'EMPLOYEE' && (!editingTicket.tasks || editingTicket.tasks.length === 0) && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleConvertToTask(editingTicket)}
+                                        disabled={isConverting}
+                                        className={`flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-md transition-all shadow-sm text-sm ${isConverting ? 'opacity-50 cursor-wait' : ''}`}
+                                    >
+                                        {isConverting ? (
+                                            <>
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                Converting...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <CheckSquare className="w-4 h-4" />
+                                                Convert to Task
+                                            </>
+                                        )}
+                                    </button>
+                                )}
+
+                                {/* Converted status */}
+                                {editingTicket?.id && editingTicket.tasks && editingTicket.tasks.length > 0 && (
+                                    <div className="flex items-center gap-2 text-emerald-650 dark:text-emerald-500 text-sm font-semibold">
+                                        <CheckSquare className="w-4 h-4 text-emerald-500" />
+                                        <span>Converted to Task</span>
+                                        {['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsModalOpen(false)
+                                                    router.push('/dashboard/tasks')
+                                                }}
+                                                className="ml-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center"
+                                            >
+                                                View Task
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex gap-3">
                                 <button
-                                    type="submit"
-                                    form="ticketForm"
-                                    disabled={isSubmitting}
-                                    className={`px-5 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-sm ${isSubmitting ? 'opacity-50 cursor-wait' : ''}`}
+                                    type="button"
+                                    onClick={() => setIsModalOpen(false)}
+                                    className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-md transition-colors"
                                 >
-                                    {isSubmitting ? 'Submitting...' : (editingTicket?.id ? 'Save Changes' : 'Submit Ticket')}
+                                    Cancel
                                 </button>
-                            )}
+                                {/* Hide Save button for EMPLOYEE editing existing tickets */}
+                                {!(session?.user?.role === 'EMPLOYEE' && editingTicket?.id) && (
+                                    <button
+                                        type="submit"
+                                        form="ticketForm"
+                                        disabled={isSubmitting}
+                                        className={`px-5 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-sm ${isSubmitting ? 'opacity-50 cursor-wait' : ''}`}
+                                    >
+                                        {isSubmitting ? 'Submitting...' : (editingTicket?.id ? 'Save Changes' : 'Submit Ticket')}
+                                    </button>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div >

@@ -147,11 +147,11 @@ export async function PATCH(
                 data: { status: 'RETIRED' }
             })
 
-            // If new asset provided, mark as IN_USE
+            // If new asset provided, mark as DEPLOYED
             if (newAssetId) {
                 await prisma.asset.update({
                     where: { id: newAssetId },
-                    data: { status: 'IN_USE' }
+                    data: { status: 'DEPLOYED' }
                 })
             }
 

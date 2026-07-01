@@ -51,10 +51,10 @@ export default function OpnameDetailPage() {
     const [addingItem, setAddingItem] = useState(false)
     const [printEnabled, setPrintEnabled] = useState(false)
     const [companySettings, setCompanySettings] = useState({
-        companyName: 'NexIT Corporation',
+        companyName: 'NexHub Corporation',
         companyAddress: 'Jl. Teknologi Masa Depan No. 88, Jakarta',
         companyPhone: '(021) 555-0123',
-        companyEmail: 'admin@nexit.com'
+        companyEmail: 'admin@nexhub.com'
     })
 
     useEffect(() => {
@@ -81,7 +81,7 @@ export default function OpnameDetailPage() {
                 const data = await res.json()
                 if (data.companyName) {
                     setCompanySettings({
-                        companyName: data.companyName || 'NexIT Corporation',
+                        companyName: data.companyName || 'NexHub Corporation',
                         companyAddress: data.companyAddress || '',
                         companyPhone: data.companyPhone || '',
                         companyEmail: data.companyEmail || ''

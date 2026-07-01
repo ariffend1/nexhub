@@ -5,7 +5,7 @@ export default function Home() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white">
       <div className="text-center space-y-6 max-w-lg px-6">
         <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-          NexIT
+          NexHub
         </h1>
         <p className="text-slate-400 text-xl">
           The complete IT Operations Platform for modern teams.
@@ -15,13 +15,16 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
           <Link
             href="/dashboard"
-            className="px-8 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition-all transform hover:scale-105"
+            className="px-8 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold text-white transition-all transform hover:scale-105"
           >
             Go to Dashboard
           </Link>
-          <button className="px-8 py-3 bg-slate-800 hover:bg-slate-700 rounded-lg font-semibold border border-slate-700">
+          <Link
+            href="/login"
+            className="px-8 py-3 bg-slate-800 hover:bg-slate-700 rounded-lg font-semibold text-white border border-slate-700 text-center"
+          >
             Login as Admin
-          </button>
+          </Link>
         </div>
       </div>
 

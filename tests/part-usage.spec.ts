@@ -4,7 +4,7 @@ test.describe('Part Usage Tracking', () => {
     test('User can navigate to tickets and open ticket detail', async ({ page }) => {
         // 1. Navigate to Tickets
         await page.goto('/dashboard/tickets');
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('load');
 
         // 2. Verify tickets page loaded
         await expect(page.locator('text=/tiket|ticket|help desk/i').first()).toBeVisible({ timeout: 15000 });

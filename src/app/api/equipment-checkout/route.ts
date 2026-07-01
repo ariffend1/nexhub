@@ -164,7 +164,7 @@ export async function POST(request: Request) {
             }
         })
 
-        // Update asset status to IN_USE if not requiring approval
+        // Update asset status to DEPLOYED if not requiring approval
         if (!needsApproval) {
             const assetIds = items
                 .filter((item: { assetId?: string }) => item.assetId)
@@ -173,7 +173,7 @@ export async function POST(request: Request) {
             if (assetIds.length > 0) {
                 await prisma.asset.updateMany({
                     where: { id: { in: assetIds } },
-                    data: { status: 'IN_USE' }
+                    data: { status: 'DEPLOYED' }
                 })
             }
         }

@@ -247,15 +247,21 @@ export default function AssetsPage() {
                     </button>
                     {showFilterMenu && (
                         <div className="absolute right-0 top-full mt-2 w-48 rounded-xl bg-white border border-slate-200 shadow-lg z-10 py-1">
-                            {['ALL', 'AVAILABLE', 'IN_USE', 'MAINTENANCE', 'RETIRED'].map(status => (
-                                <button
-                                    key={status}
-                                    onClick={() => { setFilterStatus(status); setShowFilterMenu(false) }}
-                                    className={`w-full px-4 py-2 text-left text-sm hover:bg-slate-50 ${filterStatus === status ? 'bg-blue-50 text-blue-600 font-medium' : 'text-slate-700'}`}
-                                >
-                                    {status === 'ALL' ? 'All Status' : status.replace('_', ' ')}
-                                </button>
-                            ))}
+                            {['ALL', 'DRAFT', 'IN_STORAGE', 'DEPLOYED', 'MAINTENANCE', 'RETIRED'].map(status => {
+                                const displayStatus = status === 'IN_STORAGE' ? 'In Storage'
+                                                    : status === 'DEPLOYED' ? 'Deployed'
+                                                    : status === 'ALL' ? 'All Status'
+                                                    : status.charAt(0) + status.slice(1).toLowerCase();
+                                return (
+                                    <button
+                                        key={status}
+                                        onClick={() => { setFilterStatus(status); setShowFilterMenu(false) }}
+                                        className={`w-full px-4 py-2 text-left text-sm hover:bg-slate-50 ${filterStatus === status ? 'bg-blue-50 text-blue-600 font-medium' : 'text-slate-700'}`}
+                                    >
+                                        {displayStatus}
+                                    </button>
+                                );
+                            })}
                         </div>
                     )}
                 </div>
@@ -299,11 +305,12 @@ export default function AssetsPage() {
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{asset.location}</td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                            ${asset.status === 'AVAILABLE' ? 'bg-green-100 text-green-800' :
-                                                asset.status === 'IN_USE' ? 'bg-blue-100 text-blue-800' :
-                                                    asset.status === 'BROKEN' ? 'bg-red-100 text-red-800' :
-                                                        'bg-slate-100 text-slate-800'}`}>
-                                            {asset.status}
+                                            ${asset.status === 'IN_STORAGE' ? 'bg-emerald-100 text-emerald-800' :
+                                                asset.status === 'DEPLOYED' ? 'bg-blue-100 text-blue-800' :
+                                                    asset.status === 'MAINTENANCE' ? 'bg-amber-100 text-amber-800' :
+                                                        asset.status === 'RETIRED' ? 'bg-rose-100 text-rose-800' :
+                                                            'bg-slate-100 text-slate-800'}`}>
+                                            {asset.status.replace('_', ' ')}
                                         </span>
                                         {!asset.isVerified && (
                                             <span className="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-amber-100 text-amber-800 animate-pulse">
@@ -498,10 +505,11 @@ export default function AssetsPage() {
                                             defaultValue={editingAsset?.status}
                                             className="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none appearance-none"
                                         >
-                                            <option value="AVAILABLE">Available</option>
-                                            <option value="IN_USE">In Use</option>
-                                            <option value="BROKEN">Broken</option>
+                                            <option value="DRAFT">Draft</option>
+                                            <option value="IN_STORAGE">In Storage</option>
+                                            <option value="DEPLOYED">Deployed</option>
                                             <option value="MAINTENANCE">Maintenance</option>
+                                            <option value="RETIRED">Retired</option>
                                         </select>
                                         <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                                     </div>

@@ -28,7 +28,7 @@ model Asset {
   serialNumber                                            String                @unique
   location                                                String
   warehousePosition                                       String?
-  status                                                  AssetStatus           @default(AVAILABLE)
+  status                                                  AssetStatus           @default(DRAFT)
   purchaseDate                                            DateTime?
   price                                                   Decimal?
   vendor                                                  String?
@@ -343,7 +343,7 @@ model InventoryTransaction {
   previousQty Int
   newQty      Int
   notes       String?
-  referenceId String?
+  referenceId String
   inventoryId String
   userId      String
   createdAt   DateTime  @default(now())
@@ -614,9 +614,19 @@ model Task {
   priority    TicketPriority @default(MEDIUM)
   dueDate     DateTime?
   assigneeId  String?
+  assigneeIds String[]
   createdById String?
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
+
+  // ClickHub Space & List Relations
+  spaceId     String?
+  listId      String?
+  ticketId    String?        // Link back to source Ticket
+  space       Space?         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  list        TaskList?      @relation(fields: [listId], references: [id], onDelete: Cascade)
+  ticket      Ticket?        @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
   checklists  Checklist[]
   PartRequest PartRequest[]
   assignee    User?          @relation("Task_assigneeIdToUser", fields: [assigneeId], references: [id])
@@ -625,6 +635,9 @@ model Task {
   @@index([assigneeId])
   @@index([createdById])
   @@index([status])
+  @@index([spaceId])
+  @@index([listId])
+  @@index([ticketId])
 }
 
 model TeamMessage {
@@ -651,12 +664,17 @@ model Ticket {
   sparePartRequest   String?
   sparePartApproved  Boolean              @default(false)
   category           String?
+  type               String               @default("Incident")
   slaDeadline        DateTime?
   resolution         String?
   delayReason        String?
   assignedAt         DateTime?
   resolvedAt         DateTime?
   createdAt          DateTime             @default(now())
+  isArchived         Boolean              @default(false)
+  isDeleteRequested  Boolean              @default(false)
+  csatRating         Int?
+  csatFeedback       String?
   updatedAt          DateTime             @updatedAt
   Attachment         Attachment[]
   Comment            Comment[]
@@ -667,6 +685,7 @@ model Ticket {
   assignee           User?                @relation("Ticket_assigneeIdToUser", fields: [assigneeId], references: [id])
   reporter           User                 @relation("Ticket_reporterIdToUser", fields: [reporterId], references: [id])
   WorkNote           WorkNote[]
+  tasks              Task[]               // Linked Tasks
 
   @@index([assigneeId])
   @@index([priority])
@@ -753,9 +772,9 @@ enum ApprovalStatus {
 }
 
 enum AssetStatus {
-  AVAILABLE
-  IN_USE
-  BROKEN
+  DRAFT
+  IN_STORAGE
+  DEPLOYED
   MAINTENANCE
   RETIRED
 }
@@ -903,4 +922,29 @@ model DirectoryEntry {
 
   @@index([categoryId])
   @@index([isPublic])
+}
+
+model Space {
+  id           String     @id @default(cuid())
+  name         String
+  color        String     @default("#6366F1")
+  icon         String     @default("📁")
+  order        Int        @default(0)
+  allowedRoles Role[]     // Roles permitted to view this Space (e.g. [MANAGER, ADMIN] to hide from TECHNICIAN)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  lists        TaskList[]
+  tasks        Task[]
+}
+
+model TaskList {
+  id        String   @id @default(cuid())
+  name      String
+  color     String   @default("#6366F1")
+  spaceId   String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  tasks     Task[]
 }

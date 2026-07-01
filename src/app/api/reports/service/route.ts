@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(req: Request) {
     try {
         const session = await getServerSession(authOptions)
         if (!session?.user) {
@@ -15,6 +15,20 @@ export async function GET() {
         const allowedRoles = ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
         if (!allowedRoles.includes(session.user.role as string)) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
+
+        const { searchParams } = new URL(req.url)
+        const dateFrom = searchParams.get('dateFrom')
+        const dateTo = searchParams.get('dateTo')
+
+        const txWhere: any = {
+            type: { in: ['SERVICE_OUT', 'SERVICE_IN', 'DISPOSAL'] },
+        }
+
+        if (dateFrom || dateTo) {
+            txWhere.createdAt = {}
+            if (dateFrom) txWhere.createdAt.gte = new Date(dateFrom)
+            if (dateTo) txWhere.createdAt.lte = new Date(dateTo + 'T23:59:59Z')
         }
 
         // Items currently in service
@@ -33,9 +47,7 @@ export async function GET() {
 
         // Recent service transactions
         const serviceTransactions = await prisma.inventoryTransaction.findMany({
-            where: {
-                type: { in: ['SERVICE_OUT', 'SERVICE_IN', 'DISPOSAL'] },
-            },
+            where: txWhere,
             include: {
                 inventory: { select: { name: true } },
                 user: { select: { name: true } },

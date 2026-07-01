@@ -5,8 +5,9 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import {
     Users, Shield, CheckCircle, XCircle, Search,
-    MoreVertical, Edit2, AlertTriangle, Key, UserCheck, MessageCircle
+    MoreVertical, Edit2, AlertTriangle, Key, UserCheck, MessageCircle, Plus, X
 } from 'lucide-react'
+import { toast } from 'sonner'
 
 interface User {
     id: string
@@ -29,6 +30,61 @@ export default function UsersPage() {
     const [loading, setLoading] = useState(true)
     const [searchTerm, setSearchTerm] = useState('')
     const [selectedRole, setSelectedRole] = useState('ALL')
+
+    // States for creating user
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+    const [newUserName, setNewUserName] = useState('')
+    const [newUserEmail, setNewUserEmail] = useState('')
+    const [newUserPassword, setNewUserPassword] = useState('')
+    const [newUserRole, setNewUserRole] = useState('EMPLOYEE')
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [errorMessage, setErrorMessage] = useState('')
+
+    async function handleCreateUser(e: React.FormEvent) {
+        e.preventDefault()
+        if (!newUserName.trim() || !newUserEmail.trim() || !newUserPassword.trim()) {
+            setErrorMessage('Semua field wajib diisi.')
+            return
+        }
+        if (newUserPassword.length < 6) {
+            setErrorMessage('Password minimal 6 karakter.')
+            return
+        }
+        setIsSubmitting(true)
+        setErrorMessage('')
+
+        try {
+            const res = await fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: newUserName,
+                    email: newUserEmail,
+                    password: newUserPassword,
+                    role: newUserRole
+                })
+            })
+
+            const data = await res.json()
+
+            if (res.ok) {
+                toast.success(`User ${newUserName} berhasil dibuat!`)
+                setIsAddModalOpen(false)
+                setNewUserName('')
+                setNewUserEmail('')
+                setNewUserPassword('')
+                setNewUserRole('EMPLOYEE')
+                fetchUsers()
+            } else {
+                setErrorMessage(data.error || 'Gagal membuat user')
+            }
+        } catch (error) {
+            console.error('Failed to create user', error)
+            setErrorMessage('Terjadi kesalahan jaringan')
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
 
     useEffect(() => {
         fetchUsers()
@@ -101,6 +157,15 @@ export default function UsersPage() {
                     </h1>
                     <p className="text-slate-500 mt-1">Manage user access, roles, and approvals.</p>
                 </div>
+                <button
+                    onClick={() => {
+                        setErrorMessage('')
+                        setIsAddModalOpen(true)
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all shadow-md shadow-blue-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                >
+                    <Plus className="w-4 h-4" /> Add User
+                </button>
             </div>
 
             {/* Filters */}
@@ -237,6 +302,96 @@ export default function UsersPage() {
                     </table>
                 </div>
             </div>
+
+            {/* Add User Modal */}
+            {isAddModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fadeIn">
+                    <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden relative animate-scaleUp">
+                        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <Shield className="w-5 h-5 text-blue-600" /> Tambah User Baru
+                            </h3>
+                            <button
+                                onClick={() => setIsAddModalOpen(false)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <form onSubmit={handleCreateUser} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                                <input
+                                    type="text"
+                                    required
+                                    placeholder="John Doe"
+                                    value={newUserName}
+                                    onChange={(e) => setNewUserName(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Email</label>
+                                <input
+                                    type="email"
+                                    required
+                                    placeholder="john@example.com"
+                                    value={newUserEmail}
+                                    onChange={(e) => setNewUserEmail(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Password</label>
+                                <input
+                                    type="password"
+                                    required
+                                    placeholder="Minimal 6 karakter"
+                                    value={newUserPassword}
+                                    onChange={(e) => setNewUserPassword(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Role / Peran</label>
+                                <select
+                                    value={newUserRole}
+                                    onChange={(e) => setNewUserRole(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all cursor-pointer"
+                                >
+                                    {ROLES.map(role => (
+                                        <option key={role} value={role}>{role}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {errorMessage && (
+                                <div className="bg-red-50 text-red-600 px-4 py-2.5 rounded-xl text-xs border border-red-100 flex items-center gap-1.5">
+                                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                                    <span>{errorMessage}</span>
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsAddModalOpen(false)}
+                                    className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    className="px-5 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl transition-all shadow-md shadow-blue-500/10 flex items-center justify-center cursor-pointer"
+                                >
+                                    {isSubmitting ? 'Membuat...' : 'Buat User'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

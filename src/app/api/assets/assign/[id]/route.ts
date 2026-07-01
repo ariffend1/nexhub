@@ -87,10 +87,10 @@ export async function PATCH(
                     }
                 })
 
-                // Update asset status to IN_USE
+                // Update asset status to DEPLOYED
                 await prisma.asset.update({
                     where: { id: assignment.assetId },
-                    data: { status: 'IN_USE' }
+                    data: { status: 'DEPLOYED' }
                 })
 
                 // Notify technician who requested

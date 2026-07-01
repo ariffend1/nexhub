@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Clock, CheckCircle, AlertTriangle, Package, User, Calendar, FileText, Camera, Trash2 } from 'lucide-react'
+import { ArrowLeft, Clock, CheckCircle, AlertTriangle, Package, User, Calendar, FileText, Camera, Trash2, X } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 
@@ -57,6 +57,9 @@ export default function CheckoutDetailPage() {
     const [loading, setLoading] = useState(true)
     const [actionLoading, setActionLoading] = useState(false)
     const [showScanner, setShowScanner] = useState(false)
+    const [selectedReturnItem, setSelectedReturnItem] = useState<CheckoutItem | null>(null)
+    const [returnCondition, setReturnCondition] = useState<'GOOD' | 'DAMAGED'>('GOOD')
+    const [returnNotes, setReturnNotes] = useState('')
 
     useEffect(() => {
         if (params.id) {
@@ -123,8 +126,10 @@ export default function CheckoutDetailPage() {
             return
         }
 
-        // If found, automatically trigger the return logic
-        await handleAction('SCAN_RETURN_ITEM', { itemId: foundItem.id })
+        // Open return modal for the scanned item
+        setReturnCondition('GOOD')
+        setReturnNotes('')
+        setSelectedReturnItem(foundItem)
     }
 
     async function handleDelete() {
@@ -364,8 +369,11 @@ export default function CheckoutDetailPage() {
                                         {canReturn && !item.scannedIn && !item.isLost && (
                                             <div className="flex gap-2">
                                                 <button
-                                                    onClick={() => handleAction('SCAN_RETURN_ITEM', { itemId: item.id })}
-                                                    disabled={actionLoading}
+                                                    onClick={() => {
+                                                        setReturnCondition('GOOD')
+                                                        setReturnNotes('')
+                                                        setSelectedReturnItem(item)
+                                                    }}
                                                     className="text-xs px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
                                                 >
                                                     Return
@@ -483,6 +491,99 @@ export default function CheckoutDetailPage() {
                         handleBarcodeScan(decodedText)
                     }}
                 />
+            )}
+
+            {selectedReturnItem && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+                        <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                                Return Equipment
+                            </h3>
+                            <button
+                                onClick={() => setSelectedReturnItem(null)}
+                                className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                            >
+                                <X className="w-5 h-5 text-slate-500" />
+                            </button>
+                        </div>
+
+                        <div>
+                            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                Item ID
+                            </p>
+                            <p className="text-sm font-mono text-slate-500">
+                                {selectedReturnItem.assetId ? `Asset ID: ${selectedReturnItem.assetId}` : `Inventory ID: ${selectedReturnItem.inventoryId}`}
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+                                Condition on Return
+                            </label>
+                            <div className="flex gap-4">
+                                <label className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="condition"
+                                        value="GOOD"
+                                        checked={returnCondition === 'GOOD'}
+                                        onChange={() => setReturnCondition('GOOD')}
+                                        className="h-4 w-4 text-blue-600 border-slate-350 focus:ring-blue-500/20"
+                                    />
+                                    <span>Good (Baik)</span>
+                                </label>
+                                <label className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="condition"
+                                        value="DAMAGED"
+                                        checked={returnCondition === 'DAMAGED'}
+                                        onChange={() => setReturnCondition('DAMAGED')}
+                                        className="h-4 w-4 text-red-600 border-slate-350 focus:ring-red-500/20"
+                                    />
+                                    <span>Damaged (Rusak)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+                                Notes (Optional)
+                            </label>
+                            <textarea
+                                value={returnNotes}
+                                onChange={(e) => setReturnNotes(e.target.value)}
+                                placeholder="E.g., Minor scratches, normal wear..."
+                                className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                                rows={3}
+                            />
+                        </div>
+
+                        <div className="flex justify-end gap-3 pt-2">
+                            <button
+                                onClick={() => setSelectedReturnItem(null)}
+                                className="px-4 py-2 bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium rounded-xl transition-all"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={async () => {
+                                    const item = selectedReturnItem;
+                                    setSelectedReturnItem(null);
+                                    await handleAction('SCAN_RETURN_ITEM', {
+                                        itemId: item.id,
+                                        condition: returnCondition,
+                                        notes: returnNotes
+                                    });
+                                }}
+                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-all shadow-md shadow-blue-500/20"
+                            >
+                                Submit Return
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     )

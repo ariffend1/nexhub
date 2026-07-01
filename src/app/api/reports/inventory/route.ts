@@ -20,13 +20,21 @@ export async function GET(req: Request) {
         const { searchParams } = new URL(req.url)
         const search = searchParams.get('search')
         const lowStockOnly = searchParams.get('lowStock') === 'true'
+        const dateFrom = searchParams.get('dateFrom')
+        const dateTo = searchParams.get('dateTo')
+
+        const where: any = {}
+        if (search) {
+            where.name = { contains: search, mode: 'insensitive' as const }
+        }
+        if (dateFrom || dateTo) {
+            where.createdAt = {}
+            if (dateFrom) where.createdAt.gte = new Date(dateFrom)
+            if (dateTo) where.createdAt.lte = new Date(dateTo + 'T23:59:59Z')
+        }
 
         const items = await prisma.inventory.findMany({
-            ...(search ? {
-                where: {
-                    name: { contains: search, mode: 'insensitive' as const }
-                }
-            } : {}),
+            where,
             orderBy: { name: 'asc' },
             take: 500,
         })
