@@ -669,6 +669,7 @@ model Ticket {
   resolution         String?
   delayReason        String?
   assignedAt         DateTime?
+  inProgressAt       DateTime?
   resolvedAt         DateTime?
   createdAt          DateTime             @default(now())
   isArchived         Boolean              @default(false)

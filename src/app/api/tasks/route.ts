@@ -161,6 +161,68 @@ export async function PUT(request: Request) {
         })
 
         await logActivity(session.user.id, 'UPDATE_TASK', `Updated task: ${task.title}. AssigneeId: ${task.assigneeId}`)
+
+        // Auto-resolve ticket if linked task is DONE
+        if (data.status === 'DONE' && task.ticketId) {
+            try {
+                const ticket = await prisma.ticket.findUnique({
+                    where: { id: task.ticketId },
+                    select: { status: true, inProgressAt: true, title: true }
+                })
+                
+                if (ticket && ticket.status !== 'RESOLVED' && ticket.status !== 'CLOSED') {
+                    const updateData: any = {
+                        status: 'RESOLVED',
+                        resolvedAt: new Date()
+                    }
+
+                    // Check if it's an SLA violation
+                    if (ticket.status !== 'IN_PROGRESS') {
+                        await logActivity(
+                            session.user.id,
+                            'SLA_VIOLATION_DETECTED',
+                            `Ticket ${task.ticketId} auto-resolved from task DONE while status was ${ticket.status} (bypassed IN_PROGRESS)`
+                        )
+                    } else if (ticket.inProgressAt) {
+                        const minMinutes = 5
+                        const minMs = minMinutes * 60 * 1000
+                        const elapsedMs = Date.now() - new Date(ticket.inProgressAt).getTime()
+                        if (elapsedMs < minMs) {
+                            const elapsedSecs = Math.floor(elapsedMs / 1000)
+                            await logActivity(
+                                session.user.id,
+                                'SLA_VIOLATION_DETECTED',
+                                `Ticket ${task.ticketId} auto-resolved from task DONE after only ${elapsedSecs}s in-progress (minimum ${minMinutes}m required)`
+                            )
+                        }
+                    }
+
+                    await prisma.ticket.update({
+                        where: { id: task.ticketId },
+                        data: updateData
+                    })
+
+                    // Create notification for reporter
+                    const dbTicket = await prisma.ticket.findUnique({
+                        where: { id: task.ticketId },
+                        select: { reporterId: true, title: true }
+                    })
+                    if (dbTicket) {
+                        await prisma.notification.create({
+                            data: {
+                                userId: dbTicket.reporterId,
+                                title: 'Ticket Auto-Resolved',
+                                message: `Ticket "${dbTicket.title}" was auto-resolved as linked task was completed.`,
+                                link: `/dashboard/tickets?id=${task.ticketId}`
+                            }
+                        })
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to auto-resolve parent ticket:', err)
+            }
+        }
+
         return NextResponse.json(task)
     } catch (error: any) {
         console.error('Task Update Error:', error)

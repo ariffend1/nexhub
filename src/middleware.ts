@@ -60,7 +60,7 @@ export default withAuth(
                     if (pathname.startsWith('/dashboard/admin')) {
                         const userToken = token as JWT
                         const role = userToken?.role
-                        const allowedRoles = ['SUPER_ADMIN', 'ADMIN']
+                        const allowedRoles = ['SUPER_ADMIN', 'ADMIN', 'MANAGER']
 
                         if (!role || !allowedRoles.includes(role)) {
                             return false

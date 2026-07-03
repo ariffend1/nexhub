@@ -232,9 +232,31 @@ export async function PUT(request: Request) {
             const userRole = session?.user?.role || 'EMPLOYEE'
             const userId = session?.user?.id
 
-            // Fetch current ticket to check reporter
-            const currentTicket = await prisma.ticket.findUnique({ where: { id }, select: { reporterId: true } })
+            // Fetch current ticket to check reporter, status, inProgressAt, and resolution
+            const currentTicket = await prisma.ticket.findUnique({ 
+                where: { id }, 
+                select: { 
+                    reporterId: true,
+                    status: true,
+                    inProgressAt: true,
+                    resolution: true
+                } 
+            })
             if (!currentTicket) return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
+            let dbUserId = userId
+            if (session?.user?.email && !dbUserId) {
+                const user = await prisma.user.findUnique({ where: { email: session.user.email } })
+                if (user) dbUserId = user.id
+            }
+
+            // Hard check: RESOLVED or CLOSED status requires a resolution note
+            if (data.status === 'RESOLVED' || data.status === 'CLOSED') {
+                if (!data.resolution?.trim() && !currentTicket.resolution?.trim()) {
+                    return NextResponse.json({ 
+                        error: 'Unauthorized: Catatan Resolusi (Solution) wajib diisi sebelum tiket diselesaikan.' 
+                    }, { status: 400 })
+                }
+            }
 
             const isPowerUser = ['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
 
@@ -243,6 +265,39 @@ export async function PUT(request: Request) {
             } else if (userRole === 'TECHNICIAN') {
                 if (data.status === 'CLOSED') {
                     return NextResponse.json({ error: 'Unauthorized: Technicians cannot close tickets. Only the Reporter or Manager can.' }, { status: 403 })
+                }
+
+                // SLA protection: Prevent technicians from transitioning OPEN/other statuses directly to RESOLVED
+                // or doing IN_PROGRESS and RESOLVED nearly simultaneously
+                if (data.status === 'RESOLVED') {
+                    if (currentTicket.status !== 'IN_PROGRESS') {
+                        if (dbUserId) {
+                            await logActivity(
+                                dbUserId,
+                                'SLA_VIOLATION_DETECTED',
+                                `Technician attempted to resolve ticket ID ${id} directly from status ${currentTicket.status} (bypassed IN_PROGRESS)`
+                            )
+                        }
+                        return NextResponse.json({ 
+                            error: 'Unauthorized: Ticket must transition to IN_PROGRESS status first before it can be RESOLVED.' 
+                        }, { status: 400 })
+                    }
+
+                    if (currentTicket.inProgressAt) {
+                        const minMinutes = 5
+                        const minMs = minMinutes * 60 * 1000
+                        const elapsedMs = Date.now() - new Date(currentTicket.inProgressAt).getTime()
+                        if (elapsedMs < minMs) {
+                            const elapsedSecs = Math.floor(elapsedMs / 1000)
+                            if (dbUserId) {
+                                await logActivity(
+                                    dbUserId,
+                                    'SLA_VIOLATION_DETECTED',
+                                    `Technician resolved ticket ID ${id} after only ${elapsedSecs}s in-progress (minimum ${minMinutes}m required)`
+                                )
+                            }
+                        }
+                    }
                 }
             } else if (userRole === 'EMPLOYEE') {
                 // Employees can ONLY close their own tickets
@@ -296,6 +351,11 @@ export async function PUT(request: Request) {
         // If resolving/closing, set resolvedAt
         if (data.status === 'RESOLVED' || data.status === 'CLOSED') {
             updateData.resolvedAt = new Date()
+        }
+
+        // If transitioning to IN_PROGRESS, set inProgressAt
+        if (data.status === 'IN_PROGRESS') {
+            updateData.inProgressAt = new Date()
         }
 
         const ticket = await prisma.$transaction(async (tx) => {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Search, Filter, Calendar, User, Activity, ChevronLeft, ChevronRight, Download, RefreshCw } from 'lucide-react'
+import { Search, Filter, Calendar, User, Activity, ChevronLeft, ChevronRight, Download, RefreshCw, AlertCircle } from 'lucide-react'
 import { HelpButton } from '@/components/HelpButton'
 
 interface AuditLog {
@@ -34,6 +34,7 @@ const ACTION_COLORS: Record<string, string> = {
     REJECT: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
     ASSIGN: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
     EXPORT: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300',
+    SLA: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
 }
 
 export default function AuditTrailPage() {
@@ -162,6 +163,22 @@ export default function AuditTrailPage() {
                         />
                     </div>
                     <button
+                        onClick={() => {
+                            if (actionFilter === 'SLA_VIOLATION_DETECTED') {
+                                setActionFilter('')
+                            } else {
+                                setActionFilter('SLA_VIOLATION_DETECTED')
+                            }
+                        }}
+                        className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all ${actionFilter === 'SLA_VIOLATION_DETECTED'
+                            ? 'bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-700 text-amber-600 dark:text-amber-300 font-semibold'
+                            : 'border-slate-200 dark:border-slate-655 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+                            }`}
+                    >
+                        <AlertCircle className={`w-4 h-4 ${actionFilter === 'SLA_VIOLATION_DETECTED' ? 'text-amber-500' : 'text-slate-400'}`} />
+                        SLA Violations
+                    </button>
+                    <button
                         onClick={() => setShowFilters(!showFilters)}
                         className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all ${showFilters
                             ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700 text-blue-600 dark:text-blue-300'
@@ -210,6 +227,7 @@ export default function AuditTrailPage() {
                                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
                             >
                                 <option value="">All Actions</option>
+                                <option value="SLA_VIOLATION_DETECTED">SLA Violations</option>
                                 <option value="CREATE">Create</option>
                                 <option value="UPDATE">Update</option>
                                 <option value="DELETE">Delete</option>
