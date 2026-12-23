@@ -36,6 +36,7 @@ interface Ticket {
     type: string
     createdAt: string
     resolvedAt?: string
+    resolution?: string
     slaDeadline?: string
     assignee?: { id: string, name: string }
     reporter?: { id: string, name: string }
@@ -370,14 +371,42 @@ export default function TicketsPage() {
     }
 
     async function handleQuickUpdate(id: string, field: string, value: string) {
+        const currentTicket = tickets.find(t => t.id === id)
+
+        // If resolving/closing from quick dropdown without a resolution note, open edit modal first
+        if (field === 'status' && (value === 'RESOLVED' || value === 'CLOSED') && currentTicket && !currentTicket.resolution?.trim()) {
+            handleEdit({ ...currentTicket, status: value })
+            toast.info('Silakan isi Catatan Resolusi (Solution) terlebih dahulu sebelum menyelesaikan tiket.')
+            return
+        }
+
         // Optimistic update
         setTickets(tickets.map(t => t.id === id ? { ...t, [field]: value } : t))
 
-        await fetch('/api/tickets', {
-            method: 'PUT',
-            body: JSON.stringify({ id, [field]: value }),
-        })
-        fetchTickets() // Refresh to get updated timestamps
+        try {
+            const res = await fetch('/api/tickets', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, [field]: value }),
+            })
+
+            if (!res.ok) {
+                let errMsg = 'Gagal memperbarui status tiket'
+                try {
+                    const errorData = await res.json()
+                    if (errorData?.error) errMsg = errorData.error
+                } catch {
+                    // ignore json parse error
+                }
+                toast.error(errMsg)
+            } else {
+                toast.success('Status tiket diperbarui')
+            }
+        } catch {
+            toast.error('Koneksi gagal saat memperbarui tiket')
+        } finally {
+            fetchTickets() // Always sync with server state & updated timestamps
+        }
     }
 
     // Filter Logic
@@ -449,8 +478,8 @@ export default function TicketsPage() {
                                 <option value="IN_PROGRESS">In Progress</option>
                                 <option value="WAITING_FOR_PART">Waiting</option>
                                 <option value="RESOLVED">Resolved</option>
-                                {/* Only Manager can select Closed directly here, Technician cannot */}
-                                {session?.user?.role === 'MANAGER' && <option value="CLOSED">Closed</option>}
+                                {/* Only Manager/Admin/Super Admin can select Closed directly here, Technician cannot */}
+                                {['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') && <option value="CLOSED">Closed</option>}
                             </select>
                         </div>
                     )}
@@ -742,16 +771,23 @@ export default function TicketsPage() {
                                     const isEditing = !!editingTicket.id
                                     if (isEmployee && isEditing) return
 
-                                    setIsSubmitting(true)
-                                    try {
-                                        const data = {
-                                            title: editingTicket.title,
-                                            description: editingTicket.description,
-                                            priority: editingTicket.priority,
-                                            status: editingTicket.status,
-                                            type: editingTicket.type || 'Incident',
-                                            assigneeId: editingTicket.assignee?.id || null
+                                        const needsResolution = isEditing && (editingTicket.status === 'RESOLVED' || editingTicket.status === 'CLOSED')
+                                        if (needsResolution && !editingTicket.resolution?.trim()) {
+                                            toast.error('Catatan Resolusi (Solution) wajib diisi sebelum tiket diselesaikan.')
+                                            return
                                         }
+
+                                        setIsSubmitting(true)
+                                        try {
+                                            const data = {
+                                                title: editingTicket.title,
+                                                description: editingTicket.description,
+                                                priority: editingTicket.priority,
+                                                status: editingTicket.status,
+                                                type: editingTicket.type || 'Incident',
+                                                assigneeId: editingTicket.assignee?.id || null,
+                                                ...(isEditing ? { resolution: editingTicket.resolution?.trim() || '' } : {})
+                                            }
 
                                         let res
                                         if (editingTicket.id) {
@@ -900,8 +936,8 @@ export default function TicketsPage() {
                                                                 <option value="IN_PROGRESS">In Progress</option>
                                                                 <option value="WAITING_FOR_PART">Waiting for Part</option>
                                                                 <option value="RESOLVED">Resolved</option>
-                                                                {/* Only Manager can select Closed manually in modal, or if it's already closed */}
-                                                                {(session?.user?.role === 'MANAGER' || editingTicket?.status === 'CLOSED') && (
+                                                                {/* Only Manager/Admin/Super Admin can select Closed manually in modal, or if it's already closed */}
+                                                                {(['MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(session?.user?.role || '') || editingTicket?.status === 'CLOSED') && (
                                                                     <option value="CLOSED">Closed</option>
                                                                 )}
                                                             </select>
@@ -909,6 +945,30 @@ export default function TicketsPage() {
                                                         </div>
                                                     </div>
                                                 </div>
+
+                                                {/* Resolution / Solution note (required for RESOLVED or CLOSED) */}
+                                                {isEditing && (
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                                            Catatan Resolusi (Solution)
+                                                            {(editingTicket?.status === 'RESOLVED' || editingTicket?.status === 'CLOSED') && (
+                                                                <span className="ml-1 text-rose-500">*</span>
+                                                            )}
+                                                        </label>
+                                                        <textarea
+                                                            name="resolution"
+                                                            value={editingTicket?.resolution || ''}
+                                                            onChange={(e) => setEditingTicket(prev => prev ? ({ ...prev, resolution: e.target.value }) : null)}
+                                                            placeholder="Jelaskan tindakan perbaikan atau solusi yang dilakukan..."
+                                                            required={editingTicket?.status === 'RESOLVED' || editingTicket?.status === 'CLOSED'}
+                                                            readOnly={!canEditControls}
+                                                            className={`w-full rounded-md border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all outline-none h-24 resize-none ${!canEditControls ? 'cursor-not-allowed opacity-70 bg-slate-100' : ''}`}
+                                                        />
+                                                        {(editingTicket?.status === 'RESOLVED' || editingTicket?.status === 'CLOSED') && !editingTicket?.resolution?.trim() && (
+                                                            <p className="mt-1 text-xs text-rose-600">Wajib diisi sebelum tiket dapat diselesaikan.</p>
+                                                        )}
+                                                    </div>
+                                                )}
 
                                                 {/* Only show Assign dropdown for non-EMPLOYEE roles */}
                                                 {editingTicket && session?.user?.role !== 'EMPLOYEE' && (

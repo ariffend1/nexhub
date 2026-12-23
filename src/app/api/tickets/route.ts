@@ -76,8 +76,12 @@ export async function GET(request: Request) {
             })
         }
 
-        // Default: return array with 30s cache
-        return cachedResponse(tickets, { revalidate: 30 })
+        // Default: return fresh array (no stale cache after status updates)
+        return NextResponse.json(tickets, {
+            headers: {
+                'Cache-Control': 'no-store, max-age=0'
+            }
+        })
     } catch {
         console.error('Failed to fetch tickets:')
         return NextResponse.json({ error: 'Failed to fetch tickets' }, { status: 500 })
@@ -253,7 +257,7 @@ export async function PUT(request: Request) {
             if (data.status === 'RESOLVED' || data.status === 'CLOSED') {
                 if (!data.resolution?.trim() && !currentTicket.resolution?.trim()) {
                     return NextResponse.json({ 
-                        error: 'Unauthorized: Catatan Resolusi (Solution) wajib diisi sebelum tiket diselesaikan.' 
+                        error: 'Catatan Resolusi (Solution) wajib diisi sebelum tiket diselesaikan.' 
                     }, { status: 400 })
                 }
             }
@@ -279,7 +283,7 @@ export async function PUT(request: Request) {
                             )
                         }
                         return NextResponse.json({ 
-                            error: 'Unauthorized: Ticket must transition to IN_PROGRESS status first before it can be RESOLVED.' 
+                            error: 'Tiket harus diubah ke status IN_PROGRESS terlebih dahulu sebelum dapat diselesaikan (RESOLVED).' 
                         }, { status: 400 })
                     }
 
